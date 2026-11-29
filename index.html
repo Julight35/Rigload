@@ -57,7 +57,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .mini{display:flex;align-items:center;gap:6px;margin-left:auto}.mini .lgs{line-height:0}.mini .lg{width:68px;height:auto}.mini .wm{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.14em;font-size:.95rem}.mini .wm b{color:var(--red)}
 .top{display:flex;align-items:center}
 #viewer{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;background:Canvas;color:CanvasText}#viewer[hidden]{display:none}.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #8884}.vh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vh button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #8886;background:none;color:inherit;cursor:pointer}#vbody{flex:1;overflow:auto;background:#8882}
-.rsw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}.rsw button{font:inherit;font-size:.85rem;padding:4px 10px;border-radius:999px;border:1px solid var(--mut);background:none;color:var(--ink);cursor:pointer}.rsw button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rsw{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:.78rem;margin:0 0 8px}.rsw button{font:inherit;font-size:.72rem;padding:2px 8px;border-radius:999px;border:1px solid var(--mut);background:none;color:var(--ink);cursor:pointer}.rsw button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 @media screen{#printarea{display:none}}
 @page{size:A4 landscape;margin:7mm}
 @media print{html,body{background:#fff!important;color:#111}body>*:not(#printarea){display:none!important}#printarea{display:block}}
@@ -80,6 +80,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pc{border-left:4px solid var(--red)}
 .fl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#8884)}.fl:last-child{border-bottom:0}.fl .t{flex:1;min-width:0}.fl .t b{display:block;overflow-wrap:anywhere}.fl button{background:none;border:1px solid var(--mut);color:var(--mut);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
 .btn,.btn2{font:inherit;padding:12px 16px;border-radius:8px;border:1px solid var(--acc);cursor:pointer;font-weight:600}
+@media(max-width:520px){.rsw{flex-wrap:nowrap;gap:3px}.rsw .mut{display:none}.rsw button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:.66rem;padding:3px 2px;text-align:center}}
+#lay select{max-width:100%;min-width:0;text-overflow:ellipsis}#lay .row{flex-wrap:wrap}@media(max-width:520px){#lay .wsel{width:100%}}.alert a{color:inherit;text-decoration:underline;font-weight:600}
+.btn2.sm{font-size:.72rem;padding:3px 9px;font-weight:500;border-radius:6px}
 .btn{background:var(--ink);border-color:var(--ink);color:var(--bg);width:100%}.btn2{background:none;color:var(--acc);padding:8px 12px}
 .pc{display:flex;gap:10px;align-items:stretch}.pc .open{flex:1;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:0;cursor:pointer}
 .pc .open strong{display:block;font-size:1.05rem}.pc .del{background:none;border:0;color:var(--mut);font-size:1.3rem;cursor:pointer;padding:0 6px}
@@ -706,7 +709,7 @@ function render(){
     +'<div class="row" style="margin-top:8px"><label class="f" style="flex:0 0 calc(50% - 5px);margin-left:auto">Type de pont<select class="tt" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">'+ttOpts(typeOf(p))+'</select></label></div>'
     +'<div class="mlist" style="margin-top:10px"><div class="mut" style="margin-bottom:4px">Tu peux glisser le carré d’un moteur sur le schéma.</div>'
     +motorsOf(p).map((v,j)=>'<div class="row" style="align-items:center;margin:4px 0;gap:8px"><span style="min-width:96px">Moteur '+mlab(p,j)+'</span><input type="number" class="mi" data-j="'+j+'" value="'+dispPos(p,v)+'" step="0.05" inputmode="decimal" style="width:100px"> <span>m</span>'+(motorsOf(p).length>1?'<button type="button" class="del" data-act="rm" data-j="'+j+'" aria-label="Retirer ce moteur">×</button>':'')+'</div>').join('')
-    +'<div class="row" style="margin-top:6px"><button type="button" class="btn2" data-act="add">+ Moteur</button><button type="button" class="btn2" data-act="undo"'+((p.hist&&p.hist.length)?'':' disabled')+'>↶ Annuler</button><button type="button" class="btn2" data-act="orig"'+(isOrig(p)?' disabled':'')+'>Revenir à l’original</button></div></div>'
+    +'<div class="row" style="margin-top:6px"><button type="button" class="btn2 sm" data-act="add">+ Moteur</button><button type="button" class="btn2 sm" data-act="undo"'+((p.hist&&p.hist.length)?'':' disabled')+'>↶ Annuler</button><button type="button" class="btn2 sm" data-act="orig"'+(isOrig(p)?' disabled':'')+'>Revenir à l’original</button></div></div>'
     +'</div><div class="res">'+(p.on?result(p):'')+'</div></section>').join('');
   window._list=list;palTable();summary();
 }
