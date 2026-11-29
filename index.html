@@ -393,14 +393,16 @@ function rebuild(){
   Object.values(ponts).forEach(init);
   Object.values(ponts).forEach(p=>{p.orig={len:p.len,motors:p.motors,cap:p.cap,ch:p.ch||18,names:(p.names||[]).slice()};p.hist=[]});
   try{const pm=JSON.parse(ld('cfg')||'{}').pm||{};Object.values(ponts).forEach(p=>{const o=pm[p.name];if(o&&o.t&&TT[o.t])p.tt=o.t;if(o&&o.m&&!(o.m==='0, '+o.l&&o.c===1000&&(o.h||18)===18&&!(o.n&&o.n.length))){p.motors=o.m;p.cap=o.c||p.cap;p.ch=o.h||18;p.len=o.l||p.len;if(o.n)p.names=o.n}})}catch(e){}
-  applyW();buildPals();layBox();
+  applyW();buildPals();layBox();lookupW();
   if(Object.keys(ponts).length)msg('');else msg('Aucun projecteur rattaché à un pont dans ce fichier.');
   render();
 }
 
-let wov={'PXL curve':34.5};
+let wov={};
 function allFx(){return Object.values(ponts).flatMap(p=>p.fx).concat(orphFx)}
-function applyW(){allFx().forEach(f=>{const v=wov[f.layer];f.w=v>0?v:f.w0})}
+function effW(f){const k=f.layer||'(sans calque)',o=fxo[k]||{},src=o.src||(wov[k]>0?'o':'v');
+  if(src==='c')return f.w0;if(src==='o')return wov[k]>0?wov[k]:f.w0;const v=vwOf(k);return v?v.w:f.w0}
+function applyW(){allFx().forEach(f=>{f.w=effW(f)})}
 function ICO(c,d){
   const base='<rect x="26" y="0" width="48" height="14" rx="4" fill="'+c+'"/>',yoke=h=>'<path d="M10 12H90V'+h+'H77V25H23V'+h+'H10Z" fill="'+c+'"/>';
   const dots=(pts,r)=>pts.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+r+'" fill="'+d+'"/>').join('');
@@ -460,18 +462,43 @@ function autoInfo(f){const s=((f.layer||'')+' '+(f.model||'')).toLowerCase();
   const t=/beam/.test(s)?'beam':/wash/.test(s)?'wash':'spot';
   return{t,w:t==='wash'?22:25,h:t==='wash'?40:45,k:0}}
 function fxInfo(f){const o=fxo[f.layer]||{},a=autoInfo(f);return{t:o.t||a.t,w:o.w>0?o.w:a.w,h:o.h>0?o.h:a.h}}
+const CH0='https://chauvetprofessional.com/wp-content/uploads/pdf/en/';
+const VW=[[/curve|pxl/,'Chauvet COLORado PXL Curve 12',34.5,CH0+'COLORADOPXLCURVE12.pdf'],[/mythos/,'Clay Paky Mythos',32,'https://www.pssl.com/products/clay-paky-mythos-beam-spot-arc-moving-light'],[/r2x/,'Chauvet Rogue R2X Wash',10.3,CH0+'ROGUER2XWASH.pdf'],[/r2 wash|rogue r2/,'Chauvet Rogue R2 Wash',9.25,CH0+'ROGUER2WASH.pdf'],[/color ?strike ?m/,'Chauvet Color STRIKE M',12.1,CH0+'COLORSTRIKEMV2.pdf'],[/thunder ?kolor/,'Evolite Thunder Kolor',12.5,'https://sonovente.com/en-gb/evolite-pro-thunder-kolor-set-p93240.html'],[/1l ?beam/,'Chauvet Rogue Outcast 1L Beam',16.1,CH0+'ROGUEOUTCAST1LBEAM.pdf'],[/iesprite/,'Robe iESPRITE',34,'https://www.robe.cz/res/downloads/catalogues/ROBE_iESPRITE_leaflet_online_version.pdf'],[/cameo s2|azor s2/,'Cameo AZOR S2',19.7,'https://www.cameolight.com/en/solutions/rental/moving-lights/spot-moving-heads/28489/azor-s2']];
+let SW={};try{SW=JSON.parse(localStorage.getItem('fxw3')||'{}')}catch(e){}
+const LK=new Set();
+function vwOf(k){const s=k.toLowerCase();const m=VW.find(v=>v[0].test(s));if(m)return{n:m[1],w:m[2],u:m[3],e:0};const c=SW[s];return c&&c.w>0?{n:c.n||k,w:c.w,u:'',e:1}:null}
+async function lookupW(){
+  let sm=null;try{sm=await claude.use('sample')}catch(e){}if(!sm)return;
+  const M={};allFx().forEach(f=>{const k=f.layer||'(sans calque)';if(!M[k])M[k]=f.model||''});
+  const todo=Object.keys(M).filter(k=>k!=='(sans calque)'&&!VW.some(v=>v[0].test(k.toLowerCase()))&&!(k.toLowerCase() in SW));
+  todo.forEach(k=>LK.add(k));if(todo.length)layBox();
+  for(const k of todo){
+    try{const r=await sm.json('Tu es technicien lumi\u00e8re. Un fichier WYSIWYG nomme un calque de projecteurs \u00ab '+k+' \u00bb (mod\u00e8le de substitution dans le logiciel : \u00ab '+(M[k]||'inconnu')+' \u00bb). Identifie le projecteur r\u00e9el le plus probable et donne son poids net en kg selon la fiche constructeur. Si tu n\u2019es pas s\u00fbr du mod\u00e8le ou du poids, mets kg \u00e0 null. R\u00e9ponds uniquement par un objet JSON : {"name":"Marque Mod\u00e8le","kg":nombre ou null,"confidence":"high"|"medium"|"low"}.',{modelTier:'default'});
+      const kg=r&&typeof r.kg==='number'?r.kg:0,ok=kg>=0.3&&kg<=250&&r.confidence!=='low';
+      SW[k.toLowerCase()]={w:ok?Math.round(kg*100)/100:0,n:String(r&&r.name||k).slice(0,60)};
+      try{localStorage.setItem('fxw3',JSON.stringify(SW))}catch(e){}
+    }catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited')){LK.clear();layBox();return}}
+    LK.delete(k);applyW();buildPals();layBox();render();
+  }
+}
 function layBox(){
   const T={};allFx().forEach(f=>{const k=f.layer||'(sans calque)';if(!T[k])T[k]={n:0,w0:f.w0,a:autoInfo(f)};T[k].n++});
   const ks=Object.keys(T),ty={beam:'Beam',wash:'Wash',spot:'Spot',led:'LED / strobe',bar:'Barre'};
   const inp=(c,k,v,ph,w)=>'<input type="number" class="'+c+'" data-k="'+encodeURIComponent(k)+'" value="'+(v>0?v:'')+'" placeholder="'+ph+'" step="0.1" min="0" style="width:'+w+'px">';
   $('#lay').innerHTML=ks.length?'<div class="box"><h2 style="font-size:1.05rem;margin:0 0 6px">Projecteurs</h2><p class="mut" style="margin:0 0 6px">Le CSV donne le modèle de substitution choisi dans WYSIWYG. Indique le poids réel et le type de chaque projecteur.</p>'
    +ks.map(k=>{const t=T[k],o=fxo[k]||{},t0=o.t||t.a.t;
-     return '<div style="border-top:1px solid var(--line);padding:8px 0"><div>'+k+' ('+t.n+') · CSV '+fmt(t.w0,1)+' kg</div><div class="row" style="align-items:center;margin-top:4px">'
-      +inp('wv',k,wov[k],t.w0,78)+' kg <select class="ty" data-k="'+encodeURIComponent(k)+'" style="font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">'+Object.keys(ty).map(z=>'<option value="'+z+'"'+(z===t0?' selected':'')+'>'+ty[z]+'</option>').join('')+'</select> '
-      +'</div></div>'}).join('')+'</div>':'';
+     const vw=vwOf(k),sr=o.src||(wov[k]>0?'o':'v'),cw=sr==='c'?t.w0:sr==='o'&&wov[k]>0?wov[k]:vw?vw.w:t.w0,sel=sr==='c'?'c':sr==='o'?(vw&&Math.abs(cw-vw.w)<0.05?'v':'o'):vw?'v':'c',
+       wctl='<select class="wsel" data-k="'+encodeURIComponent(k)+'" aria-label="Poids du projecteur" style="font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="c"'+(sel==='c'?' selected':'')+'>'+fmt(t.w0,2)+' kg \u00b7 selon CSV</option>'+(vw?'<option value="v"'+(sel==='v'?' selected':'')+'>'+fmt(vw.w,2)+' kg \u00b7 '+(vw.e?'estimation':'constructeur')+' ('+esc(vw.n)+')</option>':'')+'<option value="o"'+(sel==='o'?' selected':'')+'>Autre valeur\u2026</option></select>'+(sel==='o'?' '+inp('wv',k,wov[k]>0?wov[k]:cw,t.w0,78)+' kg':''),diff=vw&&Math.abs(vw.w-t.w0)>=0.5;
+     const note=LK.has(k)?'<div class="mut" style="margin-top:6px">Recherche du poids r\u00e9el\u2026</div>':!diff?'':'<div class="alert" style="margin:8px 0 0"><strong class="warn">\u26a0 Attention</strong><br>Diff\u00e9rence de poids trouv\u00e9e :<br>'+esc(vw.n)+' \u00b7 '+fmt(vw.w,2)+' kg \u00b7 '+(vw.e?'<em>estimation Claude, \u00e0 v\u00e9rifier</em>':'<a href="'+vw.u+'" target="_blank" rel="noopener noreferrer">fiche</a>')+'</div>';
+     return '<div style="border-top:1px solid var(--line);padding:8px 0"><div><strong>'+esc(k)+'</strong> \u00b7 Quantit\u00e9 '+t.n+'</div><div class="mut">Poids selon CSV : '+fmt(t.w0,1)+' kg</div><div class="row" style="align-items:center;margin-top:4px">'
+      +wctl+' <select class="ty" data-k="'+encodeURIComponent(k)+'" style="font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">'+Object.keys(ty).map(z=>'<option value="'+z+'"'+(z===t0?' selected':'')+'>'+ty[z]+'</option>').join('')+'</select> '
+      +'</div>'+note+'</div>'}).join('')+'</div>':'';
 }
 function lay2(e){const t=e.target,c=t.classList;if(!t.dataset.k)return;const k=decodeURIComponent(t.dataset.k);
-  if(c.contains('wv')){const v=parseFloat(t.value.replace(',','.'));if(v>0)wov[k]=v;else delete wov[k];applyW();buildPals();render();return}
+  if(c.contains('wsel')){if(e.type!=='change')return;const v=vwOf(k),o=fxo[k]=fxo[k]||{};
+    if(t.value==='c'){o.src='c'}else if(t.value==='v'&&v){o.src='v';delete wov[k]}else{o.src='o';if(!(wov[k]>0)){const f=allFx().find(x=>(x.layer||'(sans calque)')===k);wov[k]=f?f.w:0}}
+    applyW();buildPals();layBox();render();return}
+  if(c.contains('wv')){const v=parseFloat(t.value.replace(',','.'));(fxo[k]=fxo[k]||{}).src='o';if(v>0)wov[k]=v;else delete wov[k];applyW();buildPals();render();return}
   const o=fxo[k]=fxo[k]||{};
   if(c.contains('ty'))o.t=t.value;else{const v=parseFloat(t.value.replace(',','.')),f=c.contains('dw')?'w':'h';if(v>0)o[f]=v;else delete o[f]}
   render()}
@@ -838,7 +865,7 @@ async function openP(id){
   const g=/green\s*room/i.test(p.name||'');
   let c={};try{c=JSON.parse(p.cfg||'{}')}catch(e){}
   gT=c.gt&&TT[c.gt]?c.gt:'H30V';$('#ttype').value=gT;updTwt();
-  wov=c.wov||(g?{'PXL curve':34.5}:{});fxo=c.fxo||{};
+  wov=c.wov||{};fxo=c.fxo||{};
   const r=p.rep!=null?p.rep:(g?DEMO:'');
   $('#rep').value=r;rep=parseReport(r);
   $('#ptitle').textContent=p.name||'Projet sans nom';
