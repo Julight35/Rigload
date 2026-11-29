@@ -1,2 +1,2 @@
 # Rigload
-Calcul des descente de charges
+Calcul de descente de charge spectacle
