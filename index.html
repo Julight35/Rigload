@@ -177,6 +177,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <div id="sum"></div>
 <div id="pal"></div>
 <div id="man3" hidden></div>
+<div id="topadd"></div>
 <div id="list"></div>
 
 <p class="mut">Aide au calcul : charges statiques uniquement. Le pont est calculé comme une poutre continue sur les moteurs, tous réglés à la même hauteur (les moteurs du centre portent donc plus que ceux des bouts). Les coefficients dynamiques et la validation finale restent à la charge d’une personne compétente.</p>
@@ -451,7 +452,7 @@ function rebuild(){
   Object.values(ponts).forEach(p=>{if(p.geo&&p.geo.tw>0.15)p.ta=p.geo.tw>0.45?'T500':p.geo.tw>0.34?'H40V':'H30V'});
   Object.values(ponts).forEach(init);
   Object.values(ponts).forEach(p=>{p.orig={len:p.len,motors:p.motors,cap:p.cap,ch:p.ch||18,names:(p.names||[]).slice()};p.hist=[]});
-  try{const pm=JSON.parse(ld('cfg')||'{}').pm||{};Object.values(ponts).forEach(p=>{const o=pm[p.name];if(o&&!p.man){p.leg=!!o.g;p.scr=(o.s&&o.s.length)?o.s:[];p.sys=syL(o.y)}if(o&&o.t&&TT[o.t])p.tt=o.t;if(o&&o.m&&!(o.m==='0, '+o.l&&o.c===1000&&(o.h||18)===18&&!(o.n&&o.n.length))){p.motors=o.m;p.cap=o.c||p.cap;p.ch=o.h||18;p.len=o.l||p.len;if(o.n)p.names=o.n;if(o.r&&o.r.length)p.rc=o.r}})}catch(e){}
+  try{const pm=JSON.parse(ld('cfg')||'{}').pm||{};Object.values(ponts).forEach(p=>{const o=pm[p.name];if(o&&!p.man){p.leg=!!o.g;p.scr=(o.s&&o.s.length)?o.s:[];p.sys=syL(o.y)}if(o&&o.t&&TT[o.t])p.tt=o.t;if(o&&o.m&&!(o.m==='0, '+o.l&&o.c===1000&&(o.h||18)===18&&!(o.n&&o.n.length))){p.motors=o.m;p.cap=o.c||p.cap;p.ch=o.h||18;if(o.l&&o.l!==p.len){p.origin-=(o.l-p.len)/2;p.len=o.l}if(o.n)p.names=o.n;if(o.r&&o.r.length)p.rc=o.r}})}catch(e){}
   applyW();buildPals();layBox();lookupW();
   if(Object.keys(ponts).length)msg('');else msg('Aucun projecteur rattaché à un pont dans ce fichier.');
   render();
@@ -741,17 +742,19 @@ function result(p){
   });
   const DF=c.def,EXA=DF&&DF.max>0?Math.min(4,40/Math.max(1,DF.max/1000*sc)):1;
   const dyP=sm=>{if(!DF)return 0;const a=DF.pts;let i=0;while(i<a.length-2&&a[i+1][0]<sm)i++;const t=a[i+1][0]>a[i][0]?Math.max(0,Math.min(1,(sm-a[i][0])/(a[i+1][0]-a[i][0]))):0;return(a[i][1]+(a[i+1][1]-a[i][1])*t)*sc*EXA};
+  const colF=sm=>{const t=Math.min(1,Math.abs(dyP(sm))/(sc*EXA)*1000/Math.max(1,L*5));return 'hsl('+Math.round(130*(1-t))+' 78% 40%)'},SC0=DF?colF(0):'var(--ink)';
   if(!DF||DF.max<0.5){  let d='M'+tx0+' '+tb,xx=tx0,up=true;
   while(xx<tx1-0.5){xx=Math.min(tx1,xx+th);d+='L'+xx.toFixed(1)+' '+(up?ty:tb);up=!up}
-  g+='<rect x="'+tx0+'" y="'+ty+'" width="'+(tx1-tx0).toFixed(1)+'" height="'+th.toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="'+d+'" fill="none" stroke="var(--ink)"/>';}
-  else{const nn=Math.max(2,Math.ceil((tx1-tx0)/th));let tp='',bt='',zz='',gz='';
-    for(let i=0;i<=nn;i++){const xx=tx0+(tx1-tx0)*i/nn,dy=dyP((xx-x0)/sc);tp+=(i?'L':'M')+xx.toFixed(1)+' '+(ty+dy).toFixed(1);bt+=(i?'L':'M')+xx.toFixed(1)+' '+(tb+dy).toFixed(1);zz+=(i?'L':'M')+xx.toFixed(1)+' '+((i%2?ty:tb)+dy).toFixed(1);gz+=(i?'L':'M')+xx.toFixed(1)+' '+(i%2?ty:tb)}
+  g+='<rect x="'+tx0+'" y="'+ty+'" width="'+(tx1-tx0).toFixed(1)+'" height="'+th.toFixed(1)+'" fill="none" stroke="'+SC0+'" stroke-width="2"/><path d="'+d+'" fill="none" stroke="'+SC0+'"/>';}
+  else{const nn=Math.max(2,Math.ceil((tx1-tx0)/th));let tp='',bt='',zz='',gz='',seg='';
+    for(let i=0;i<=nn;i++){const xx=tx0+(tx1-tx0)*i/nn,dy=dyP((xx-x0)/sc);tp+=(i?'L':'M')+xx.toFixed(1)+' '+(ty+dy).toFixed(1);bt+=(i?'L':'M')+xx.toFixed(1)+' '+(tb+dy).toFixed(1);zz+=(i?'L':'M')+xx.toFixed(1)+' '+((i%2?ty:tb)+dy).toFixed(1);gz+=(i?'L':'M')+xx.toFixed(1)+' '+(i%2?ty:tb);
+      if(i){const xp=tx0+(tx1-tx0)*(i-1)/nn,dp=dyP((xp-x0)/sc),cl=colF(((xp+xx)/2-x0)/sc);seg+='<path d="M'+xp.toFixed(1)+' '+(ty+dp).toFixed(1)+'L'+xx.toFixed(1)+' '+(ty+dy).toFixed(1)+'M'+xp.toFixed(1)+' '+(tb+dp).toFixed(1)+'L'+xx.toFixed(1)+' '+(tb+dy).toFixed(1)+'" fill="none" stroke="'+cl+'" stroke-width="2.2"/><path d="M'+xp.toFixed(1)+' '+(((i-1)%2?ty:tb)+dp).toFixed(1)+'L'+xx.toFixed(1)+' '+((i%2?ty:tb)+dy).toFixed(1)+'" fill="none" stroke="'+cl+'" stroke-width="1.2"/>'}}
     const d0=dyP(0),d1=dyP(L);
     g+='<g opacity=".14" style="pointer-events:none"><rect x="'+tx0+'" y="'+ty+'" width="'+(tx1-tx0).toFixed(1)+'" height="'+th.toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="'+gz+'" fill="none" stroke="var(--ink)"/></g>';
     {const sp=(DF.spans||[]).filter(o=>Math.abs(o.v)>=0.5),big=sp.reduce((m,o)=>Math.abs(o.v)>Math.abs(m.v)?o:m,sp[0]||{v:0});let lastX=-1e9,row=0;
       sp.forEach(o=>{const lx=Math.max(tx0+16,Math.min(tx1-16,x0+o.at*sc)),dy=dyP(o.at);row=(lx-lastX<62)?(row+1)%3:0;lastX=lx;const ly=ty-7-row*14;
         g+='<path d="M'+lx.toFixed(1)+' '+ty+'L'+lx.toFixed(1)+' '+(ty+dy).toFixed(1)+'" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="3 2" style="pointer-events:none"/><text class="m" x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle" style="pointer-events:none;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px">'+(o.v<0?'↑ ':'↓ ')+(o===big&&sp.length===1?'Flèche ':'')+fmt(Math.abs(o.v)/10,1)+' cm</text>'})}
-    g+='<path d="'+tp+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="'+bt+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="'+zz+'" fill="none" stroke="var(--ink)"/><path d="M'+tx0+' '+(ty+d0).toFixed(1)+'L'+tx0+' '+(tb+d0).toFixed(1)+'M'+tx1+' '+(ty+d1).toFixed(1)+'L'+tx1+' '+(tb+d1).toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/>'}
+    g+=seg+'<path d="M'+tx0+' '+(ty+d0).toFixed(1)+'L'+tx0+' '+(tb+d0).toFixed(1)+'" fill="none" stroke="'+colF(0)+'" stroke-width="2.2"/><path d="M'+tx1+' '+(ty+d1).toFixed(1)+'L'+tx1+' '+(tb+d1).toFixed(1)+'" fill="none" stroke="'+colF(L)+'" stroke-width="2.2"/>'}
   (p.scr||[]).forEach((q,si)=>{const d=scrDim(q),x1=+X(q.x-d.w/2),x2=+X(q.x+d.w/2),y1=tb+2+SO,hh=LG?Math.min(d.h*sc,GY-tb-8-SO):d.h*sc,cw=(x2-x1)/q.cols,ch=hh/q.rows;let k='';
     for(let r=0;r<q.rows;r++)for(let a=0;a<q.cols;a++)k+='<rect x="'+(x1+a*cw).toFixed(2)+'" y="'+(y1+r*ch).toFixed(2)+'" width="'+cw.toFixed(2)+'" height="'+ch.toFixed(2)+'" fill="var(--ink)" fill-opacity="'+((a+r)%2?'.20':'.10')+'" stroke="var(--ink)" stroke-width="1"/>';
     const gq=g.length;g+='<g class="sg" data-si="'+si+'" style="cursor:ew-resize;touch-action:none"><g class="scr">'+k+'<rect x="'+x1.toFixed(1)+'" y="'+y1+'" width="'+(x2-x1).toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="2"/>'
@@ -781,7 +784,7 @@ function result(p){
   const vc=roofBad?'bad':busy.s.cls,vt=roofBad?'Toit dépassé':busy.s.txt;
   g+='<div class="stats"><div><span>Suspendu</span><strong>'+fmt(c.W+rows.length*rig)+' kg</strong></div><div><span>'+(p.leg?'Total au sol':'Total au toit')+'</span><strong>'+fmt(susp)+' kg</strong></div>'
    +'<div><span>'+(p.leg?'Pied le plus chargé':'Moteur le plus chargé')+'</span><strong class="'+busy.s.cls+'">'+fmt(busy.s.pct*100)+' %</strong></div><div><span>Verdict</span><strong class="'+vc+'">'+vt+'</strong></div></div>'+(NT.__roof&&!p.leg?'<p class="mut" style="margin:4px 0 0;font-size:.78rem">Capacité d’accroche : lue sur ta note de calcul (sans neige), interpolée selon la distance au centre du pont (supposé sur l’axe du faîtage).</p>':'');
-    g+='<p class="mut" style="margin:8px 0 0">Projecteurs '+fmt(c.fixW)+' kg'+(c.scrW?', écran LED '+fmt(c.scrW)+' kg':'')+(c.sysW?', système son '+fmt(c.sysW)+' kg':'')+', pont et câblage '+fmt(c.wd)+' kg'+(c.pw?', palonniers '+fmt(c.pw)+' kg':'')+'.'+(p.leg?' Pieds : '+fmt(mw)+' kg chacun (ajoutés à la descente de charge). Charge max au sol : '+fmt(roofMax)+' kg.': ' Charge au toit max : '+fmt(roofMax)+' kg'+(rf>0?' pour '+fmt(rf)+' kg admis':'')+'.')+(c.def&&c.def.max>=0.5?' Flèche max. estimée : <b>'+fmt(c.def.max,0)+' mm</b>. '+(c.def.max*200>L*1000?'<b style="color:var(--warn)">Limite conseillée dépassée</b> : ':'Limite conseillée : ')+fmt(L*5,0)+' mm (portée '+fmt(L,0)+' m ÷ 200)'+(c.def.est?' (type 500 : estimation)':'')+(EXA>1.05?' · déformation dessinée ×'+fmt(EXA,1):'')+'.'+(c.def.spans&&c.def.spans.filter(o=>Math.abs(o.v)>=0.5).length>1?' Flèche par travée (de gauche à droite) : '+c.def.spans.filter(o=>Math.abs(o.v)>=0.5).map(o=>(o.ov?(o.side==='g'?'porte-à-faux gauche ':'porte-à-faux droit '):'')+fmt(Math.abs(o.v)/10,1)+' cm'+(o.v<0?' (vers le haut)':' (vers le bas)')).join(' · ')+'.':''):'')+'</p>';
+    g+='<p class="mut" style="margin:8px 0 0;line-height:1.7">Projecteurs '+fmt(c.fixW)+' kg'+(c.scrW?' · écran LED '+fmt(c.scrW)+' kg':'')+(c.sysW?' · système son '+fmt(c.sysW)+' kg':'')+' · pont et câblage '+fmt(c.wd)+' kg'+(c.pw?' · palonniers '+fmt(c.pw)+' kg':'')+(p.leg?'<br>Pieds : '+fmt(mw)+' kg chacun (ajoutés à la descente de charge)<br>Charge max au sol : '+fmt(roofMax)+' kg':'<br>Charge au toit max : '+fmt(roofMax)+' kg'+(rf>0?' pour '+fmt(rf)+' kg admis':''))+(c.def&&c.def.max>=0.5?'<br>Flèche max. estimée : <b>'+fmt(c.def.max,0)+' mm</b>'+(c.def.est?' (type 500 : estimation)':'')+'<br>'+(c.def.max*200>L*1000?'<b style="color:var(--warn)">Limite conseillée dépassée</b> : ':'Limite conseillée : ')+fmt(L*5,0)+' mm ('+fmt(L,0)+' m ÷ 200)<br>Couleur du pont : <span style="display:inline-block;width:70px;height:8px;border-radius:4px;vertical-align:middle;background:linear-gradient(90deg,hsl(130 78% 40%),hsl(65 78% 40%),hsl(30 78% 40%),hsl(0 78% 40%))"></span><br>vert = aucune flèche<br>rouge = limite atteinte':'')+'</p>';
   if(c.out)g+='<p class="alert">'+c.out+' projecteur(s) en dehors de la longueur du pont (cadre rouge) : vérifie la longueur.</p>';
   if(cmp)g+='<p class="mut" style="margin:6px 0 0">Ton calcul : '+p.rep.map(v=>fmt(v)+' kg').join(' · ')+'</p>';
   if(c.slack)g+='<p class="alert"><strong class="warn">'+(p.leg?'Pied sans charge :</strong> '+c.slack+' pied(s) ne portent pas (le pont ne s’y appuie pas). Revois leur position.':'Chaîne détendue :</strong> '+c.slack+' moteur(s) ne portent pas (le pont se soulèverait). Revois leur position.')+'</p>';
@@ -856,12 +859,26 @@ function lvCard(p){
   let h='';
   (p.scr||[]).forEach(q=>{const d=scrDim(q);h+='<div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="min-width:120px"><b>'+esc(q.name)+'</b> · '+q.cols+'×'+q.rows+' dalles · '+fmt(d.w,2)+'×'+fmt(d.h,2)+' m · '+fmt(d.kg)+' kg</span><label class="mut">centre <input type="number" class="scx" data-id="'+q.id+'" value="'+(q.x-p.len/2).toFixed(2)+'" step="0.25" inputmode="decimal" '+IS+'> m</label><button type="button" class="btn2 sm" data-act="scrmv" data-d="-0.25" data-id="'+q.id+'" aria-label="Décaler l’écran vers la gauche">◀</button><button type="button" class="btn2 sm" data-act="scrmv" data-d="0.25" data-id="'+q.id+'" aria-label="Décaler l’écran vers la droite">▶</button><button type="button" class="btn2 sm" data-act="scrdel" data-id="'+q.id+'">Retirer</button></div>'});
   h+=syRow(p);
-  h+='<details class="scrf" style="margin-top:8px"><summary style="cursor:pointer">Ajouter un écran LED</summary><div class="row" style="margin-top:8px"><label class="f">Dalle (larg. × haut.)<select class="scd" '+S+'><option value="0.5|1">50 cm large × 100 cm haut</option><option value="0.5|0.5">50 × 50 cm</option><option value="1|0.5">100 cm large × 50 cm haut</option><option value="1|1">100 × 100 cm</option><option value="x">Autre…</option></select></label></div>'
-   +'<div class="row scc" style="margin-top:8px" hidden><label class="f">Dalle : largeur (cm)<input type="number" class="scdw" value="60" step="1" min="10"></label><label class="f">Dalle : hauteur (cm)<input type="number" class="scdh" value="60" step="1" min="10"></label></div>'
-   +'<div class="row" style="margin-top:8px"><label class="f">Largeur (m)<input type="number" class="scw" value="5" step="0.5" min="0.5"></label><label class="f">Hauteur (m)<input type="number" class="sch" value="3" step="0.5" min="0.5"></label><label class="f">Poids (kg/m²)<input type="number" class="sck" value="30" step="0.5" min="0"></label></div>'
-   +'<p style="margin:8px 0 0"><button type="button" class="btn2 sm" data-act="iscadd">+ Ajouter l’écran sous le pont</button></p></details>';
-  h+='<details class="syd" style="margin-top:8px"><summary style="cursor:pointer">Ajouter un système son</summary><div style="margin-top:8px">'+syHtml(S)+'<p style="margin:8px 0 0"><button type="button" class="btn2 sm" data-act="iyadd">+ Ajouter le système son sous le pont</button></p></div></details>';
   return h}
+function topAdd(list){
+  const el=$('#topadd');if(!el)return;const ip=list.filter(p=>!p.man);
+  if(!ip.length){el.innerHTML='';el.dataset.sig='';return}
+  const sig=ip.map(p=>p.name).join('|');if(el.dataset.sig===sig)return;el.dataset.sig=sig;
+  const S='style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%"';
+  const sel='<div class="row"><label class="f">Sur le pont<select class="tpp" '+S+'>'+ip.map(p=>'<option>'+esc(p.name)+'</option>').join('')+'</select></label></div>';
+  el.innerHTML='<details class="box tp" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600">Ajouter un système son</summary><div style="margin-top:8px">'+sel+'<div style="margin-top:8px">'+syHtml(S)+'</div><p style="margin:8px 0 0"><button type="button" class="btn2 sm" data-top="sy">+ Ajouter le système son</button></p><p class="mut tph" style="margin:6px 0 0"></p></div></details>'
+  +'<details class="box tp" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600">Ajouter un écran LED</summary><div style="margin-top:8px">'+sel
+  +'<div class="row" style="margin-top:8px"><label class="f">Dalle (larg. × haut.)<select class="scd" '+S+'><option value="0.5|1">50 cm large × 100 cm haut</option><option value="0.5|0.5">50 × 50 cm</option><option value="1|0.5">100 cm large × 50 cm haut</option><option value="1|1">100 × 100 cm</option><option value="x">Autre…</option></select></label></div>'
+  +'<div class="row scc" style="margin-top:8px" hidden><label class="f">Dalle : largeur (cm)<input type="number" class="scdw" value="60" step="1" min="10"></label><label class="f">Dalle : hauteur (cm)<input type="number" class="scdh" value="60" step="1" min="10"></label></div>'
+  +'<div class="row" style="margin-top:8px"><label class="f">Largeur (m)<input type="number" class="scw" value="5" step="0.5" min="0.5"></label><label class="f">Hauteur (m)<input type="number" class="sch" value="3" step="0.5" min="0.5"></label><label class="f">Poids (kg/m²)<input type="number" class="sck" value="30" step="0.5" min="0"></label></div>'
+  +'<p style="margin:8px 0 0"><button type="button" class="btn2 sm" data-top="sc">+ Ajouter l’écran</button></p><p class="mut tph" style="margin:6px 0 0"></p></div></details>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-top]');if(!b)return;
+  const box=b.closest('.tp'),pn=box.querySelector('.tpp').value,p=(window._list||[]).find(x=>!x.man&&x.name===pn),h=box.querySelector('.tph');if(!p)return;
+  if(b.dataset.top==='sc'){const g=c=>box.querySelector(c),q=scFrom(g('.scd').value,g('.scdw').value,g('.scdh').value,g('.scw').value,g('.sch').value,g('.sck').value);if(!q){h.textContent='Indique les dimensions.';return}
+    p.scr=p.scr||[];p.scr.push(Object.assign(q,{id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1e3),name:'Écran '+(p.scr.length+1),x:p.len/2}));scLay(p.scr,p.len)}
+  else{const y=syRead(box.querySelector('.syf'));if(!y){h.textContent='Indique le poids d’une boîte.';return}p.sys=syAdd(p.sys,y,p.len)}
+  saveCfg();render();const tp=$('#topadd').querySelectorAll('.tp')[b.dataset.top==='sc'?1:0];if(tp)tp.querySelector('.tph').textContent='Ajouté sur '+pn+'.'});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('scd')&&e.target.closest('#topadd')){const c=e.target.closest('.tp').querySelector('.scc');if(c)c.hidden=e.target.value!=='x'}});
 function impAct(card,p,btn){
   const a=btn.dataset.act;p.scr=p.scr||[];
   if(a==='iscadd'){const g=c=>card.querySelector(c),q=scFrom(g('.scd').value,g('.scdw').value,g('.scdh').value,g('.scw').value,g('.sch').value,g('.sck').value);if(!q)return;
@@ -888,7 +905,7 @@ function render(){
     +motorsOf(p).map((v,j)=>'<div class="row" style="align-items:center;margin:4px 0;gap:8px"><span style="min-width:96px">'+(p.leg?'Pied ':'Moteur ')+mlab(p,j)+'</span><input type="number" class="mi" data-j="'+j+'" value="'+dispPos(p,v)+'" step="0.05" inputmode="decimal" style="width:100px"> <span>m</span>'+(motorsOf(p).length>1?'<button type="button" class="del" data-act="rm" data-j="'+j+'" aria-label="Retirer ce moteur">×</button>':'')+'</div>').join('')
     +'<div class="row" style="margin-top:6px"><button type="button" class="btn2 sm" data-act="undo"'+((p.hist&&p.hist.length)?'':' disabled')+'>↶ Annuler</button><button type="button" class="btn2 sm" data-act="orig"'+(isOrig(p)?' disabled':'')+'>Revenir à l’original</button></div></div>'
     +'</div>'+(p.man?'':'<div class="res">'+(p.on?result(p):'')+'</div>')+'</section>').join('');
-  window._list=list;palTable();summary();
+  window._list=list;topAdd(list);palTable();summary();
 }
 
 function summary(){
@@ -905,11 +922,17 @@ function refreshAll(){
   document.querySelectorAll('.card').forEach(c=>{const p=window._list[+c.dataset.i];c.querySelector('.res').innerHTML=p.on?result(p):''});
   palTable();summary();
 }
+function setLen(p,L){const d=L-(+p.len||0),h=d/2;
+  if(d){setMotors(p,motorsOf(p).map(v=>v+h));
+    if(p.man)p.fx.forEach(f=>{f.x+=h;if(f._b)f._b.x=f.x});else p.origin-=h;
+    (p.scr||[]).forEach(z=>{z.x+=h});
+    syL(p.sys).forEach(y=>{if(y.xl!=null)y.xl+=h;if(y.xr!=null)y.xr+=h})}
+  p.len=L}
 function onIn(e){
   const card=e.target.closest('.card');if(!card)return;
   const p=window._list[+card.dataset.i],t=e.target;
   if(t.classList.contains('len')||t.classList.contains('mi')||t.classList.contains('cap'))pushHist(p,t.className+(t.dataset.j||''));
-  if(t.classList.contains('len')){p.len=parseFloat(t.value)||0}
+  if(t.classList.contains('len')){setLen(p,parseFloat(t.value)||0)}
   else if(t.classList.contains('mi')){setMotors(p,[...card.querySelectorAll('.mi')].map(x=>parseFloat(x.value)).map(v=>isNaN(v)?invPos(p,0):invPos(p,v)))}
   else if(t.classList.contains('cap')){const q=t.value.split('|');p.cap=parseFloat(q[0])||0;if(!p.leg)p.ch=+q[1]||18}
   else if(t.classList.contains('tt')){p.tt=t.value;saveCfg()}
@@ -923,8 +946,8 @@ $('#list').addEventListener('input',onIn);$('#list').addEventListener('change',o
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const card=b.closest('.card'),p=window._list[+card.dataset.i],a=motorsOf(p);
-  if(b.dataset.act==='undo'){const h=(p.hist||[]).pop();if(h){p.len=h.len;p.motors=h.motors;p.cap=h.cap;p.ch=h.ch||18;p.names=(h.names||[]).slice()}p.hk=null;saveCfg();render();return}
-  if(b.dataset.act==='orig'){pushHist(p);const o=p.orig;p.len=o.len;p.motors=o.motors;p.cap=o.cap;p.ch=o.ch||18;p.names=(o.names||[]).slice();p.hk=null;saveCfg();render();return}
+  if(b.dataset.act==='undo'){const h=(p.hist||[]).pop();if(h){setLen(p,h.len);p.motors=h.motors;p.cap=h.cap;p.ch=h.ch||18;p.names=(h.names||[]).slice()}p.hk=null;saveCfg();render();return}
+  if(b.dataset.act==='orig'){pushHist(p);const o=p.orig;setLen(p,o.len);p.motors=o.motors;p.cap=o.cap;p.ch=o.ch||18;p.names=(o.names||[]).slice();p.hk=null;saveCfg();render();return}
   if(['fxnew','fxadd','fxrm','brdel','scrdel','scrmv','iscadd','sydel','iyadd'].includes(b.dataset.act)){manAct(card,p,b);return}
   pushHist(p);
   if(b.dataset.act==='add'){p.names=p.names||[];while(p.names.length<a.length)p.names.push('');p.names.push('');if(p.rc){while(p.rc.length<a.length)p.rc.push(0);p.rc.push(0)}{const so=a.slice().sort((x,y)=>x-y),e=[0].concat(so,[p.len]);let bg=-1,bx=p.len/2;for(let k=0;k<e.length-1;k++){if(e[k+1]-e[k]>bg+1e-9){bg=e[k+1]-e[k];bx=(e[k]+e[k+1])/2}}a.push(+bx.toFixed(2))}}
