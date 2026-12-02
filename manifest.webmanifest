@@ -1,0 +1,16 @@
+{
+  "name": "Rig Load",
+  "short_name": "Rig Load",
+  "description": "Charges par moteur, charge au toit et verdict pour tes ponts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#13171b",
+  "theme_color": "#13171b",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
