@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261203-1425"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261203-1435"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -100,7 +100,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <body>
 <main id="gate">
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h25</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h35</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -113,7 +113,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 </main>
 <main id="home" hidden>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h25</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h35</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -211,7 +211,12 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 
 <p class="mut">Aide au calcul : charges statiques uniquement. Le pont est calculé comme une poutre continue sur les moteurs, tous réglés à la même hauteur (les moteurs du centre portent donc plus que ceux des bouts). Les coefficients dynamiques et la validation finale restent à la charge d’une personne compétente.</p>
 </main>
-<script>window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}}:null};</script>
+<script>window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{
+const f=new File([data],filename,{type:data.type||'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:filename});return}catch(e){if(e&&e.name==='AbortError')throw{code:'declined'}}}
+const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))setTimeout(function(){window.open(u,'_blank')},400);
+setTimeout(function(){URL.revokeObjectURL(u)},60000)}}:null};</script>
 <script>
 const $=s=>document.querySelector(s);
 const num=v=>{const m=String(v==null?'':v).replace(',','.').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
@@ -965,7 +970,7 @@ function render(){
     +(p.tot?'<div class="row" style="margin-top:8px"><label class="f">Capacité par totem<select class="cap" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%">'+totCapOpts(p.cap)+'</select></label><label class="f">Largeur de la scène (m)<input type="number" class="len" value="'+p.len+'" step="0.5" min="0.5"></label></div>':'')
     +(p.man?manCard(p):lvCard(p))
     +'<div class="mlist" style="margin-top:10px"><div class="mut" style="margin-bottom:4px">Tu peux glisser le carré d’un '+(p.tot?'totem':p.leg?'pied':'moteur')+' sur le schéma.</div>'
-    +motorsOf(p).map((v,j)=>'<div class="row" style="align-items:center;margin:4px 0;gap:8px"><span style="min-width:96px">'+(p.tot?'Totem ':p.leg?'Pied ':'Moteur ')+mlab(p,j)+'</span><input type="number" class="mi" data-j="'+j+'" value="'+dispPos(p,v)+'" step="0.05" inputmode="decimal" style="width:100px"> <span>m</span>'+((p.tot||p.leg)?'':'<select class="mty" data-j="'+j+'" style="font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"><option value="0"'+(!(p.my&&p.my[j]>0)?' selected':'')+'>Simple</option><option value="1"'+((p.my&&p.my[j]>0)?' selected':'')+'>En Y</option></select>'+((p.my&&p.my[j]>0)?'<span>écart</span><input type="number" class="mys" data-j="'+j+'" value="'+p.my[j]+'" step="0.1" min="0.2" inputmode="decimal" style="width:70px"><span>m</span>':''))+(motorsOf(p).length>1?'<button type="button" class="del" data-act="rm" data-j="'+j+'" aria-label="Retirer ce moteur">×</button>':'')+'</div>').join('')
+    +motorsOf(p).map((v,j)=>{const SS='font:inherit;font-size:.9rem;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)',y=(p.my&&p.my[j]>0);return '<div class="row" style="align-items:center;margin:3px 0;gap:5px;flex-wrap:nowrap;white-space:nowrap;font-size:.9rem"><span style="min-width:62px;flex:none">'+(p.tot?'Totem ':p.leg?'Pied ':'Moteur ')+mlab(p,j)+'</span><input type="number" class="mi" data-j="'+j+'" value="'+dispPos(p,v)+'" step="0.05" inputmode="decimal" style="width:68px;'+SS+'"><span>m</span>'+((p.tot||p.leg)?'':'<select class="mty" data-j="'+j+'" style="'+SS+'"><option value="0"'+(!y?' selected':'')+'>Simple</option><option value="1"'+(y?' selected':'')+'>En Y</option></select>'+(y?'<span title="Écart du Y">↔</span><input type="number" class="mys" data-j="'+j+'" value="'+p.my[j]+'" step="0.1" min="0.2" inputmode="decimal" style="width:58px;'+SS+'"><span>m</span>':''))+(motorsOf(p).length>1?'<button type="button" class="del" data-act="rm" data-j="'+j+'" aria-label="Retirer ce moteur" style="margin-left:auto;flex:none">×</button>':'')+'</div>'}).join('')
     +'<div class="row" style="margin-top:6px"><button type="button" class="btn2 sm" data-act="undo"'+((p.hist&&p.hist.length)?'':' disabled')+'>↶ Annuler</button><button type="button" class="btn2 sm" data-act="orig"'+(isOrig(p)?' disabled':'')+'>Revenir à l’original</button></div></div>'
     +'</div>'+(p.man?'':'<div class="res">'+(p.on?result(p):'')+'</div>')+'</section>').join('');
   window._list=list;topAdd(list);palTable();summary();
