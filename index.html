@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261203-1410"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -100,7 +100,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <body>
 <main id="gate">
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 12h25</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h10</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -113,7 +113,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 </main>
 <main id="home" hidden>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 12h25</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h10</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -1712,5 +1712,8 @@ $('#logout').addEventListener('click',async()=>{
 $('#g_guest').addEventListener('click',()=>{entered=true;GUEST=true;if(unsub){try{unsub()}catch(e){}unsub=null}DB=null;PS=[];$('#acct').hidden=false;syncNote='Mode invité : rien n’est enregistré, tes projets disparaîtront à la fermeture de la page.';home()});
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});</script>
+<script>(function(){try{if(!/^https?:/.test(location.protocol))return;var me=document.querySelector('meta[name=rl-version]');if(!me)return;var v=me.content;
+fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/name="rl-version" content="([^"]+)"/.exec(t);
+if(m&&m[1]!==v&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1])}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>
