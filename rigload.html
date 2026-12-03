@@ -116,7 +116,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
 <p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
-<p style="text-align:right;margin:0 0 6px"><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
+<p style="text-align:right;margin:0 0 6px"><button id="logout" type="button" class="btn2" hidden style="display:none">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Crée-toi un compte pour pouvoir retrouver tes projets facilement.</p>
 <p><button id="np" type="button" class="btn">+ Nouveau projet</button></p>
 <div id="plist"></div>
@@ -1613,7 +1613,7 @@ $('#plist').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){const p=PS.find(x=>x.id===d.dataset.del);if(p&&twoStep(d,'Supprimer ?')){Object.keys(p.fc||{}).forEach(k=>dropBlob(p,k));PS=PS.filter(x=>x!==p);if(DB){DB.doc(UP()+'/m_'+p.id).delete().catch(()=>{});DB.doc(UP()+'/c_'+p.id).delete().catch(()=>{})}else lsSave();home()}return}
   const o=e.target.closest('[data-id]');if(o)openP(o.dataset.id)});
-PS=[];fillLogos();show('gate');initDb();
+PS=[];fillLogos();entered=true;GUEST=false;home();initDb().then(()=>{if(!DB){PS=lsLoad();loaded=true;if(!cur)home()}},()=>{});
 $('#g_in').addEventListener('click',async()=>{
   if(!DB){$('#g_status').textContent='Reconnexion…';await initDb()}
   if(!DB)return;entered=true;GUEST=false;syncNote='';home()});
