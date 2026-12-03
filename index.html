@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261203-1410"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261203-1425"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -100,7 +100,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <body>
 <main id="gate">
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h10</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h25</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -113,7 +113,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 </main>
 <main id="home" hidden>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h10</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h25</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -604,7 +604,7 @@ function layBox(){
   const inp=(c,k,v,ph,w)=>'<input type="number" class="'+c+'" data-k="'+encodeURIComponent(k)+'" value="'+(v>0?v:'')+'" placeholder="'+ph+'" step="0.1" min="0" style="width:'+w+'px">';
   $('#lay').innerHTML=ks.length?'<details class="box" id="laydet"'+(window._layOpen?' open':'')+'><summary style="cursor:pointer;font-weight:600;font-size:1.05rem">Projecteurs ('+ks.length+')</summary><p class="mut" style="margin:8px 0 6px">'+(cur&&cur.man?'':'Le CSV donne le modèle de substitution choisi dans WYSIWYG. ')+'Indique le poids réel et le type de chaque projecteur.</p>'
    +ks.map(k=>{const t=T[k],o=fxo[k]||{},t0=o.t||t.a.t;
-     const vw=vwOf(k),sr=o.src||(wov[k]>0?'o':'v'),cw=sr==='c'?t.w0:sr==='o'&&wov[k]>0?wov[k]:vw?vw.w:t.w0,sel=sr==='c'?'c':sr==='o'?(vw&&Math.abs(cw-vw.w)<0.05?'v':'o'):vw?'v':'c',
+     const vw=vwOf(k),sr=o.src||(wov[k]>0?'o':'v'),cw=sr==='c'?t.w0:sr==='o'&&wov[k]>0?wov[k]:vw?vw.w:t.w0,sel=sr==='c'?'c':sr==='o'?(!o.oth&&vw&&Math.abs(cw-vw.w)<0.05?'v':'o'):vw?'v':'c',
        wctl='<select class="wsel" data-k="'+encodeURIComponent(k)+'" aria-label="Poids du projecteur" style="font:inherit;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="c"'+(sel==='c'?' selected':'')+'>'+fmt(t.w0,2)+' kg \u00b7 '+(cur&&cur.man?'saisi':'selon CSV')+'</option>'+(vw?'<option value="v"'+(sel==='v'?' selected':'')+'>'+fmt(vw.w,2)+' kg \u00b7 '+(vw.e?'estimation':'constructeur')+' ('+esc(vw.n)+')</option>':'')+'<option value="o"'+(sel==='o'?' selected':'')+'>Autre valeur\u2026</option></select>'+(sel==='o'?' '+inp('wv',k,wov[k]>0?wov[k]:cw,t.w0,78)+' kg':''),diff=vw&&Math.abs(vw.w-t.w0)>=0.5;
      const note=LK.has(k)?'<div class="mut" style="margin-top:6px">Recherche du poids r\u00e9el\u2026</div>':!diff?'':'<div class="alert" style="margin:8px 0 0"><strong class="warn">\u26a0 Attention</strong><br>Diff\u00e9rence de poids trouv\u00e9e :<br>'+esc(vw.n)+' \u00b7 '+fmt(vw.w,2)+' kg \u00b7 '+(vw.e?'<em>estimation Claude, \u00e0 v\u00e9rifier</em>':'<a href="'+vw.u+'" target="_blank" rel="noopener noreferrer">fiche</a>')+'</div>';
      return '<div style="border-top:1px solid var(--line);padding:8px 0"><div><strong>'+esc(k)+'</strong> \u00b7 Quantit\u00e9 '+t.n+'</div><div class="mut">Poids '+(cur&&cur.man?'saisi':'selon CSV')+' : '+fmt(t.w0,1)+' kg</div><div class="row" style="align-items:center;margin-top:4px">'
@@ -614,7 +614,7 @@ function layBox(){
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='laydet')window._layOpen=e.target.open;if(e.target&&e.target.id==='paldet')window._palOpen=e.target.open},true);
 function lay2(e){const t=e.target,c=t.classList;if(!t.dataset.k)return;const k=decodeURIComponent(t.dataset.k);
   if(c.contains('wsel')){if(e.type!=='change')return;const v=vwOf(k),o=fxo[k]=fxo[k]||{};
-    if(t.value==='c'){o.src='c'}else if(t.value==='v'&&v){o.src='v';delete wov[k]}else{o.src='o';if(!(wov[k]>0)){const f=allFx().find(x=>(x.layer||'(sans calque)')===k);wov[k]=f?f.w:0}}
+    if(t.value==='c'){o.src='c';delete o.oth}else if(t.value==='v'&&v){o.src='v';delete o.oth;delete wov[k]}else{o.src='o';o.oth=true;if(!(wov[k]>0)){const f=allFx().find(x=>(x.layer||'(sans calque)')===k);wov[k]=f?f.w:0}}
     applyW();buildPals();layBox();render();return}
   if(c.contains('wv')){const v=parseFloat(t.value.replace(',','.'));(fxo[k]=fxo[k]||{}).src='o';if(v>0)wov[k]=v;else delete wov[k];applyW();buildPals();render();return}
   const o=fxo[k]=fxo[k]||{};
