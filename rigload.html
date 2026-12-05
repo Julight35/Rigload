@@ -101,6 +101,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 </head>
 <body>
 <main id="gate">
+<p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
 <p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h35</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
@@ -114,6 +115,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <p class="mut" style="margin:24px 0 0;font-size:.8rem;border-left:3px solid var(--red);padding-left:10px">RigLoad est une aide au calcul : les résultats sont indicatifs et l’éditeur n’engage pas sa responsabilité en cas d’erreur. Tout projet doit être validé par un bureau d’études et respecter les notes de calcul des salles.</p>
 </main>
 <main id="home" hidden>
+<p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
 <p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 3 déc. 14h35</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
@@ -1174,6 +1176,7 @@ function home(){
   $('#logout').textContent=GUEST?'Quitter le mode invité':'Se déconnecter';
 }
 async function openP(id){
+  try{localStorage.setItem('rllast',id)}catch(e){}
   const p=PS.find(x=>x.id===id);if(!p)return;
   await fetchCsv(p);
   cur=p;ponts={};orphFx=[];pals=[];csv=null;
@@ -1722,6 +1725,71 @@ $('#logout').addEventListener('click',async()=>{
   $('#g_in').textContent='Me reconnecter';$('#g_in').hidden=false;$('#g_login').hidden=true;
   show('gate')});
 $('#g_guest').addEventListener('click',()=>{entered=true;GUEST=true;if(unsub){try{unsub()}catch(e){}unsub=null}DB=null;PS=[];$('#acct').hidden=false;syncNote='Mode invité : rien n’est enregistré, tes projets disparaîtront à la fermeture de la page.';home()});
+
+// ---- Liaison LED Mapper ----
+(function(){const PFX='LEDLINK:';
+function lmValid(o){return o&&o.cols&&o.rows&&o.dw&&o.dh}
+function lmParse(t){const i=String(t||'').indexOf(PFX);if(i<0)return null;try{const o=JSON.parse(String(t).slice(i+PFX.length).trim());if(o&&Array.isArray(o.screens)){const m=o.screens.filter(lmValid);return m.length?{multi:m}:null}return lmValid(o)?o:null}catch(e){return null}}
+function lmSet(box,cls,id,v){const e=box.querySelector(cls)||box.querySelector(id);if(!e)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}
+function lmFill(inp,o){const box=inp.closest('.tp')||inp.closest('.box');if(!box)return;const dv=o.dw+'|'+o.dh,sel=box.querySelector('.scd')||box.querySelector('#sc_d');
+  const std=sel&&[...sel.options].some(x=>x.value===dv);lmSet(box,'.scd','#sc_d',std?dv:'x');if(!std){lmSet(box,'.scdw','#sc_dw',Math.round(o.dw*100));lmSet(box,'.scdh','#sc_dh',Math.round(o.dh*100))}
+  lmSet(box,'.scw','#sc_w',+(o.cols*o.dw).toFixed(2));lmSet(box,'.sch','#sc_h',+(o.rows*o.dh).toFixed(2));if(o.kgm2>0)lmSet(box,'.sck','#sc_k',o.kgm2);if(o.name)lmSet(box,'#nope','#sc_n',o.name);
+  const h=box.querySelector('.tph')||box.querySelector('#sc_h2');inp.value='';setTimeout(()=>{if(h)h.textContent='Écran'+(o.name?' « '+o.name+' »':'')+' reçu de LED Mapper ('+o.cols+' × '+o.rows+' dalles'+(o.pitch?' · '+o.pitch:'')+') : choisis le pont puis touche « Ajouter ».'},0)}
+let lmPend=null;
+function lmHash(){const m=/^#?lm-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash||'');if(!m)return;
+  lmPend={dw:+m[1]/1000,dh:+m[2]/1000,cols:+m[3],rows:+m[4],kgm2:+m[5]/10};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}lmTry()}
+function lmTry(){if(!lmPend)return;const i=[...document.querySelectorAll('.lmcode')].find(x=>x.offsetParent);if(!i)return;const o=lmPend;lmPend=null;const d=i.closest('details');if(d)d.open=true;lmFill(i,o);try{i.closest('.tp,.box').scrollIntoView({block:'center'})}catch(e){}}
+new MutationObserver(()=>{if(lmPend)lmTry()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+window.addEventListener('hashchange',lmHash);lmHash();
+function lmApply(o,ctx){if(cur&&cur.man){try{syncMan()}catch(e){}cur.man=JSON.parse(JSON.stringify(cur.man));buildMan()}
+  const p=Object.values(ponts).find(x=>x.name===ctx.truss)||(ctx.any?Object.values(ponts)[0]:null);
+  if(!p){lmPend=o;lmTry();return}
+  if(cur.man)syncMan();const tgt=cur.man?(p.man||cur.man.b.find(b=>b.name===p.name)):p;if(!tgt){lmPend=o;lmTry();return}
+  tgt.scr=tgt.scr||[];const dims={dw:o.dw,dh:o.dh,cols:o.cols,rows:o.rows,kgm2:o.kgm2},z=tgt.scr.find(x=>x.id===ctx.sid);
+  if(z)Object.assign(z,dims);else{tgt.scr.push(Object.assign(dims,{id:ctx.sid||'s'+Date.now().toString(36),name:o.name||'Écran',x:(tgt.len||p.len)/2}));scLay(tgt.scr,tgt.len||p.len)}
+  let supTx='';if(o.mount){const SUP={fly:'moteur',pied:'pied',ground:'totem'}[o.mount]||'moteur';
+   if(cur.man){tgt.sup=SUP;if(SUP==='totem')tgt.th=+o.th||tgt.th||2}
+   else{const wasLeg=p.leg;p.leg=SUP!=='moteur';p.tot=SUP==='totem'?(+o.th||2):0;if(p.leg&&!p.tot&&!wasLeg){p.cap=250;p.ch=18}if(!p.leg&&wasLeg){p.cap=1000;p.ch=18}}
+   supTx=' · pont passé sur '+{moteur:'moteurs',pied:'pieds de levage',totem:'totems'}[SUP]}
+  if(Array.isArray(o.pos)&&o.pos.length){const scr=(z||tgt.scr.find(x=>x.id===ctx.sid)||tgt.scr[tgt.scr.length-1]),dw=scr?scr.cols*scr.dw:o.cols*o.dw,L=tgt.len||p.len,left=(scr?scr.x:L/2)-dw/2-(+o.poff||0);
+   const ms=o.pos.map(m=>Math.max(0,Math.min(L,left+m))).sort((u,v)=>u-v).map(v=>v.toFixed(2)).join(', ');
+   tgt.motors=ms;tgt.names=o.pos.map(()=>'');p.motors=ms;p.names=tgt.names.slice();if(p.orig){p.orig.motors=ms;p.orig.names=p.names.slice()}if(!cur.man){p.rc=null;if(p.rep&&p.rep.length!==o.pos.length)p.rep=[]}
+   supTx+=(supTx?' · ':' · ')+o.pos.length+' '+(o.mount==='ground'?'totem':o.mount==='pied'?'pied':'moteur')+(o.pos.length>1?'s':'')}
+  saveCfg();if(cur.man)buildMan();else render();
+  msg('Écran'+(o.name?' « '+esc(o.name)+' »':'')+' '+(z?'mis à jour':'ajouté')+' depuis LED Mapper sur '+esc(p.name)+' : '+o.cols+' × '+o.rows+' dalles'+supTx+'.');
+  setTimeout(()=>{const c=[...document.querySelectorAll('#list .card')].find(e=>(e.querySelector('h2')||{}).textContent===p.name);if(c)c.scrollIntoView({block:'start'})},200)}
+function lmAuto(o,ctx){let n=0,opening=false;const tick=async()=>{if(++n>80){lmPend=o;lmTry();return}
+  try{if(cur&&cur.id===ctx.pid&&Object.keys(ponts).length){if(o.multi){o.multi.forEach(x=>lmApply(x,{pid:ctx.pid,truss:x.truss||ctx.truss||'',sid:x.sid||'',any:1}));msg(o.multi.length+' écrans reçus de LED Mapper.')}else lmApply(o,ctx);return}
+   if(!entered&&($('#gate')||{}).offsetParent){const b=$('#g_in');if(b&&!b.hidden)b.click();else if(n>15){const g=$('#g_guest');if(g&&!g.hidden)g.click()}}
+   else if(!opening&&PS.find(x=>x.id===ctx.pid)){opening=true;await openP(ctx.pid);setTimeout(tick,400);return}}catch(er){}
+  setTimeout(tick,300)};tick()}
+try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src==='ledmapper'&&Date.now()-l.t<30*60e3){const o=lmParse(l.code);if(o){localStorage.removeItem('ledlink');let ctx=null;try{ctx=JSON.parse(localStorage.getItem('ledctx')||'null')}catch(e){}
+  if(ctx&&ctx.pid&&Date.now()-ctx.t<6*3600e3)setTimeout(()=>lmAuto(o,ctx),0);else{let lp='';try{lp=localStorage.getItem('rllast')||''}catch(e){}if(o.multi&&lp)setTimeout(()=>lmAuto(o,{pid:lp,truss:'',sid:'',t:0}),0);else{lmPend=o.multi?o.multi[0]:o;setTimeout(lmTry,0)}}}}}catch(e){}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('lmcode'))return;const o=lmParse(t.value);if(o)lmFill(t,o)});
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.classList||!t.classList.contains('lmcode')||t.value)return;try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src==='ledmapper'&&Date.now()-l.t<15*60e3){const o=lmParse(l.code);if(o){localStorage.removeItem('ledlink');lmFill(t,o)}}}catch(er){}});
+document.addEventListener('click',e=>{const tb=e.target.closest&&e.target.closest('a[href="ledmapper.html"]');if(tb&&cur){let d={};try{d=JSON.parse(tb.dataset.lmsend||'{}')}catch(er){}try{localStorage.setItem('ledctx',JSON.stringify({pid:cur.id,truss:d.truss||'',sid:d.sid||'',t:Date.now()}))}catch(er){}}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-lmsend]');if(!a)return;try{localStorage.setItem('ledlink',JSON.stringify({src:'rigload',code:PFX+a.dataset.lmsend,t:Date.now()}))}catch(er){}});
+})();
+
+var snapT=0,snapDirty=true,snapRun=null;
+function snapSoon(){snapDirty=true;clearTimeout(snapT);snapT=setTimeout(()=>{snapAll()},1500)}
+function snapAll(){if(snapRun)return snapRun.then(()=>snapDirty&&!snapRun?snapAll():null);const run=(async()=>{await null;try{
+  if(!cur)return;snapDirty=false;const L=(window._list||[]).filter(q=>q&&q.scr&&q.scr.length);if(!L.length)return;const cvs={};
+  for(const p of L){try{cvs[p.name]=await drawPage(p,4,4)}catch(e){}}
+  for(const ql of [.8,.6,.45]){const pages={};for(const k in cvs)pages[k]=cvs[k].toDataURL('image/jpeg',ql);
+   try{localStorage.setItem('rlsnap',JSON.stringify({pid:cur.id,t:Date.now(),pages}));return}catch(er){try{localStorage.removeItem('rlsnap')}catch(e2){}}}}
+  catch(e){}})();snapRun=run;run.then(()=>{if(snapRun===run)snapRun=null});return run}
+async function rlSnap(name){clearTimeout(snapT);let ok=false;try{const q=JSON.parse(localStorage.getItem('rlsnap')||'null');ok=q&&q.pages&&q.pages[name]&&cur&&q.pid===cur.id}catch(e){}
+  if(!ok||snapDirty||snapRun)await snapAll()}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="index.html"],a[href="rigload.html"],a[href="ledmapper.html"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href'),go=()=>{try{location.assign(h)}catch(er){location.href=h}};
+  let tr='';if(a.dataset.lmsend&&cur){try{tr=JSON.parse(a.dataset.lmsend).truss||''}catch(er){}}
+  if(tr){msg('Ouverture de LED Mapper…');Promise.race([rlSnap(tr),new Promise(r=>setTimeout(r,12000))]).then(go,go)}else setTimeout(go,0)});
+
+// ---- Poids des points audio (palonniers) ----
+(function(){const upd=(n,v)=>{if(v>0)AW[n]=v;else delete AW[n];pals.forEach(q=>q.items.forEach(o=>{if(o.t==='s'&&o.n===n)o.w=AW[n]>0?AW[n]:o.kg0}));saveCfg();render()};
+ document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('aw'))return;upd(t.dataset.n,parseFloat(String(t.value).replace(',','.')))});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-awr]');if(b)upd(b.dataset.awr,0)});
+})();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});</script>
 <script>(function(){try{if(!/^https?:/.test(location.protocol))return;var me=document.querySelector('meta[name=rl-version]');if(!me)return;var v=me.content;

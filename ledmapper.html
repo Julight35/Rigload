@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 input,select{accent-color:var(--acc)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-main{max-width:980px;margin:0 auto;padding:16px}
+main{max-width:760px;margin:0 auto;padding:16px}
 p{margin:0 0 10px}
 .mut{color:var(--mut);font-size:.9rem}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
@@ -62,20 +62,31 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #vbody{flex:1;overflow:auto;padding:8px;background:#8883}
 #dtip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font:600 .85rem/1 system-ui,sans-serif;padding:6px 9px;border-radius:7px;box-shadow:0 2px 8px #0005;white-space:nowrap;transform:translate(-50%,-100%)}
 [hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mini{display:flex;align-items:center;gap:6px;margin-left:auto}.mini .lgs{line-height:0}.mini .lgs svg{width:56px;height:auto;color:var(--ink)}.mini .wm{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.14em;font-size:.95rem}.mini .wm b{color:var(--acc)}
+.tb .btn2{flex:1 1 140px}
+h1{font-size:1.4rem;margin:12px 0 4px}
+.card.scr{padding:12px;margin:12px 0}
+.card.scr:not(.act){cursor:pointer}.card.scr:not(.act):hover{border-color:var(--acc)}
+.card.scr header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.card.scr h2{font-size:1.05rem;margin:0}
+.thumb svg{width:100%;height:auto;max-height:150px;display:block}
+.sh{display:flex;gap:10px;align-items:flex-end;margin-bottom:8px}.btn2.sm{font-size:.78rem;padding:6px 10px;font-weight:500;border-radius:6px;min-height:42px}
+.wk{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:1000px){main{max-width:1360px}.wk{grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.wf{position:sticky;top:8px}}
+#form .row{flex-direction:column;flex-wrap:nowrap;gap:0}#form .row>.f{flex:0 0 auto}
+details.fs{margin:8px 0;padding:8px 12px}details.fs>summary{cursor:pointer;font-weight:600;font-size:1rem}details.fs[open]>summary{margin-bottom:4px}
+.wr .box{margin-top:0}.wr h2{margin-top:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <main>
-<div class="brand"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><g fill="var(--acc)"><rect x="9" y="9" width="12" height="11" rx="2"/><rect x="26" y="9" width="12" height="11" rx="2" opacity=".55"/><rect x="43" y="9" width="12" height="11" rx="2"/><rect x="9" y="24" width="12" height="11" rx="2" opacity=".55"/><rect x="26" y="24" width="12" height="11" rx="2"/><rect x="43" y="24" width="12" height="11" rx="2" opacity=".55"/></g></svg><h1><span>LED</span> <b>MAPPER</b></h1></div>
-<p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem">⌂ Accueil</a></p><p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude</p>
-<p style="margin:0 0 6px;font-size:1.02rem">Choisis ta dalle, ton pitch et la taille du mur : LED Mapper trace le câblage <b>data</b>, le câblage <b>électrique</b> et l'<b>accroche</b>, et sort la feuille de prépa.</p>
-
-<div class="tb"><button id="print" type="button" class="btn2">🖨 Imprimer</button><button id="info_b" type="button" class="btn2">✎ Infos du projet</button><a id="send" class="btn2" href="rigload.html">↗ Envoyer vers Rig Load</a></div>
+<div class="top"><a class="btn2" href="index.html">← Accueil</a><span class="mini"><span class="lgs"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><g fill="var(--acc)"><rect x="9" y="9" width="12" height="11" rx="2"/><rect x="26" y="9" width="12" height="11" rx="2" opacity=".55"/><rect x="43" y="9" width="12" height="11" rx="2"/><rect x="9" y="24" width="12" height="11" rx="2" opacity=".55"/><rect x="26" y="24" width="12" height="11" rx="2"/><rect x="43" y="24" width="12" height="11" rx="2" opacity=".55"/></g></svg></span><span class="wm"><span>LED</span> <b>MAPPER</b></span></span></div>
+<div class="tb"><button id="print" type="button" class="btn2">🖨 Imprimer</button><button id="info_b" type="button" class="btn2">✎ Infos du projet</button><a id="send" class="btn2" href="rigload.html">↗ Envoyer tous les écrans vers Rig Load</a></div>
+<h1>LED Mapper</h1><p class="mut">Édité par Julien TROCHU · propulsé par Claude</p>
 <div id="msg"></div>
-
 <div class="box" id="info" hidden>
-<div class="row"><label class="f">Nom de l'écran<input type="text" id="i_ecran" value="Écran LED"></label><label class="f">Prestation<input type="text" id="i_presta"></label></div>
+<div class="row"><label class="f">Prestation<input type="text" id="i_presta"></label></div>
 <div class="row"><label class="f">Client<input type="text" id="i_client"></label><label class="f">Lieu<input type="text" id="i_lieu"></label></div>
 <div class="row"><label class="f">Dates<input type="text" id="i_dates" placeholder="ex. 12 au 14 juin"></label><label class="f">Prestataire<input type="text" id="i_prest"></label></div>
 </div>
@@ -84,37 +95,42 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <p class="mut" style="margin:8px 0 0">Dans Rig Load, « Envoyer au câblage » remplit LED Mapper tout seul. Ce champ sert seulement si tu as un code à coller.</p>
 <label class="f">Code Rig Load<input type="text" id="impcode" placeholder="Colle ici le code copié dans Rig Load" autocomplete="off"></label>
 <p class="mut" id="imph" style="margin:6px 0 0"></p></details>
-
-<form id="form" class="box" onsubmit="return false">
-<fieldset><legend>Écran</legend>
+<div id="scrs"></div>
+<div style="margin-top:6px"><button type="button" class="btn2" id="scr_add" style="width:100%">+ Ajouter un écran</button></div>
+<p class="mut" style="margin:24px 0 0;font-size:.8rem;border-left:3px solid var(--acc);padding-left:10px">LED Mapper est une aide à la préparation : poids et consommations par défaut sont des valeurs typiques de dalles extérieures haute luminosité, à remplacer par la fiche constructeur. Charges, accroche et tenue au vent doivent être validées par une personne compétente.</p>
+<div id="workhold" hidden><div id="work">
+<div class="sh"><label class="f" style="flex:1 1 auto">Nom de l'écran<input type="text" id="i_ecran" value="Écran LED" autocomplete="off"></label><a id="send1" class="btn2 sm" href="rigload.html" style="text-decoration:none;display:inline-flex;align-items:center">↗ Envoyer à Rig Load</a><button type="button" class="btn2 sm" id="scr_del" hidden>Supprimer</button></div>
+<div class="wk"><div class="wf"><form id="form" onsubmit="return false">
+<details class="box fs" open><summary>Écran</summary>
 <label class="f">Format de dalle<select id="tile"></select></label>
 <label class="f">Pitch<select id="pitch"></select></label>
+<label class="f">Pont dans Rig Load (nom du pont, ex. LX1)<input type="text" id="rl_t" placeholder="laisser vide = premier pont" autocomplete="off"></label>
 <div class="row"><label class="f">Largeur (m)<input id="W" type="number" step="0.5" min="0.5" value="6" inputmode="decimal"></label><label class="f">Hauteur (m)<input id="H" type="number" step="0.5" min="0.5" value="3.5" inputmode="decimal"></label></div>
-</fieldset>
-<fieldset><legend>Dalle</legend>
+</details>
+<details class="box fs"><summary>Dalle</summary>
 <div class="row"><label class="f">Poids (kg)<input id="kg" type="number" step="0.1" inputmode="decimal"></label><label class="f">Conso max (W)<input id="wmax" type="number" step="5" inputmode="decimal"></label></div>
 <label class="f">Conso moyenne (W)<input id="wavg" type="number" step="5" inputmode="decimal"></label>
-</fieldset>
-<fieldset><legend>Montage</legend>
+</details>
+<details class="box fs" open><summary>Montage</summary>
 <div class="seg" id="dir"><button type="button" data-v="H">Câblage par lignes</button><button type="button" data-v="V">Par colonnes</button></div>
 <div class="seg" id="side"><button type="button" data-v="L">Départ gauche</button><button type="button" data-v="R">Départ droite</button></div>
-</fieldset>
-<fieldset><legend>Data</legend>
+</details>
+<details class="box fs"><summary>Data</summary>
 <label class="f">Capacité par port<select id="cap"><option value="655360">655 360 px — 8 bits, 60 Hz</option><option value="520000">520 000 px — marge confort</option><option value="327680">327 680 px — 10 bits / 120 Hz</option></select></label>
 <label class="f">Processeur<select id="ports"><option value="4">Novastar MCTRL660 · 4 ports</option><option value="4:vx4s">Novastar VX4S · 4 ports</option><option value="4:vx400">Novastar VX400 · 4 ports</option><option value="6">Novastar VX600 · 6 ports</option><option value="10" selected>Novastar VX1000 · 10 ports</option><option value="16:uhdjr">Novastar NovaPro UHD Jr · 16 ports</option><option value="16">16 ports (type MCTRL4K / VX16S)</option><option value="20">20 ports</option></select></label>
 <label class="chk"><input id="red" type="checkbox">Redondance (boucle de secours)</label>
-</fieldset>
-<fieldset><legend>Électricité</legend>
+</details>
+<details class="box fs"><summary>Électricité</summary>
 <div class="row"><label class="f">Circuit (A)<select id="amp"><option>10</option><option selected>16</option><option>20</option><option>32</option></select></label><label class="f">Tension (V)<input id="volt" type="number" value="230" inputmode="decimal"></label></div>
 <div class="row"><label class="f">Charge max (%)<input id="der" type="number" value="80" min="30" max="100" inputmode="decimal"></label><label class="f">Dalles par circuit<input id="perc" type="number" min="1" inputmode="decimal"></label></div>
-</fieldset>
-<fieldset><legend>Structure</legend>
+</details>
+<details class="box fs"><summary>Structure</summary>
 <label class="f">Type d'accroche<select id="mount"><option value="fly">Moteur</option><option value="pied">Pied de levage</option><option value="ground">Totem</option></select></label>
 <div class="row" id="ttrow"><label class="f">Type de pont<select id="tt"><option value="H30D">H30D · 290 mm triangle (4,4 kg/m)</option><option value="H30V" selected>H30V · 290 mm carré (6,3 kg/m)</option><option value="H40D">H40D · 390 mm triangle (4,9 kg/m)</option><option value="H40V">H40V · 390 mm carré (6,9 kg/m)</option><option value="T500">500 triangle (11,1 kg/m)</option></select></label></div>
 <div class="row"><label class="f"><span id="nsupt">Nombre de moteurs</span><select id="nsup"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label class="f" id="tothl">Hauteur sous pont (m)<select id="toth"><option value="1">1 m</option><option value="1.5">1,5 m</option><option value="2">2 m</option><option value="2.5">2,5 m</option><option value="3">3 m</option><option value="3.5">3,5 m</option><option value="4">4 m</option><option value="4.5">4,5 m</option><option value="5" selected>5 m</option><option value="5.5">5,5 m</option><option value="6">6 m</option><option value="6.5">6,5 m</option><option value="7">7 m</option><option value="7.5">7,5 m</option><option value="8">8 m</option><option value="8.5">8,5 m</option><option value="9">9 m</option><option value="9.5">9,5 m</option><option value="10">10 m</option><option value="10.5">10,5 m</option><option value="11">11 m</option><option value="11.5">11,5 m</option><option value="12">12 m</option></select></label></div><p class="mut" id="posinfo" style="margin:6px 0 0;font-size:.8rem"></p>
-</fieldset>
-</form>
-
+</details>
+</form></div>
+<div class="wr">
 <div class="stats" id="kpi"></div>
 <div class="seg" id="view"><button type="button" data-v="data">Câblage data</button><button type="button" data-v="pow">Câblage électrique</button></div>
 <div class="box" style="margin-top:0"><div id="plan"></div><div class="legend" id="leg"></div></div>
@@ -126,7 +142,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <h2>Ports data</h2><div class="scroll"><table class="stack" id="tdata"></table></div>
 <div hidden><table id="tpow"></table></div>
 <div hidden><table id="tstr"></table></div>
-<p class="mut" style="margin:24px 0 0;font-size:.8rem;border-left:3px solid var(--acc);padding-left:10px">LED Mapper est une aide à la préparation : poids et consommations par défaut sont des valeurs typiques de dalles extérieures haute luminosité, à remplacer par la fiche constructeur. Charges, accroche et tenue au vent doivent être validées par une personne compétente.</p>
+
+
+</div></div></div></div>
 </main>
 <div id="dtip" hidden></div><div id="viewer" hidden><div class="vh"><b id="vtitle"></b><span><button type="button" id="vdl">Télécharger</button> <button type="button" id="vclose">Fermer</button></span></div><div id="vbody"></div></div>
 <script>
@@ -153,12 +171,40 @@ let S={mount:'fly',side:'L',dir:'H',face:'F',view:'data',rlT:'',rlP:'',rlK:''};
 const rlKey=()=>{try{return [R.cols,R.rows,S.mount,$('nsup').value,S.posEdit?(S.pos||[]).join(','):''].join('|')}catch(e){return ''}};
 const ids=['tile','pitch','W','H','kg','wmax','wavg','cap','ports','amp','volt','der','perc','tt','nsup','toth','i_ecran','i_presta','i_client','i_lieu','i_dates','i_prest'];
 function tileDefaults(){const t=TILES.find(x=>x.id==$('tile').value);['kg','wmax','wavg','perc'].forEach(k=>$(k).value=t[k])}
-try{const s=JSON.parse(localStorage.getItem('ledplan')||'null');if(s){ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$('red').checked=!!s.red;for(const k in S)if(s[k])S[k]=s[k];if(s.perc==null)tileDefaults()}else tileDefaults()}catch(e){tileDefaults()}
-function save(){try{const o={};ids.forEach(k=>o[k]=$(k).value);Object.assign(o,{red:$('red').checked},S);localStorage.setItem('ledplan',JSON.stringify(o))}catch(e){}}
-const SEGS=['side','dir','view'];S.face='F';if(!['fly','pied','ground'].includes(S.mount))S.mount='fly';$('mount').value=S.mount;if(S.view=='str')S.view='data';
+const PROJ=['i_presta','i_client','i_lieu','i_dates','i_prest'],PER=ids.filter(k=>!PROJ.includes(k));
+const S0=()=>({mount:'fly',side:'L',dir:'H',face:'F',view:'data',rlT:'',rlP:'',rlK:''});
+const getSt=()=>{const o={};PER.forEach(k=>o[k]=$(k).value);return Object.assign(o,{red:$('red').checked},S)};
+function setSt(s){PER.forEach(k=>{if(s&&s[k]!=null)$(k).value=s[k]});$('red').checked=!!(s&&s.red);S=S0();if(s)for(const k in s){if(PER.includes(k)||k==='red')continue;if(s[k]!=null)S[k]=s[k]}
+ S.face='F';if(!['fly','pied','ground'].includes(S.mount))S.mount='fly';$('mount').value=S.mount;if(S.view=='str')S.view='data';if(!S.lid)S.lid='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);$('rl_t').value=S.rlT||'';if(!s||s.perc==null)tileDefaults()}
+let SC={cur:0,list:[]};
+try{const z=JSON.parse(localStorage.getItem('ledscreens')||'null');
+ if(z&&Array.isArray(z.list)&&z.list.length){SC={cur:Math.min(z.cur||0,z.list.length-1),list:z.list};PROJ.forEach(k=>{if(z.proj&&z.proj[k]!=null)$(k).value=z.proj[k]})}
+ else{const o=JSON.parse(localStorage.getItem('ledplan')||'null');if(o){PROJ.forEach(k=>{if(o[k]!=null)$(k).value=o[k]});SC.list=[o]}}}catch(e){}
+if(!SC.list.length)SC.list=[null];
+setSt(SC.list[SC.cur]);
+function save(){try{SC.list[SC.cur]=getSt();const proj={};PROJ.forEach(k=>proj[k]=$(k).value);localStorage.setItem('ledscreens',JSON.stringify({cur:SC.cur,list:SC.list,proj}))}catch(e){}}
+function renderTabs(){$('scr_del').hidden=SC.list.length<2}
+function renderCards(){save();const work=$('work'),hold=$('workhold');hold.appendChild(work);
+ const cur=SC.cur,sums=[];
+ for(let i=0;i<SC.list.length;i++)if(i!==cur){try{setSt(SC.list[i]);R=calc();sums[i]={name:$('i_ecran').value.trim()||('Écran '+(i+1)),line:`${fmt(R.Wm,2)} × ${fmt(R.Hm,2)} m · ${R.n} dalles · ${R.P[0]} · ${R.data.length} ports data · ${R.pow.length} circuits`,svg:svgStr('data',SCREEN)}}catch(e){sums[i]={name:'Écran '+(i+1),line:'',svg:''}}}
+ setSt(SC.list[cur]);R=calc();
+ $('scrs').innerHTML=SC.list.map((_,i)=>i===cur?`<section class="card box scr act" data-i="${i}"><div class="slot"></div></section>`:`<section class="card box scr" data-i="${i}" tabindex="0" role="button" aria-label="Ouvrir ${esc(sums[i].name)}"><header><h2>${esc(sums[i].name)}</h2><span class="mut">Toucher pour ouvrir</span></header><p class="mut" style="margin:0 0 6px">${esc(sums[i].line)}</p><div class="thumb">${sums[i].svg}</div></section>`).join('');
+ $('scrs').querySelector('.slot').appendChild(work);renderTabs()}
+function focusAct(){const e=$('scrs').querySelector('.act');if(e)try{e.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}}
+function gotoScr(i){if(i===SC.cur||i<0||i>=SC.list.length)return;save();SC.cur=i;setSt(SC.list[i]);msg('');renderCards();run();focusAct()}
+function addScr(copy){save();const o=copy?getSt():null;if(o){o.i_ecran='Écran '+(SC.list.length+1);['rlT','rlP','rlK','rlS','lid'].forEach(k=>o[k]='');delete o.pos;delete o.posM;delete o.posL;o.posEdit=false}
+ SC.list.push(o);SC.cur=SC.list.length-1;setSt(o);if(!o)$('i_ecran').value='Écran '+SC.list.length;msg('');renderCards();run();focusAct()}
+const SEGS=['side','dir','view'];
 function segs(){for(const k of SEGS)$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S[k]))}
 for(const k of SEGS)$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;run()});
 $('tile').addEventListener('change',tileDefaults);
+$('scrs').addEventListener('click',e=>{const c=e.target.closest('.scr:not(.act)');if(c)gotoScr(+c.dataset.i)});
+$('scrs').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('.scr:not(.act)');if(c&&e.target===c){e.preventDefault();gotoScr(+c.dataset.i)}});
+$('i_ecran').addEventListener('input',save);
+$('rl_t').addEventListener('input',()=>{S.rlT=$('rl_t').value.trim();save()});
+$('scr_add').addEventListener('click',()=>addScr(true));
+let delArm=0;$('scr_del').addEventListener('click',()=>{const b=$('scr_del');if(!delArm){delArm=1;b.textContent='Confirmer la suppression';setTimeout(()=>{delArm=0;b.textContent='Supprimer cet écran'},4000);return}
+ delArm=0;b.textContent='Supprimer cet écran';SC.list.splice(SC.cur,1);SC.cur=Math.max(0,SC.cur-1);setSt(SC.list[SC.cur]);msg('');renderCards();run()});
 $('nsup').addEventListener('change',()=>{S.posEdit=true});
 $('mount').addEventListener('change',()=>{const h=R?R.Hm:3,m=$('mount').value;if(m==='pied')$('toth').value=String(Math.min(12,Math.ceil((h+2.5)*2)/2));});
 $('form').addEventListener('input',run);$('form').addEventListener('change',run);
@@ -166,39 +212,52 @@ $('info').addEventListener('input',save);
 $('info_b').addEventListener('click',()=>{$('info').hidden=!$('info').hidden});
 const num=k=>parseFloat($(k).value)||0;
 let R;
-function chains(cap,cols,rows,alt){
+function chains(cap,wf,cols,rows,alt){
  const H=S.dir=='H',top=S.mount!=='ground';
  const rowO=[...Array(rows).keys()];if(!top)rowO.reverse();
  const colO=[...Array(cols).keys()];if(S.side=='R')colO.reverse();
- const lines=H?rowO:colO,pos=H?colO:rowO,nP=pos.length,at=(l,p)=>H?[p,l]:[l,p],res=[];
- if(cap>=nP){const k=Math.floor(cap/nP);for(let g=0;g<lines.length;g+=k){const ch=[],flip=alt&&(g/k)%2==1,b0=flip?[...pos].reverse():pos;for(let i=0;i<k&&g+i<lines.length;i++){const ps=i%2?[...b0].reverse():b0;ps.forEach(p=>ch.push(at(lines[g+i],p)))}res.push(ch)}}
- else{const sg=Math.ceil(nP/cap),sp=Math.ceil(nP/sg);lines.forEach(l=>{for(let s=0;s<sg;s++){let sl=pos.slice(s*sp,(s+1)*sp);if(sg==2&&s==1&&S.mount!=='ground')sl=sl.reverse();const ch=sl.map(p=>at(l,p));if(ch.length)res.push(ch)}})}
+ const lines=H?rowO:colO,pos=H?colO:rowO,at=(l,p)=>H?[p,l]:[l,p],res=[],E=1e-6;
+ const lw=l=>pos.reduce((a,p)=>{const q=at(l,p);return a+wf(q[0],q[1])},0);
+ const mx=Math.max(...lines.map(lw));
+ if(cap+E>=mx){let g=0,ci=0;while(g<lines.length){const ch=[],flip=alt&&ci%2==1,b0=flip?[...pos].reverse():pos;let sum=0,i=0;
+   while(g<lines.length){const w=lw(lines[g]);if(i>0&&sum+w>cap+E)break;const ps=i%2?[...b0].reverse():b0;ps.forEach(p=>ch.push(at(lines[g],p)));sum+=w;i++;g++}
+   res.push(ch);ci++}}
+ else{lines.forEach(l=>{const segs=[];let cur=[],sum=0;pos.forEach(p=>{const q=at(l,p),w=wf(q[0],q[1]);if(cur.length&&sum+w>cap+E){segs.push(cur);cur=[];sum=0}cur.push(p);sum+=w});if(cur.length)segs.push(cur);
+   segs.forEach((sl,si)=>{if(segs.length==2&&si==1&&S.mount!=='ground')sl=sl.slice().reverse();const ch=sl.map(p=>at(l,p));if(ch.length)res.push(ch)})})}
  return res}
 function calc(){
  const t=TILES.find(x=>x.id==$('tile').value),P=PITCH[+$('pitch').value];
- const cols=Math.max(1,Math.round(num('W')*1000/t.w)),rows=Math.max(1,Math.round(num('H')*1000/t.h));
+ const Wmm=Math.max(1,Math.round(num('W')*2))*500,Hmm=Math.max(1,Math.round(num('H')*2))*500;
+ const split=(tot,u)=>{const n=Math.floor(tot/u),rem=tot-n*u,a=Array(n).fill(u);if(rem>0)a.push(rem);return a};
+ const cw=split(Wmm,t.w),rh=split(Hmm,t.h),cols=cw.length,rows=rh.length;
+ const pxw=cw.map(v=>Math.round(P[2]*v/500)),pxh=rh.map(v=>Math.round(P[2]*v/500));
  const pw=Math.round(P[2]*t.w/500),ph=Math.round(P[2]*t.h/500),tp=pw*ph,n=cols*rows;
- const Wm=cols*t.w/1000,Hm=rows*t.h/1000,cap=+$('cap').value,kg=num('kg'),wmax=num('wmax'),wavg=num('wavg'),V=num('volt')||230;
- const capT=Math.floor(cap/tp),data=capT>0?chains(capT,cols,rows):[];
+ const ar=(c,r)=>cw[c]*rh[r]/(t.w*t.h),px=(c,r)=>pxw[c]*pxh[r];
+ const Wm=Wmm/1000,Hm=Hmm/1000,cap=+$('cap').value,kg=num('kg'),wmax=num('wmax'),wavg=num('wavg'),V=num('volt')||230;
+ const capT=Math.floor(cap/tp),data=capT>0?chains(cap,px,cols,rows):[];
  const perC=Math.max(1,Math.round(num('perc'))||1);
- const pow=chains(perC,cols,rows,(S.dir=='H'?cols:rows)>12&&S.mount!=='ground');
- const phA=[0,0,0];const circ=pow.map((c,i)=>{const p=i%3,a=c.length*wmax/V;phA[p]+=a;return{p,a,am:c.length*wavg/V,n:c.length}});
- const Pmax=n*wmax,Pavg=n*wavg,Imono=Pmax/V,maxPh=Math.max(...phA);
+ const pow=chains(perC*wmax,(c,r)=>wmax*ar(c,r),cols,rows,(S.dir=='H'?cols:rows)>12&&S.mount!=='ground');
+ const sumC=(ch,f)=>ch.reduce((a,q)=>a+f(q[0],q[1]),0);
+ const phA=[0,0,0];const circ=pow.map((c,i)=>{const p=i%3,a=sumC(c,(x,y)=>wmax*ar(x,y))/V;phA[p]+=a;return{p,a,am:sumC(c,(x,y)=>wavg*ar(x,y))/V,n:c.length,w:sumC(c,(x,y)=>wmax*ar(x,y))}});
+ let areaR=0;for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)areaR+=ar(c,r);
+ const Pmax=areaR*wmax,Pavg=areaR*wavg,Imono=Pmax/V,maxPh=Math.max(...phA);
  const sup=SUP.find(s=>s[1]==1?Imono<=s[2]:maxPh<=s[2]);
- const bars=[];if(t.w==500){for(let j=0;j<cols;j+=2)bars.push({c0:j,c1:Math.min(j+1,cols-1),m:j+1<cols?1:.5})}else for(let j=0;j<cols;j++)bars.push({c0:j,c1:j,m:1});
- const bkg=6;bars.forEach(b=>{b.kg=((b.c1-b.c0+1)*rows*kg+b.m*bkg)*1.1});
+ const bars=[];{let j=0;while(j<cols){if(cw[j]>=1000){bars.push({c0:j,c1:j,m:1});j++}else if(j+1<cols&&cw[j+1]<1000){bars.push({c0:j,c1:j+1,m:1});j+=2}else{bars.push({c0:j,c1:j,m:cw[j]/1000});j++}}}
+ const bkg=6;bars.forEach(b=>{let w=0;for(let c=b.c0;c<=b.c1;c++)for(let r=0;r<rows;r++)w+=kg*ar(c,r);b.kg=(w+b.m*bkg)*1.1});
+ const kinds={};for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){const k=cw[c]+'x'+rh[r];kinds[k]=(kinds[k]||0)+1}
  const tot=bars.reduce((s,b)=>s+b.kg,0),TTK={H30D:4.4,H30V:6.3,H40D:4.9,H40V:6.9,T500:11.1}[$('tt').value]||6.3,tkg=TTK*(Wm+1),mc=0,motors=Math.max(1,Math.round(num('nsup'))||2);
  const v=0,A=Wm*Hm,F=0.613*v*v*1.2*A;
  const procs=Math.ceil(data.length/(parseInt($('ports').value))),red=$('red').checked,braces=Math.max(1,Math.ceil(Hm/3));
- return {tkg,TTK,t,P,cols,rows,pw,ph,tp,n,Wm,Hm,cap,capT,data,pow,circ,phA,Pmax,Pavg,Imono,sup,bars,tot,motors,mc,F,A,procs,red,perC,kg,V,braces,wmax,wavg,jd:n-data.length,jp:n-pow.length}}
+ const pxTotW=pxw.reduce((a,b)=>a+b,0),pxTotH=pxh.reduce((a,b)=>a+b,0);
+ return {tkg,TTK,t,P,cols,rows,cw,rh,pxw,pxh,pxTotW,pxTotH,kinds,px,ar,pw,ph,tp,n,Wm,Hm,cap,capT,data,pow,circ,phA,Pmax,Pavg,Imono,sup,bars,tot,motors,mc,F,A,procs,red,perC,kg,V,braces,wmax,wavg,jd:n-data.length,jp:n-pow.length}}
 const SCREEN={card:'var(--card)',okc:'var(--ok)',t:['#cfccc6','#e2dfda'],tl:'#9a968f',tx:'#141210',ink:'var(--ink)',mut:'var(--mut)',sw:1.4};
 const PRINT={card:'#fff',okc:'#1d7a4b',t:['#e4e4e4','#f2f2f2'],tl:'#9a9a9a',tx:'#222',ink:'#000',mut:'#555',sw:3};
 function rpath(P,R){P=P.filter((p,i)=>i==0||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])>.01);let d=`M${P[0][0]},${P[0][1]}`;
  for(let i=1;i<P.length-1;i++){const[a0,a1]=P[i-1],[b0,b1]=P[i],[c0,c1]=P[i+1],l1=Math.hypot(b0-a0,b1-a1),l2=Math.hypot(c0-b0,c1-b1),r=Math.min(R,l1/2,l2/2);
   const p=[b0-(b0-a0)/l1*r,b1-(b1-a1)/l1*r],q=[b0+(c0-b0)/l2*r,b1+(c1-b1)/l2*r];d+=` L${p[0]},${p[1]} Q${b0},${b1} ${q[0]},${q[1]}`}
  const e=P[P.length-1];return d+` L${e[0]},${e[1]}`}
-function svgStr(view,pal,px){const r=R,t=r.t,tw=t.w/10,th=t.h/10,M=S.mount,fly=M!=='ground',TW=M!=='fly',st=view=='str',mir=S.face=='B';
- const SW=r.cols*tw,SH=r.rows*th,fs=Math.min(tw,th)*.22,F=Math.max(fs*.95,Math.max(SW,SH)*.013),k=F/11,sx=c=>mir?r.cols-1-c:c;
+function svgStr(view,pal,px){const r=R,t=r.t,cwv=r.cw.map(v=>v/10),rhv=r.rh.map(v=>v/10),tw=Math.min(...cwv),th=Math.min(...rhv),xs=cwv.map((_,i)=>cwv.slice(0,i).reduce((a,b)=>a+b,0)),ys=rhv.map((_,i)=>rhv.slice(0,i).reduce((a,b)=>a+b,0)),M=S.mount,fly=M!=='ground',TW=M!=='fly',st=view=='str',mir=S.face=='B';
+ const SW=cwv.reduce((a,b)=>a+b,0),SH=rhv.reduce((a,b)=>a+b,0),fs=Math.min(tw,th)*.22,F=Math.max(fs*.95,Math.max(SW,SH)*.013),k=F/11,sx=c=>mir?r.cols-1-c:c;
  const sw=Math.max(fs*.075,Math.max(SW,SH)*.0011),swO=sw*1.9,PW=view=='pow',RED=view=='data'&&$('red').checked,ink=pal.ink,SI=supInfo(r);
  const chs=view=='data'?r.data:PW?r.pow:[];
  const feeds=chs.map((ch,i)=>{const[c0,r0]=ch[0];let side;if(ch.length>1){const[c1,r1]=ch[1];side=c1!==c0?(sx(c0)<sx(c1)?'L':'R'):(r0<r1?'T':'B')}else side=S.dir=='H'?(((S.side=='L')!==mir)?'L':'R'):(fly?'T':'B');return{i,ch,side,c0,r0,k:0}});
@@ -207,12 +266,13 @@ function svgStr(view,pal,px){const r=R,t=r.t,tw=t.w/10,th=t.h/10,M=S.mount,fly=M
  const gap=F*(PW?1.7:1.25),nL=feeds.filter(f=>f.side=='L').length,nR=feeds.filter(f=>f.side=='R').length,ex=TW?F*2+60*k:0;
  const PD=M!=='ground',mL=Math.max(F*2.2+nL*gap+ex,50+(TW?60*k:20*k)+F+(PD?nL*gap+F:0)),mR=Math.max(F*1.6+nR*gap+ex,50+(TW?60*k:20*k)+F+(PD?nR*gap+F:0))+F*3.4,badgeZ=chs.length?F*(RED?6.4:3.6):F*.6,trH=Math.max(th*.3,F*1.5),gl=TW?F*1.3:0;
  const yT=M==='fly'?F*.5+62*k:fly?F*2.6:F*4.4,hgt=Math.max(num('toth'),r.Hm+.3)*100,fY=M==='ground'?yT+SH:TW?yT+trH+hgt:0,oy=M==='ground'?fY-SH:yT+trH+(TW?30:F*1.5),bot=TW?fY:oy+SH,lane=F*.42,nVert=feeds.some(f=>f.vert)?Math.max(nL,nR):0,mB=(M==='fly'?0:F*.4)+(fly?F*3.4:0)+badgeZ+(nVert?nVert*lane+F*.4:0)+(RED&&M==='ground'?Math.max(nL,nR)*lane+F*.5:0);
- const W=mL+SW+mR,H=bot+mB,X=c=>mL+sx(c)*tw,cx=c=>X(c)+tw/2,cy=w=>oy+w*th+th/2,T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="${F*s}" fill="${ink}" ${o}>`;
+ const W=mL+SW+mR,H=bot+mB,X=c=>mL+(mir?SW-xs[c]-cwv[c]:xs[c]),cx=c=>X(c)+cwv[c]/2,cy=w=>oy+ys[w]+rhv[w]/2,T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="${F*s}" fill="${ink}" ${o}>`;
  const cable=(d,col)=>PW?`<path d="${d}" fill="none" stroke="${col}" stroke-opacity=".3" stroke-width="${swO*1.5}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw*1.3}" stroke-dasharray="${fs*.5} ${fs*.25}" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="${swO}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
  const aS=Math.max(fs*.3,F*.26),arw=(x,y,ang,col)=>`<path d="M${aS},0 L${-aS*.6},${-aS*.55} L${-aS*.6},${aS*.55}Z" transform="translate(${x},${y}) rotate(${ang})" fill="${col}"/>`;
- let g='';for(let w=0;w<r.rows;w++)for(let c=0;c<r.cols;c++)g+=`<rect x="${X(c)}" y="${oy+w*th}" width="${tw}" height="${th}" fill="${pal.t[(c+w)%2]}" stroke="${pal.tl}" stroke-width="${sw*.6}"/>`;
+ const tcol={};chs.forEach((ch,i)=>ch.forEach(([c,w])=>{tcol[c+','+w]=COL[i%COL.length]}));
+ let g='';for(let w=0;w<r.rows;w++)for(let c=0;c<r.cols;c++){const tc=tcol[c+','+w];g+=`<rect x="${X(c)}" y="${oy+ys[w]}" width="${cwv[c]}" height="${rhv[w]}" fill="${pal.t[(c+w)%2]}" stroke="${pal.tl}" stroke-width="${sw*.6}"/>`+(tc?`<rect x="${X(c)}" y="${oy+ys[w]}" width="${cwv[c]}" height="${rhv[w]}" fill="${tc}" fill-opacity="${(c+w)%2?.34:.58}" stroke="${pal.tl}" stroke-width="${sw*.6}"/>`:'')}
  // pont + levage
- let s='';const bars=r.bars.map(b=>{const x0=Math.min(X(b.c0),X(b.c1))+tw*.04,x1=Math.max(X(b.c0),X(b.c1))+tw*.96;return{...b,x0,x1,xm:(x0+x1)/2}});
+ let s='';const bars=r.bars.map(b=>{const x0=Math.min(X(b.c0),X(b.c1))+tw*.04,x1=Math.max(X(b.c0)+cwv[b.c0],X(b.c1)+cwv[b.c1])-tw*.04;return{...b,x0,x1,xm:(x0+x1)/2}});
  const a=M==='ground'?mL:mL-50,b=M==='ground'?mL+SW:mL+SW+50,Lt=(b-a)/100,PX=supPos(Lt).map(m=>a+m*100),lat=(x0,y0,w,h,vert)=>{const n=Math.max(2,Math.round((vert?h:w)/(vert?w:h)));let z='';for(let i=0;i<n;i++){if(vert){const u=y0+h*i/n,v=y0+h*(i+1)/n;z+=`M${x0},${u} L${x0+w},${(u+v)/2} L${x0},${v} `}else{const u=x0+w*i/n,v=x0+w*(i+1)/n;z+=`M${u},${y0+h} L${(u+v)/2},${y0} L${v},${y0+h} `}}return `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${ink}" stroke-width="${sw*1.4}"/><path d="${z}" fill="none" stroke="${ink}" stroke-width="${sw*.8}"/>`};
  if(M!=='ground'){const tb=yT+trH,n0=Math.max(2,Math.round((b-a)/trH));let d=`M${a} ${tb}`,up=true;for(let i=1;i<=n0;i++){d+=`L${(a+(b-a)*i/n0).toFixed(1)} ${up?yT:tb}`;up=!up}
   s+=`<rect x="${a}" y="${yT}" width="${b-a}" height="${trH}" fill="none" stroke="${ink}" stroke-width="${2*k}"/><path d="${d}" fill="none" stroke="${ink}" stroke-width="${k}"/>`}
@@ -233,10 +293,10 @@ function svgStr(view,pal,px){const r=R,t=r.t,tw=t.w/10,th=t.h/10,M=S.mount,fly=M
   s+='</g>'})}
 
  const sp=s.slice(L0);s=s.slice(0,L0);
- if(M!=='ground')bars.forEach(q=>{s+=`<line x1="${q.xm}" y1="${yT+trH}" x2="${q.xm}" y2="${oy-F*.42}" stroke="${ink}" stroke-width="${sw}"/><rect x="${q.x0}" y="${oy-F*.42}" width="${q.x1-q.x0}" height="${F*.38}" fill="#0a66d8"/>`+(st?T(q.xm+F*.3,oy-F*.75,.66)+`${fmt(q.kg)} kg</text>`:'')});
+ if(M!=='ground')bars.forEach(q=>{const sl=[.25,.75];s+=sl.map(u=>{const lx=q.x0+(q.x1-q.x0)*u;return `<line x1="${lx}" y1="${yT+trH}" x2="${lx}" y2="${oy-F*.42}" stroke="${ink}" stroke-width="${sw}"/>`}).join('')+`<rect x="${q.x0}" y="${oy-F*.42}" width="${q.x1-q.x0}" height="${F*.38}" fill="${ink}"/>`+(st?T(q.xm+F*.3,oy-F*.75,.66)+`${fmt(q.kg)} kg</text>`:'')});
  // câbles
  let over='';
- if(chs.length){let fd='',ln='',dots='',ar='',bd='';
+ if(chs.length){let fd='',ln='',dots='',ar='',bd='',mks='';
   feeds.forEach(f=>{const col=COL[f.i%COL.length],ch=f.ch,tx=cx(f.c0),ty=cy(f.r0),yS=H-F*1.1-(f.k%2)*F*1.35,nS=f.side=='L'?nL:nR,u=nS>1?f.k/(nS-1):.5;let xv,d;
    const yc=fly?yT+trH*.5+(f.k-(nS-1)/2)*Math.min(trH*.6/Math.max(nS,1),F*.14):fY-F*.2-(gl-F*.45)*u;
    let P;
@@ -258,23 +318,26 @@ function svgStr(view,pal,px){const r=R,t=r.t,tw=t.w/10,th=t.h/10,M=S.mount,fly=M
    ch.forEach(([c,w],n)=>{const nx=ch[n+1],pv=ch[n-1],HZ=S.dir=='H',same=q=>q&&(HZ?q[1]===w:q[0]===c);
     if(same(pv)&&!same(nx))ar+=arw(cx(c),cy(w),pv[1]===w?(sx(c)>sx(pv[0])?0:180):(w>pv[1]?90:-90),col);
     else dots+=PW?`<rect x="${cx(c)-sw*1.4}" y="${cy(w)-sw*1.4}" width="${sw*2.8}" height="${sw*2.8}" fill="${col}"/>`:`<circle cx="${cx(c)}" cy="${cy(w)}" r="${sw*1.5}" fill="${col}"/>`});
+   if(!PW){const lt=ch[ch.length-1],rr=Math.min(tw,th)*.17,mk=(c,w,t,rt)=>{const px=X(c)+cwv[c]*(rt?.74:.26),py=oy+ys[w]+rhv[w]*.26;return `<circle cx="${px}" cy="${py}" r="${rr}" fill="#fff" stroke="${col}" stroke-width="${sw*1.6}"/><text x="${px}" y="${py+rr*.4}" text-anchor="middle" font-size="${rr*1.2}" font-weight="700" fill="${col}">${t}</text>`};
+    mks+=mk(ch[0][0],ch[0][1],'S',false)+mk(lt[0],lt[1],'E',ch.length==1);
+    if(RED){const px=X(lt[0])+cwv[lt[0]]*.74,py=oy+ys[lt[1]]+rhv[lt[1]]*.74;mks+=`<circle cx="${px}" cy="${py}" r="${rr}" fill="#fff" stroke="${col}" stroke-width="${sw*1.6}" stroke-dasharray="${rr*.5} ${rr*.3}"/><text x="${px}" y="${py+rr*.4}" text-anchor="middle" font-size="${rr*1.2}" font-weight="700" fill="${col}">R</text>`}}
    const lb=PW?`P${f.i+1} · ${PH[f.i%3]}`:`RJ ${f.i+1}`,bw=F*(PW?3.1:2.2);
    bd+=`<rect x="${xv-bw/2}" y="${yS-F*.55}" width="${bw}" height="${F*1.1}" rx="${F*.25}" fill="${PW?PHC[f.i%3]:col}" stroke="${col}" stroke-width="${sw*1.6}"/><text x="${xv}" y="${yS+F*.27}" text-anchor="middle" font-size="${F*.66}" font-weight="700" fill="#fff">${lb}</text>`});
-  over=fd+ln+ar+dots+bd}
+  over=fd+ln+ar+dots+mks+bd}
  // cotes
  const dy=fly?bot+F*1.6:F*1.8,dx=mL+SW+nR*gap+F*2.2+ex,tk=F*.35;
  let dim=`<g stroke="${pal.mut}" stroke-width="${sw*.9}"><line x1="${mL}" y1="${dy}" x2="${mL+SW}" y2="${dy}"/><line x1="${mL}" y1="${dy-tk}" x2="${mL}" y2="${dy+tk}"/><line x1="${mL+SW}" y1="${dy-tk}" x2="${mL+SW}" y2="${dy+tk}"/>`+
   `<line x1="${dx}" y1="${oy}" x2="${dx}" y2="${oy+SH}"/><line x1="${dx-tk}" y1="${oy}" x2="${dx+tk}" y2="${oy}"/><line x1="${dx-tk}" y1="${oy+SH}" x2="${dx+tk}" y2="${oy+SH}"/></g>`+
-  `<text x="${mL+SW/2}" y="${fly?dy+F*1.15:dy-F*.4}" text-anchor="middle" font-size="${F*.78}" fill="${ink}">${fmt(r.Wm*100)} cm / ${fmt(r.cols*r.pw)} px</text>`+
-  `<text transform="translate(${dx+F*1.05},${oy+SH/2}) rotate(-90)" text-anchor="middle" font-size="${F*.78}" fill="${ink}">${fmt(r.Hm*100)} cm / ${fmt(r.rows*r.ph)} px</text>`+
+  `<text x="${mL+SW/2}" y="${fly?dy+F*1.15:dy-F*.4}" text-anchor="middle" font-size="${F*.78}" fill="${ink}">${fmt(r.Wm*100)} cm / ${fmt(r.pxTotW)} px</text>`+
+  `<text transform="translate(${dx+F*1.05},${oy+SH/2}) rotate(-90)" text-anchor="middle" font-size="${F*.78}" fill="${ink}">${fmt(r.Hm*100)} cm / ${fmt(r.pxTotH)} px</text>`+
   `<text x="${fly?mL+SW/2:W-F*.3}" y="${fly?dy+F*2.1:F*.9}" text-anchor="${fly?'middle':'end'}" font-size="${F*.55}" fill="${pal.mut}">VUE DE FACE (côté public)</text>`;
  if(!px)GEO={a,Lt};
  const sz=px?`width="${px}" height="${Math.round(px*H/W)}"`:'';
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${sz} font-family="Helvetica,Arial,sans-serif">${px?`<rect width="${W}" height="${H}" fill="#fff"/>`:''}${s}${g}${sp}${over}${dim}</svg>`}
 function legItems(view){const r=R;
- if(view=='data')return r.data.map((c,i)=>[COL[i%COL.length],`Port ${i+1} · ${c.length} dalles`]).concat(r.red?[[null,'Tirets clairs = câble de secours (redondance), de la dernière dalle vers le port secours']]:[]).concat([[null,'Data : trait plein, points ronds · flèche = bout de ligne']]);
+ if(view=='data')return r.data.map((c,i)=>[COL[i%COL.length],`Port ${i+1} · ${c.length} dalles`]).concat(r.red?[[null,'Tirets clairs = câble de secours (redondance), de la dernière dalle vers le port secours']]:[]).concat([[null,'Data : trait plein, points ronds · S = début de ligne · E = fin de ligne'+(r.red?' · R = point de redondance (retour secours)':'')]]);
  if(view=='pow')return PH.map((p,i)=>[PHC[i],`${p} : ${fmt(r.phA[i],1)} A`]).concat([[null,`Jus : trait en tirets, points carrés · ${r.perC} dalles par circuit ${$('amp').value} A`]]);
- return [['#0a66d8','Bumpers']]}
+ return [['var(--ink)','Bumpers (2 élingues par bumper)']]}
 const legend=v=>{const it=legItems(v),cut=it.length>26?it.slice(0,24).concat([[null,`… ${it.length-1} ports`],it[it.length-1]]):it;return cut.map(([c,t])=>`<span>${c?`<i style="background:${c}"></i>`:''}${t}</span>`).join('')};
 let GEO=null;
 const totH=r=>Math.max(.5,r.Hm-1);
@@ -291,8 +354,8 @@ function attachDrag(){const svg=$('plan').querySelector('svg'),tip=$('dtip');if(
   g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}))}
 function supInfo(r){const M=S.mount,n=r.motors,per=(r.tot+r.tkg)/n;return{n,per,txt:M==='fly'?`${n} moteurs ${r.mc} kg · ${fmt(per)} kg/pt`:`${n} ${M==='pied'?'pieds de levage':'totems'} · ${fmt(per)} kg chacun`}}
 function kpis(){const r=R;$('kpi').innerHTML=[
- [`${fmt(r.Wm,2)} × ${fmt(r.Hm,2)} m`,`${r.cols} × ${r.rows} dalles = ${r.n}`],
- [`${fmt(r.cols*r.pw)} × ${fmt(r.rows*r.ph)}`,`pixels · ${r.P[0]}`],
+ [`${fmt(r.Wm,2)} × ${fmt(r.Hm,2)} m`,`${r.n} dalles`+(Object.keys(r.kinds).length>1?' (2 formats)':` (${r.cols} × ${r.rows})`)],
+ [`${fmt(r.pxTotW)} × ${fmt(r.pxTotH)}`,`pixels · ${r.P[0]}`],
  [`${r.data.length} port${r.data.length>1?'s':''}`,`${r.procs} processeur${r.procs>1?'s':''}${r.red?' + secours':''}`],
  [`${r.pow.length} × ${$('amp').value} A`,`${fmt(r.Pmax/1000,1)} kW max · ${fmt(r.Pavg/1000,1)} kW moy.`],
  [r.sup?r.sup[0]:'> 400 A tri','alimentation conseillée'],
@@ -311,15 +374,17 @@ function cableList(){const r=R,a=$('amp').value;return [
  ...(r.red?[['Câbles RJ45 secours','dernière dalle → port secours',r.data.length,'']]:[]),
  ['Links jus','dalle → dalle',r.jp,'j'],['Câbles alim départ',a+' A distrib → écran',r.pow.length,'j']]}
 function bomList(){return bomList0().filter(x=>S.mount!=='ground'||!/^(Barre|Pont |Élingues)/.test(x[0]))}
+const kl=k=>{const[a,b]=k.split('x').map(Number);return fmt(a/10)+' × '+fmt(b/10)+' cm'};
+function tileKinds(){const r=R;return Object.keys(r.kinds).sort((a,b)=>r.kinds[b]-r.kinds[a]).map(k=>[kl(k),r.kinds[k]])}
 function bomList0(){const r=R,fly=true,n1=r.bars.filter(b=>b.m==1).length,n5=r.bars.length-n1;
- return [['Dalles',r.t.n+' '+r.P[0],r.n],['Processeur',$('ports').selectedOptions[0].text,r.procs],
+ return [...tileKinds().map(k=>['Dalles '+k[0],r.P[0],k[1]]),['Processeur',$('ports').selectedOptions[0].text,r.procs],
  ...cableList().map(c=>[c[0],c[1],c[2]]),
  ['Départs '+$('amp').value+' A au distributeur','répartis L1 / L2 / L3',r.pow.length],['Alimentation générale',r.sup?r.sup[0]:'> 400 A tri','1'],
  ...(n1?[[fly?"Barre d'accroche 1 m":'Base ground support 1 m','',n1]]:[]),...(n5?[[fly?"Barre d'accroche 0,5 m":'Base ground support 0,5 m','',n5]]:[]),
- ['Pont '+$('tt').value,fmt(r.Wm+1,1)+' m (écran + 0,5 m de chaque côté)',1],['Élingues + manilles','1 par bumper',r.bars.length],[{fly:'Moteurs',pied:'Pieds de levage',ground:'Totems'}[S.mount],S.mount=='pied'?'pont à '+fmt(num('toth'),1)+' m':S.mount=='ground'?'hauteur '+fmt(totH(r),1)+' m':'',r.motors]]}
+ ['Pont '+$('tt').value,fmt(r.Wm+1,1)+' m (écran + 0,5 m de chaque côté)',1],['Élingues + manilles','2 par bumper',r.bars.length*2],[{fly:'Moteurs',pied:'Pieds de levage',ground:'Totems'}[S.mount],S.mount=='pied'?'pont à '+fmt(num('toth'),1)+' m':S.mount=='ground'?'hauteur '+fmt(totH(r),1)+' m':'',r.motors]]}
 const pn=()=>parseInt($('ports').value);
-const dataRows=()=>R.data.map((c,i)=>[`${i+1}`,`${Math.floor(i/pn())+1} · port ${i%pn()+1}`,`${c.length}`,fmt(c.length*R.tp),fmt(c.length*R.tp/R.cap*100)+' %']);
-const powRows=()=>R.circ.map((c,i)=>[`C${i+1}`,PH[c.p],`${c.n}`,fmt(c.n*R.wmax)+' W',fmt(c.am,1)+' A',fmt(c.a,1)+' A']);
+const dataRows=()=>R.data.map((c,i)=>[`${i+1}`,`${Math.floor(i/pn())+1} · port ${i%pn()+1}`,`${c.length}`,fmt(c.reduce((a,q)=>a+R.px(q[0],q[1]),0)),fmt(c.reduce((a,q)=>a+R.px(q[0],q[1]),0)/R.cap*100)+' %']);
+const powRows=()=>R.circ.map((c,i)=>[`C${i+1}`,PH[c.p],`${c.n}`,fmt(c.w)+' W',fmt(c.am,1)+' A',fmt(c.a,1)+' A']);
 const strRows=()=>R.bars.map((b,i)=>[`${i+1}`,`${b.c0+1}${b.c1>b.c0?'–'+(b.c1+1):''}`,fmt(b.m,1)+' m',fmt(b.kg)+' kg']);
 const thd=(h,nI)=>'<thead><tr>'+h.map((x,i)=>`<th${nI.includes(i)?' class="n"':''}>${x}</th>`).join('')+'</tr></thead>';
 const tbd=(rows,nI)=>'<tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>`<td${nI.includes(i)?' class="n"':''}>${x}</td>`).join('')+'</tr>').join('')+'</tbody>';
@@ -330,13 +395,14 @@ function tables(){const r=R,fly=true;
  $('tpow').innerHTML=thd(['Circuit','Phase','Dalles','Puissance max','A moyen','A max'],[2,3,4,5])+tbd([...powRows(),['<b>Total</b>',PH.map((p,i)=>p+' '+fmt(r.phA[i],1)+' A').join(' · '),`${r.n}`,fmt(r.Pmax)+' W',fmt(r.Pavg/r.V,1)+' A',fmt(r.Imono,1)+' A mono']],[2,3,4,5]);
  $('tstr').innerHTML=thd([fly?'Barre':'Base','Colonnes','Longueur','Charge'],[2,3])+tbd([...strRows(),['<b>Total</b>',fly?'charge linéaire '+fmt(r.tot/r.Wm)+' kg/m':'',fmt(r.Wm,2)+' m',fmt(r.tot)+' kg']],[2,3])}
 const HC=r=>`lm-${r.t.w}-${r.t.h}-${r.cols}-${r.rows}-${Math.round(r.kg/(r.t.w*r.t.h/1e6)*10)}`;
-function run(){S.mount=$('mount').value;segs();$('tothl').hidden=S.mount!=='pied';$('ttrow').hidden=S.mount==='ground';$('tothl').firstChild.textContent=S.mount==='ground'?'Hauteur totems (m)':'Hauteur sous pont (m)';$('nsupt').textContent='Nombre de '+{fly:'moteurs',pied:'pieds de levage',ground:'totems'}[S.mount];R=calc();kpis();$('plan').innerHTML=svgStr(S.view,SCREEN);attachDrag();if(GEO)$('posinfo').textContent=(S.mount==='ground'?'Totems de '+fmt(totH(R),1)+' m (1 m de moins que l\'écran). ':'')+'Glisse les '+{fly:'moteurs',pied:'pieds',ground:'totems'}[S.mount]+' avec le doigt. Positions depuis le bout gauche du pont ('+fmt(GEO.Lt,1)+' m) : '+S.pos.map(m=>fmt(m,2)).join(' · ')+' m';$('leg').innerHTML=legend(S.view);$('warns').innerHTML=warnList().map(x=>`<p class="alert">${x}</p>`).join('');tables();save()}
-run();
+function run(){renderTabs();S.mount=$('mount').value;segs();$('tothl').hidden=S.mount!=='pied';$('ttrow').hidden=S.mount==='ground';$('tothl').firstChild.textContent=S.mount==='ground'?'Hauteur totems (m)':'Hauteur sous pont (m)';$('nsupt').textContent='Nombre de '+{fly:'moteurs',pied:'pieds de levage',ground:'totems'}[S.mount];R=calc();kpis();$('plan').innerHTML=svgStr(S.view,SCREEN);attachDrag();if(GEO)$('posinfo').textContent=(S.mount==='ground'?'Totems de '+fmt(totH(R),1)+' m (1 m de moins que l\'écran). ':'')+'Glisse les '+{fly:'moteurs',pied:'pieds',ground:'totems'}[S.mount]+' avec le doigt. Positions depuis le bout gauche du pont ('+fmt(GEO.Lt,1)+' m) : '+S.pos.map(m=>fmt(m,2)).join(' · ')+' m';$('leg').innerHTML=legend(S.view);$('warns').innerHTML=warnList().map(x=>`<p class="alert">${x}</p>`).join('');tables();save()}
+renderCards();run();
 
 // ---------- Liaison Rig Load ----------
 const PFX='LEDLINK:';
 function parseLink(txt){const i=String(txt||'').indexOf(PFX);if(i<0)return null;try{const o=JSON.parse(String(txt).slice(i+PFX.length).trim());return o&&o.cols&&o.rows&&o.dw&&o.dh?o:null}catch(e){return null}}
 function applyLink(o,how){
+ if(o.sid){const j=SC.list.findIndex((z,i)=>(i===SC.cur?S.rlS:(z&&z.rlS))===o.sid);if(j>=0)gotoScr(j);else if(S.rlS)addScr(false)}
  let t=TILES.find(x=>Math.abs(x.w-o.dw*1000)<1&&Math.abs(x.h-o.dh*1000)<1),note='';
  if(!t){t=TILES.reduce((a,x)=>Math.abs(x.w-o.dw*1000)+Math.abs(x.h-o.dh*1000)<Math.abs(a.w-o.dw*1000)+Math.abs(a.h-o.dh*1000)?x:a,TILES[0]);note=` Dalle ${fmt(o.dw*100)} × ${fmt(o.dh*100)} cm non gérée : remplacée par ${t.n}.`}
  $('tile').value=t.id;tileDefaults();
@@ -349,7 +415,7 @@ function applyLink(o,how){
   if(ms.length&&typeof o.sx==='number'){const sw=o.cols*o.dw,off=S.mount==='ground'?0:.5,Lt=S.mount==='ground'?sw:sw+1,left=o.sx-sw/2;
    $('nsup').value=String(ms.length);S.pos=ms.map(m=>Math.round(Math.max(0,Math.min(Lt,m-left+off))*20)/20);S.posM=S.mount;S.posL=Lt}}
  run();
- if(o.truss){S.rlT=o.truss;let c=null;try{c=JSON.parse(localStorage.getItem('ledctx')||'null')}catch(e){}S.rlP=(c&&c.pid)||'';S.rlK=rlKey();save()}
+ if(o.sid)S.rlS=o.sid;if(o.truss){S.rlT=o.truss;let c=null;try{c=JSON.parse(localStorage.getItem('ledctx')||'null')}catch(e){}S.rlP=(c&&c.pid)||'';S.rlK=rlKey();save()}
  const tx=`Écran${o.name?' « '+esc(o.name)+' »':''}${o.truss?' du pont '+esc(o.truss):''} reçu de Rig Load${how||''} : ${o.cols} × ${o.rows} dalles, ${S.mount=='ground'?'pont sur totems':S.mount=='pied'?'pont sur pieds de levage':'pont sur moteurs'}.`+esc(note);
  $('imph').innerHTML=tx;msg(tx)}
 function fromHash(){const m=/^#?lm-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash||'');if(!m)return;
@@ -360,8 +426,15 @@ $('impcode').addEventListener('input',e=>{const o=parseLink(e.target.value);if(o
 document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;const o=parseLink(e.clipboardData&&e.clipboardData.getData('text'));if(o){e.preventDefault();applyLink(o)}});
 try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src=='rigload'&&Date.now()-l.t<15*60e3){const o=parseLink(l.code);if(o){applyLink(o,' automatiquement');localStorage.removeItem('ledlink')}}}catch(e){}
 fromHash();
-$('send').addEventListener('click',()=>{const r=R,o={src:'ledmapper',name:$('i_ecran').value.trim()||'Écran LED',dw:r.t.w/1000,dh:r.t.h/1000,cols:r.cols,rows:r.rows,kgm2:+(r.kg/(r.t.w*r.t.h/1e6)).toFixed(2),pitch:r.P[0],mount:S.mount,th:S.mount==='ground'?totH(r):num('toth'),n:Math.max(1,Math.round(num('nsup'))||2),pos:S.posEdit?(S.pos||[]).slice():null,poff:S.mount==='ground'?0:.5};
- try{localStorage.setItem('ledlink',JSON.stringify({src:'ledmapper',code:PFX+JSON.stringify(o),t:Date.now()}))}catch(e){}});
+function buildOne(i){const keep=SC.cur;setSt(SC.list[i]);const r=calc(),t=r.t;let dw=t.w/1000,dh=t.h/1000;
+ if(Math.abs(r.Wm/dw-Math.round(r.Wm/dw))>1e-6)dw=.5;if(Math.abs(r.Hm/dh-Math.round(r.Hm/dh))>1e-6)dh=.5;
+ const o={src:'ledmapper',name:$('i_ecran').value.trim()||('Écran '+(i+1)),dw,dh,cols:Math.round(r.Wm/dw),rows:Math.round(r.Hm/dh),kgm2:+(r.kg/(t.w*t.h/1e6)).toFixed(2),pitch:r.P[0],mount:S.mount,th:S.mount==='ground'?totH(r):num('toth'),n:Math.max(1,Math.round(num('nsup'))||2),pos:S.posEdit?(S.pos||[]).slice():null,poff:S.mount==='ground'?0:.5,truss:S.rlT||'',sid:S.rlS||S.lid};
+ const sid=o.sid;SC.list[i]=getSt();SC.list[i].rlS=sid;setSt(SC.list[keep]);R=calc();return o}
+function sendList(idx){save();const arr=idx.map(buildOne);
+ try{localStorage.setItem('ledlink',JSON.stringify({src:'ledmapper',code:PFX+JSON.stringify({screens:arr}),t:Date.now()}))}catch(e){}
+ save();run()}
+$('send').addEventListener('click',()=>sendList(SC.list.map((_,i)=>i)));
+$('send1').addEventListener('click',()=>sendList([SC.cur]));
 
 // ---------- Impression (feuille de prépa) ----------
 function pdfBlob(pg){
@@ -407,7 +480,7 @@ async function drawPage(kind,n,N){
   const fs=Math.min(7.5,rh0*2);show.forEach(rw=>{y+=rh0;rw.forEach((c,i)=>T(c,nI.includes(i)?xs[i]+cw[i]*W-.5:xs[i]+.5,y-rh0*.3,{s:fs,a:nI.includes(i)?'right':'left',w:cw[i]*W-1,b:rw.bold?1:0}));Ln(X,y,X+W,y,.15,'#ccc')});return y};
  if(kind=='prep'){
   let y=22;H3('Configuration',7,y,172);y+=5.5;
-  const kv=[['Dalle',r.t.n+' · '+r.P[0]+' ('+r.pw+' × '+r.ph+' px)'],['Écran',r.cols+' × '+r.rows+' dalles = '+r.n+' · '+fmt(r.Wm,2)+' × '+fmt(r.Hm,2)+' m'],['Résolution',fmt(r.cols*r.pw)+' × '+fmt(r.rows*r.ph)+' px'],
+  const kv=[['Dalle',tileKinds().map(k=>k[1]+' × '+k[0]).join(' + ')+' · '+r.P[0]],['Écran',r.n+' dalles · '+fmt(r.Wm,2)+' × '+fmt(r.Hm,2)+' m'],['Résolution',fmt(r.pxTotW)+' × '+fmt(r.pxTotH)+' px'],
    ['Montage',(S.mount=='ground'?'sur totems derrière l\'écran':'sous pont '+$('tt').value+' sur '+(S.mount=='fly'?'moteurs':'pieds de levage'))+' · câblage par '+(S.dir=='H'?'lignes':'colonnes')+', départ '+(S.side=='L'?'gauche':'droite')+' (vu de face)'],
    ['Data',r.data.length+' ports · '+r.procs+' × '+$('ports').selectedOptions[0].text+(r.red?' + secours':'')],
    ['Électricité',r.pow.length+' circuits '+$('amp').value+' A · '+fmt(r.Pmax/1000,1)+' kW max / '+fmt(r.Pavg/1000,1)+' kW moy.'],['Phases',PH.map((p,i)=>p+' '+fmt(r.phA[i],1)+' A').join(' · ')+' · '+(r.sup?r.sup[0]:'> 400 A')],
@@ -443,8 +516,9 @@ async function printSheet(){const btn=$('print');btn.disabled=true;msg('Créatio
    if(q&&q.pages&&tr&&q.pages[tr]&&(!pid||!q.pid||q.pid===pid))sn={img:q.pages[tr],truss:tr};
    else if(!tr)note='Pas de page Rig Load : ouvre LED Mapper avec le bouton « Envoyer au câblage » de l’écran, dans Rig Load.';
    else note='Page Rig Load du pont '+tr+' introuvable : repasse par Rig Load (ouvre le projet) puis reviens ici.'}catch(e){}
-  const N=kinds.length+(sn?1:0);
-  for(let i=0;i<kinds.length;i++){const cv=await drawPage(kinds[i],i+1,N),u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height});cvs.push(cv)}
+  const N=kinds.length*SC.list.length+(sn?1:0),cur0=SC.cur;let pn0=0;
+  try{for(let si=0;si<SC.list.length;si++){if(si!==SC.cur){SC.cur=si;setSt(SC.list[si]);run()}
+  for(let i=0;i<kinds.length;i++){const cv=await drawPage(kinds[i],++pn0,N),u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height});cvs.push(cv)}}}finally{SC.cur=cur0;setSt(SC.list[cur0]);run()}
   if(sn){try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=sn.img});const cv=document.createElement('canvas');cv.width=297*6;cv.height=210*6;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
    const u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height});cvs.push(cv);
    if(S.rlK&&rlKey()!==S.rlK)note='Page 4 : plan Rig Load du pont '+sn.truss+' tel qu’il était avant tes modifs ici. Envoie vers Rig Load pour le mettre à jour.'}catch(e){}}
@@ -456,7 +530,12 @@ async function printSheet(){const btn=$('print');btn.disabled=true;msg('Créatio
  btn.disabled=false}
 $('print').addEventListener('click',printSheet);
 $('vclose').addEventListener('click',()=>{$('viewer').hidden=true;document.body.style.overflow=''});
-$('vdl').addEventListener('click',async()=>{if(!vBlob)return;const t=$('vtitle');try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(!d){t.textContent=vName+' — téléchargement indisponible ici';return}t.textContent=vName+' — enregistrement…';await d.save({filename:vName,data:vBlob});t.textContent=vName+' — enregistré ✓'}catch(er){t.textContent=vName+' — '+((er&&er.code==='declined')?'enregistrement refusé':'échec ('+((er&&(er.code||er.message))||'erreur')+')')}});
+$('vdl').addEventListener('click',async()=>{if(!vBlob)return;const t=$('vtitle');try{let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+  if(!d){const f=new File([vBlob],vName,{type:'application/pdf'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:vName});t.textContent=vName+' — partagé ✓';return}catch(e){if(e&&e.name==='AbortError'){t.textContent=vName+' — enregistrement annulé';return}}}
+   const u=URL.createObjectURL(vBlob),l=document.createElement('a');l.href=u;l.download=vName;l.rel='noopener';document.body.appendChild(l);l.click();l.remove();
+   if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))setTimeout(()=>{window.open(u,'_blank')},400);
+   setTimeout(()=>URL.revokeObjectURL(u),60000);t.textContent=vName+' — téléchargé ✓';return}t.textContent=vName+' — enregistrement…';await d.save({filename:vName,data:vBlob});t.textContent=vName+' — enregistré ✓'}catch(er){t.textContent=vName+' — '+((er&&er.code==='declined')?'enregistrement refusé':'échec ('+((er&&(er.code||er.message))||'erreur')+')')}});
 }
 
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="index.html"],a[href="rigload.html"],a[href="ledmapper.html"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');setTimeout(()=>{try{location.assign(h)}catch(er){location.href=h}},0)});
