@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LED Mapper</title>
+<style>
+/* VOICE: même atelier que Rig Load : sobre, direct, fait pour le terrain
+   IDEA: la feuille de prépa d'un mur LED, sœur de la feuille de charges Rig Load
+   PICTURE: l'écran en damier gris avec chaînes data, circuits et accroches
+   COLOUR and TYPE: base Rig Load (gris clair, cartes blanches, Chakra Petch), accent bleu LED au lieu du rouge
+   LAYOUT: barre d'outils, réglages, chiffres, plan, puis récap câbles et tableaux */
+:root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#0a66d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#4da3ff}}
+:root[data-theme="dark"]{--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#4da3ff}
+*{box-sizing:border-box;min-width:0}
+input,select{accent-color:var(--acc)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:16px}
+p{margin:0 0 10px}
+.mut{color:var(--mut);font-size:.9rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.brand{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.brand svg{width:64px;height:auto;flex:none}
+.brand h1{margin:0;font-family:"Chakra Petch",system-ui,sans-serif;font-size:2rem;font-weight:700;letter-spacing:.14em;line-height:1}
+.brand h1 b{color:var(--acc)}
+.tb{display:flex;gap:10px;margin:12px 0 4px;flex-wrap:wrap}.tb>*{flex:1 1 150px;margin:0;text-align:center}
+.btn,.btn2{font:inherit;padding:12px 16px;border-radius:8px;border:1px solid var(--acc);cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
+.btn{background:var(--ink);border-color:var(--ink);color:var(--bg)}.btn2{background:none;color:var(--acc);padding:10px 12px}
+.btn2:disabled{opacity:.35;cursor:default}
+#form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px}
+fieldset{border:0;margin:0;padding:4px 0}
+legend{font-weight:700;padding:0 0 2px;font-size:1.02rem}
+label.f{display:flex;flex-direction:column;font-size:.85rem;color:var(--mut);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>.f{flex:1 1 90px}
+input[type=number],input[type=text],select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.seg button{flex:1;font:600 .85rem system-ui,sans-serif;min-height:40px;padding:6px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--mut);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0}
+.stats div{background:var(--card);padding:9px 12px}
+.stats b{display:block;font-size:1.2rem;white-space:nowrap}.stats span{font-size:.8rem;color:var(--mut)}
+#view{margin:0 0 8px}
+#plan svg{width:100%;height:auto;display:block;max-height:72vh}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:3px}
+.alert{border-left:4px solid var(--warn);padding:8px 10px;background:var(--card);margin:8px 0;font-size:.92rem}
+.alert.i{border-left-color:var(--acc)}
+h2{font-size:1.1rem;margin:18px 0 6px}
+.cables{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cables div{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:8px 12px}
+.cables div.j{border-left-color:var(--warn)}
+.cables b{font-size:1.8rem;line-height:1.1;display:block}.cables span{font-size:.85rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.95rem;background:var(--card)}
+th,td{text-align:left;padding:6px 8px;border-top:1px solid var(--line)}
+th{font-size:.8rem;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.code{display:flex;gap:8px;margin-top:6px}.code input{flex:1;font-size:.8rem}
+#viewer{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;background:Canvas;color:CanvasText}#viewer[hidden]{display:none}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #8884}.vh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #8888;background:none;color:inherit;cursor:pointer}
+#vbody{flex:1;overflow:auto;padding:8px;background:#8883}
+#dtip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font:600 .85rem/1 system-ui,sans-serif;padding:6px 9px;border-radius:7px;box-shadow:0 2px 8px #0005;white-space:nowrap;transform:translate(-50%,-100%)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<main>
+<div class="brand"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><g fill="var(--acc)"><rect x="9" y="9" width="12" height="11" rx="2"/><rect x="26" y="9" width="12" height="11" rx="2" opacity=".55"/><rect x="43" y="9" width="12" height="11" rx="2"/><rect x="9" y="24" width="12" height="11" rx="2" opacity=".55"/><rect x="26" y="24" width="12" height="11" rx="2"/><rect x="43" y="24" width="12" height="11" rx="2" opacity=".55"/></g></svg><h1><span>LED</span> <b>MAPPER</b></h1></div>
+<p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem">⌂ Accueil</a></p><p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude</p>
+<p style="margin:0 0 6px;font-size:1.02rem">Choisis ta dalle, ton pitch et la taille du mur : LED Mapper trace le câblage <b>data</b>, le câblage <b>électrique</b> et l'<b>accroche</b>, et sort la feuille de prépa.</p>
+
+<div class="tb"><button id="print" type="button" class="btn2">🖨 Imprimer</button><button id="info_b" type="button" class="btn2">✎ Infos du projet</button><a id="send" class="btn2" href="rigload.html">↗ Envoyer vers Rig Load</a></div>
+<div id="msg"></div>
+
+<div class="box" id="info" hidden>
+<div class="row"><label class="f">Prestation<input type="text" id="i_presta"></label></div>
+<div class="row"><label class="f">Client<input type="text" id="i_client"></label><label class="f">Lieu<input type="text" id="i_lieu"></label></div>
+<div class="row"><label class="f">Dates<input type="text" id="i_dates" placeholder="ex. 12 au 14 juin"></label><label class="f">Prestataire<input type="text" id="i_prest"></label></div>
+</div>
+
+<details class="box" id="imp"><summary style="cursor:pointer;font-weight:600">Écran envoyé depuis Rig Load</summary>
+<p class="mut" style="margin:8px 0 0">Dans Rig Load, « Envoyer au câblage » remplit LED Mapper tout seul. Ce champ sert seulement si tu as un code à coller.</p>
+<label class="f">Code Rig Load<input type="text" id="impcode" placeholder="Colle ici le code copié dans Rig Load" autocomplete="off"></label>
+<p class="mut" id="imph" style="margin:6px 0 0"></p></details>
+
+<div class="box" id="scrbox"><div class="seg" id="tabs" style="margin-top:0"></div><div class="row" style="align-items:flex-end;margin-top:6px"><label class="f" style="flex:2 1 200px">Nom de l'écran<input type="text" id="i_ecran" value="Écran LED"></label><button type="button" class="btn2" id="scr_add" style="flex:1 1 150px">+ Ajouter un écran</button><button type="button" class="btn2" id="scr_del" style="flex:1 1 150px" hidden>Supprimer cet écran</button></div></div>
+<form id="form" class="box" onsubmit="return false">
+<fieldset><legend>Écran</legend>
+<label class="f">Format de dalle<select id="tile"></select></label>
+<label class="f">Pitch<select id="pitch"></select></label>
+<div class="row"><label class="f">Largeur (m)<input id="W" type="number" step="0.5" min="0.5" value="6" inputmode="decimal"></label><label class="f">Hauteur (m)<input id="H" type="number" step="0.5" min="0.5" value="3.5" inputmode="decimal"></label></div>
+</fieldset>
+<fieldset><legend>Dalle</legend>
+<div class="row"><label class="f">Poids (kg)<input id="kg" type="number" step="0.1" inputmode="decimal"></label><label class="f">Conso max (W)<input id="wmax" type="number" step="5" inputmode="decimal"></label></div>
+<label class="f">Conso moyenne (W)<input id="wavg" type="number" step="5" inputmode="decimal"></label>
+</fieldset>
+<fieldset><legend>Montage</legend>
+<div class="seg" id="dir"><button type="button" data-v="H">Câblage par lignes</button><button type="button" data-v="V">Par colonnes</button></div>
+<div class="seg" id="side"><button type="button" data-v="L">Départ gauche</button><button type="button" data-v="R">Départ droite</button></div>
+</fieldset>
+<fieldset><legend>Data</legend>
+<label class="f">Capacité par port<select id="cap"><option value="655360">655 360 px — 8 bits, 60 Hz</option><option value="520000">520 000 px — marge confort</option><option value="327680">327 680 px — 10 bits / 120 Hz</option></select></label>
+<label class="f">Processeur<select id="ports"><option value="4">Novastar MCTRL660 · 4 ports</option><option value="4:vx4s">Novastar VX4S · 4 ports</option><option value="4:vx400">Novastar VX400 · 4 ports</option><option value="6">Novastar VX600 · 6 ports</option><option value="10" selected>Novastar VX1000 · 10 ports</option><option value="16:uhdjr">Novastar NovaPro UHD Jr · 16 ports</option><option value="16">16 ports (type MCTRL4K / VX16S)</option><option value="20">20 ports</option></select></label>
+<label class="chk"><input id="red" type="checkbox">Redondance (boucle de secours)</label>
+</fieldset>
+<fieldset><legend>Électricité</legend>
+<div class="row"><label class="f">Circuit (A)<select id="amp"><option>10</option><option selected>16</option><option>20</option><option>32</option></select></label><label class="f">Tension (V)<input id="volt" type="number" value="230" inputmode="decimal"></label></div>
+<div class="row"><label class="f">Charge max (%)<input id="der" type="number" value="80" min="30" max="100" inputmode="decimal"></label><label class="f">Dalles par circuit<input id="perc" type="number" min="1" inputmode="decimal"></label></div>
+</fieldset>
+<fieldset><legend>Structure</legend>
+<label class="f">Type d'accroche<select id="mount"><option value="fly">Moteur</option><option value="pied">Pied de levage</option><option value="ground">Totem</option></select></label>
+<div class="row" id="ttrow"><label class="f">Type de pont<select id="tt"><option value="H30D">H30D · 290 mm triangle (4,4 kg/m)</option><option value="H30V" selected>H30V · 290 mm carré (6,3 kg/m)</option><option value="H40D">H40D · 390 mm triangle (4,9 kg/m)</option><option value="H40V">H40V · 390 mm carré (6,9 kg/m)</option><option value="T500">500 triangle (11,1 kg/m)</option></select></label></div>
+<div class="row"><label class="f"><span id="nsupt">Nombre de moteurs</span><select id="nsup"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label class="f" id="tothl">Hauteur sous pont (m)<select id="toth"><option value="1">1 m</option><option value="1.5">1,5 m</option><option value="2">2 m</option><option value="2.5">2,5 m</option><option value="3">3 m</option><option value="3.5">3,5 m</option><option value="4">4 m</option><option value="4.5">4,5 m</option><option value="5" selected>5 m</option><option value="5.5">5,5 m</option><option value="6">6 m</option><option value="6.5">6,5 m</option><option value="7">7 m</option><option value="7.5">7,5 m</option><option value="8">8 m</option><option value="8.5">8,5 m</option><option value="9">9 m</option><option value="9.5">9,5 m</option><option value="10">10 m</option><option value="10.5">10,5 m</option><option value="11">11 m</option><option value="11.5">11,5 m</option><option value="12">12 m</option></select></label></div><p class="mut" id="posinfo" style="margin:6px 0 0;font-size:.8rem"></p>
+</fieldset>
+</form>
+
+<div class="stats" id="kpi"></div>
+<div class="seg" id="view"><button type="button" data-v="data">Câblage data</button><button type="button" data-v="pow">Câblage électrique</button></div>
+<div class="box" style="margin-top:0"><div id="plan"></div><div class="legend" id="leg"></div></div>
+<div id="warns"></div>
+
+<h2>Récap câbles</h2>
+<div class="cables" id="cables"></div>
+<div hidden><table id="bom"></table></div>
+<h2>Ports data</h2><div class="scroll"><table class="stack" id="tdata"></table></div>
+<div hidden><table id="tpow"></table></div>
+<div hidden><table id="tstr"></table></div>
+<p class="mut" style="margin:24px 0 0;font-size:.8rem;border-left:3px solid var(--acc);padding-left:10px">LED Mapper est une aide à la préparation : poids et consommations par défaut sont des valeurs typiques de dalles extérieures haute luminosité, à remplacer par la fiche constructeur. Charges, accroche et tenue au vent doivent être validées par une personne compétente.</p>
+</main>
+<div id="dtip" hidden></div><div id="viewer" hidden><div class="vh"><b id="vtitle"></b><span><button type="button" id="vdl">Télécharger</button> <button type="button" id="vclose">Fermer</button></span></div><div id="vbody"></div></div>
+<script>
+{
+const RL_URL='rigload.html';
+const TILES=[
+ {id:'5050',w:500,h:500,n:'50 × 50 cm',kg:8.5,wmax:150,wavg:50,perc:20,hmax:20},
+ {id:'50100',w:500,h:1000,n:'50 cm large × 100 cm haut',kg:14,wmax:280,wavg:95,perc:10,hmax:12},
+ {id:'10050',w:1000,h:500,n:'100 cm large × 50 cm haut',kg:14,wmax:280,wavg:95,perc:10,hmax:20},
+ {id:'100100',w:1000,h:1000,n:'100 × 100 cm',kg:28,wmax:560,wavg:190,perc:5,hmax:10}];
+const PITCH=[['P1.2',1.25,400,'int.'],['P1.5',1.5625,320,'int.'],['P1.9',1.953,256,'int.'],['P2.5',2.5,200,'int.'],['P2.6',2.604,192,'int./ext.'],['P2.9',2.976,168,'int./ext.'],['P3.4 / 3.5',3.47,144,'ext.'],['P3.9',3.91,128,'int./ext.'],['P4.8',4.81,104,'ext.'],['P5.9',5.95,84,'ext.'],['P6.2',6.25,80,'ext.'],['P6.9',6.94,72,'ext.'],['P8',8.33,60,'ext.'],['P10',10.42,48,'ext.'],['P15.6',15.625,32,'ext.']];
+const SUP=[['16 A mono',1,16],['32 A mono',1,32],['32 A tri (P17)',3,32],['63 A tri (P17)',3,63],['125 A tri (P17)',3,125],['250 A tri (Powerlock)',3,250],['400 A tri (Powerlock)',3,400]];
+const COL=['#d62828','#1d4ed8','#15803d','#7c3aed','#c2410c','#0e7490','#be185d','#4d7c0f','#1e3a8a','#a16207','#9f1239','#065f46'];
+const PH=['L1','L2','L3'],PHC=['#7a4b2a','#111111','#6b7280'];
+const $=i=>document.getElementById(i);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=0)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const letter=i=>{let s='';i++;while(i>0){const k=(i-1)%26;s=String.fromCharCode(65+k)+s;i=Math.floor((i-1)/26)}return s};
+const msg=(t,cls)=>{$('msg').innerHTML=t?`<div class="alert ${cls||'i'}">${t}</div>`:''};
+$('tile').innerHTML=TILES.map(t=>`<option value="${t.id}">${t.n}</option>`).join('');
+$('pitch').innerHTML=PITCH.map((p,i)=>`<option value="${i}">${p[0]} — ${p[3]}</option>`).join('');
+$('pitch').value=7;
+let S={mount:'fly',side:'L',dir:'H',face:'F',view:'data',rlT:'',rlP:'',rlK:''};
+const rlKey=()=>{try{return [R.cols,R.rows,S.mount,$('nsup').value,S.posEdit?(S.pos||[]).join(','):''].join('|')}catch(e){return ''}};
+const ids=['tile','pitch','W','H','kg','wmax','wavg','cap','ports','amp','volt','der','perc','tt','nsup','toth','i_ecran','i_presta','i_client','i_lieu','i_dates','i_prest'];
+function tileDefaults(){const t=TILES.find(x=>x.id==$('tile').value);['kg','wmax','wavg','perc'].forEach(k=>$(k).value=t[k])}
+const PROJ=['i_presta','i_client','i_lieu','i_dates','i_prest'],PER=ids.filter(k=>!PROJ.includes(k));
+const S0=()=>({mount:'fly',side:'L',dir:'H',face:'F',view:'data',rlT:'',rlP:'',rlK:''});
+const getSt=()=>{const o={};PER.forEach(k=>o[k]=$(k).value);return Object.assign(o,{red:$('red').checked},S)};
+function setSt(s){PER.forEach(k=>{if(s&&s[k]!=null)$(k).value=s[k]});$('red').checked=!!(s&&s.red);S=S0();if(s)for(const k in s){if(PER.includes(k)||k==='red')continue;if(s[k]!=null)S[k]=s[k]}
+ S.face='F';if(!['fly','pied','ground'].includes(S.mount))S.mount='fly';$('mount').value=S.mount;if(S.view=='str')S.view='data';if(!s||s.perc==null)tileDefaults()}
+let SC={cur:0,list:[]};
+try{const z=JSON.parse(localStorage.getItem('ledscreens')||'null');
+ if(z&&Array.isArray(z.list)&&z.list.length){SC={cur:Math.min(z.cur||0,z.list.length-1),list:z.list};PROJ.forEach(k=>{if(z.proj&&z.proj[k]!=null)$(k).value=z.proj[k]})}
+ else{const o=JSON.parse(localStorage.getItem('ledplan')||'null');if(o){PROJ.forEach(k=>{if(o[k]!=null)$(k).value=o[k]});SC.list=[o]}}}catch(e){}
+if(!SC.list.length)SC.list=[null];
+setSt(SC.list[SC.cur]);
+function save(){try{SC.list[SC.cur]=getSt();const proj={};PROJ.forEach(k=>proj[k]=$(k).value);localStorage.setItem('ledscreens',JSON.stringify({cur:SC.cur,list:SC.list,proj}))}catch(e){}}
+function renderTabs(){const nm=i=>(i===SC.cur?$('i_ecran').value:(SC.list[i]&&SC.list[i].i_ecran))||('Écran '+(i+1));
+ $('tabs').innerHTML=SC.list.map((_,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===SC.cur}">${esc(nm(i).trim()||('Écran '+(i+1)))}</button>`).join('');
+ $('scr_del').hidden=SC.list.length<2}
+function gotoScr(i){if(i===SC.cur||i<0||i>=SC.list.length)return;save();SC.cur=i;setSt(SC.list[i]);msg('');run()}
+function addScr(copy){save();const o=copy?getSt():null;if(o){o.i_ecran='Écran '+(SC.list.length+1);['rlT','rlP','rlK','rlS'].forEach(k=>o[k]='');delete o.pos;delete o.posM;delete o.posL;o.posEdit=false}
+ SC.list.push(o);SC.cur=SC.list.length-1;setSt(o);if(!o)$('i_ecran').value='Écran '+SC.list.length;run();msg('')}
+const SEGS=['side','dir','view'];
+function segs(){for(const k of SEGS)$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S[k]))}
+for(const k of SEGS)$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;run()});
+$('tile').addEventListener('change',tileDefaults);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)gotoScr(+b.dataset.i)});
+$('scr_add').addEventListener('click',()=>addScr(true));
+let delArm=0;$('scr_del').addEventListener('click',()=>{const b=$('scr_del');if(!delArm){delArm=1;b.textContent='Confirmer la suppression';setTimeout(()=>{delArm=0;b.textContent='Supprimer cet écran'},4000);return}
+ delArm=0;b.textContent='Supprimer cet écran';SC.list.splice(SC.cur,1);SC.cur=Math.max(0,SC.cur-1);setSt(SC.list[SC.cur]);msg('');run()});
+$('nsup').addEventListener('change',()=>{S.posEdit=true});
+$('mount').addEventListener('change',()=>{const h=R?R.Hm:3,m=$('mount').value;if(m==='pied')$('toth').value=String(Math.min(12,Math.ceil((h+2.5)*2)/2));});
+$('form').addEventListener('input',run);$('form').addEventListener('change',run);
+$('info').addEventListener('input',save);
+$('info_b').addEventListener('click',()=>{$('info').hidden=!$('info').hidden});
+const num=k=>parseFloat($(k).value)||0;
+let R;
+function chains(cap,wf,cols,rows,alt){
+ const H=S.dir=='H',top=S.mount!=='ground';
+ const rowO=[...Array(rows).keys()];if(!top)rowO.reverse();
+ const colO=[...Array(cols).keys()];if(S.side=='R')colO.reverse();
+ const lines=H?rowO:colO,pos=H?colO:rowO,at=(l,p)=>H?[p,l]:[l,p],res=[],E=1e-6;
+ const lw=l=>pos.reduce((a,p)=>{const q=at(l,p);return a+wf(q[0],q[1])},0);
+ const mx=Math.max(...lines.map(lw));
+ if(cap+E>=mx){let g=0,ci=0;while(g<lines.length){const ch=[],flip=alt&&ci%2==1,b0=flip?[...pos].reverse():pos;let sum=0,i=0;
+   while(g<lines.length){const w=lw(lines[g]);if(i>0&&sum+w>cap+E)break;const ps=i%2?[...b0].reverse():b0;ps.forEach(p=>ch.push(at(lines[g],p)));sum+=w;i++;g++}
+   res.push(ch);ci++}}
+ else{lines.forEach(l=>{const segs=[];let cur=[],sum=0;pos.forEach(p=>{const q=at(l,p),w=wf(q[0],q[1]);if(cur.length&&sum+w>cap+E){segs.push(cur);cur=[];sum=0}cur.push(p);sum+=w});if(cur.length)segs.push(cur);
+   segs.forEach((sl,si)=>{if(segs.length==2&&si==1&&S.mount!=='ground')sl=sl.slice().reverse();const ch=sl.map(p=>at(l,p));if(ch.length)res.push(ch)})})}
+ return res}
+function calc(){
+ const t=TILES.find(x=>x.id==$('tile').value),P=PITCH[+$('pitch').value];
+ const Wmm=Math.max(1,Math.round(num('W')*2))*500,Hmm=Math.max(1,Math.round(num('H')*2))*500;
+ const split=(tot,u)=>{const n=Math.floor(tot/u),rem=tot-n*u,a=Array(n).fill(u);if(rem>0)a.push(rem);return a};
+ const cw=split(Wmm,t.w),rh=split(Hmm,t.h),cols=cw.length,rows=rh.length;
+ const pxw=cw.map(v=>Math.round(P[2]*v/500)),pxh=rh.map(v=>Math.round(P[2]*v/500));
+ const pw=Math.round(P[2]*t.w/500),ph=Math.round(P[2]*t.h/500),tp=pw*ph,n=cols*rows;
+ const ar=(c,r)=>cw[c]*rh[r]/(t.w*t.h),px=(c,r)=>pxw[c]*pxh[r];
+ const Wm=Wmm/1000,Hm=Hmm/1000,cap=+$('cap').value,kg=num('kg'),wmax=num('wmax'),wavg=num('wavg'),V=num('volt')||230;
+ const capT=Math.floor(cap/tp),data=capT>0?chains(cap,px,cols,rows):[];
+ const perC=Math.max(1,Math.round(num('perc'))||1);
+ const pow=chains(perC*wmax,(c,r)=>wmax*ar(c,r),cols,rows,(S.dir=='H'?cols:rows)>12&&S.mount!=='ground');
+ const sumC=(ch,f)=>ch.reduce((a,q)=>a+f(q[0],q[1]),0);
+ const phA=[0,0,0];const circ=pow.map((c,i)=>{const p=i%3,a=sumC(c,(x,y)=>wmax*ar(x,y))/V;phA[p]+=a;return{p,a,am:sumC(c,(x,y)=>wavg*ar(x,y))/V,n:c.length,w:sumC(c,(x,y)=>wmax*ar(x,y))}});
+ let areaR=0;for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)areaR+=ar(c,r);
+ const Pmax=areaR*wmax,Pavg=areaR*wavg,Imono=Pmax/V,maxPh=Math.max(...phA);
+ const sup=SUP.find(s=>s[1]==1?Imono<=s[2]:maxPh<=s[2]);
+ const bars=[];{let j=0;while(j<cols){if(cw[j]>=1000){bars.push({c0:j,c1:j,m:1});j++}else if(j+1<cols&&cw[j+1]<1000){bars.push({c0:j,c1:j+1,m:1});j+=2}else{bars.push({c0:j,c1:j,m:cw[j]/1000});j++}}}
+ const bkg=6;bars.forEach(b=>{let w=0;for(let c=b.c0;c<=b.c1;c++)for(let r=0;r<rows;r++)w+=kg*ar(c,r);b.kg=(w+b.m*bkg)*1.1});
+ const kinds={};for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){const k=cw[c]+'x'+rh[r];kinds[k]=(kinds[k]||0)+1}
+ const tot=bars.reduce((s,b)=>s+b.kg,0),TTK={H30D:4.4,H30V:6.3,H40D:4.9,H40V:6.9,T500:11.1}[$('tt').value]||6.3,tkg=TTK*(Wm+1),mc=0,motors=Math.max(1,Math.round(num('nsup'))||2);
+ const v=0,A=Wm*Hm,F=0.613*v*v*1.2*A;
+ const procs=Math.ceil(data.length/(parseInt($('ports').value))),red=$('red').checked,braces=Math.max(1,Math.ceil(Hm/3));
+ const pxTotW=pxw.reduce((a,b)=>a+b,0),pxTotH=pxh.reduce((a,b)=>a+b,0);
+ return {tkg,TTK,t,P,cols,rows,cw,rh,pxw,pxh,pxTotW,pxTotH,kinds,px,ar,pw,ph,tp,n,Wm,Hm,cap,capT,data,pow,circ,phA,Pmax,Pavg,Imono,sup,bars,tot,motors,mc,F,A,procs,red,perC,kg,V,braces,wmax,wavg,jd:n-data.length,jp:n-pow.length}}
+const SCREEN={card:'var(--card)',okc:'var(--ok)',t:['#cfccc6','#e2dfda'],tl:'#9a968f',tx:'#141210',ink:'var(--ink)',mut:'var(--mut)',sw:1.4};
+const PRINT={card:'#fff',okc:'#1d7a4b',t:['#e4e4e4','#f2f2f2'],tl:'#9a9a9a',tx:'#222',ink:'#000',mut:'#555',sw:3};
+function rpath(P,R){P=P.filter((p,i)=>i==0||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])>.01);let d=`M${P[0][0]},${P[0][1]}`;
+ for(let i=1;i<P.length-1;i++){const[a0,a1]=P[i-1],[b0,b1]=P[i],[c0,c1]=P[i+1],l1=Math.hypot(b0-a0,b1-a1),l2=Math.hypot(c0-b0,c1-b1),r=Math.min(R,l1/2,l2/2);
+  const p=[b0-(b0-a0)/l1*r,b1-(b1-a1)/l1*r],q=[b0+(c0-b0)/l2*r,b1+(c1-b1)/l2*r];d+=` L${p[0]},${p[1]} Q${b0},${b1} ${q[0]},${q[1]}`}
+ const e=P[P.length-1];return d+` L${e[0]},${e[1]}`}
+function svgStr(view,pal,px){const r=R,t=r.t,cwv=r.cw.map(v=>v/10),rhv=r.rh.map(v=>v/10),tw=Math.min(...cwv),th=Math.min(...rhv),xs=cwv.map((_,i)=>cwv.slice(0,i).reduce((a,b)=>a+b,0)),ys=rhv.map((_,i)=>rhv.slice(0,i).reduce((a,b)=>a+b,0)),M=S.mount,fly=M!=='ground',TW=M!=='fly',st=view=='str',mir=S.face=='B';
+ const SW=cwv.reduce((a,b)=>a+b,0),SH=rhv.reduce((a,b)=>a+b,0),fs=Math.min(tw,th)*.22,F=Math.max(fs*.95,Math.max(SW,SH)*.013),k=F/11,sx=c=>mir?r.cols-1-c:c;
+ const sw=Math.max(fs*.075,Math.max(SW,SH)*.0011),swO=sw*1.9,PW=view=='pow',RED=view=='data'&&$('red').checked,ink=pal.ink,SI=supInfo(r);
+ const chs=view=='data'?r.data:PW?r.pow:[];
+ const feeds=chs.map((ch,i)=>{const[c0,r0]=ch[0];let side;if(ch.length>1){const[c1,r1]=ch[1];side=c1!==c0?(sx(c0)<sx(c1)?'L':'R'):(r0<r1?'T':'B')}else side=S.dir=='H'?(((S.side=='L')!==mir)?'L':'R'):(fly?'T':'B');return{i,ch,side,c0,r0,k:0}});
+ feeds.forEach(f=>{if(f.side==='T'||f.side==='B'){f.side=((S.side==='R')!==mir)?'R':'L';if(M==='ground')f.vert=true;else f.colF=true}});
+ ['L','R'].forEach(sd=>feeds.filter(f=>f.side==sd).sort((a,b)=>a.colF&&b.colF?(sd==='L'?sx(b.c0)-sx(a.c0):sx(a.c0)-sx(b.c0)):a.vert&&b.vert?(sd==='L'?sx(a.c0)-sx(b.c0):sx(b.c0)-sx(a.c0)):(fly?a.r0-b.r0:b.r0-a.r0)).forEach((f,k)=>f.k=k));
+ const gap=F*(PW?1.7:1.25),nL=feeds.filter(f=>f.side=='L').length,nR=feeds.filter(f=>f.side=='R').length,ex=TW?F*2+60*k:0;
+ const PD=M!=='ground',mL=Math.max(F*2.2+nL*gap+ex,50+(TW?60*k:20*k)+F+(PD?nL*gap+F:0)),mR=Math.max(F*1.6+nR*gap+ex,50+(TW?60*k:20*k)+F+(PD?nR*gap+F:0))+F*3.4,badgeZ=chs.length?F*(RED?6.4:3.6):F*.6,trH=Math.max(th*.3,F*1.5),gl=TW?F*1.3:0;
+ const yT=M==='fly'?F*.5+62*k:fly?F*2.6:F*4.4,hgt=Math.max(num('toth'),r.Hm+.3)*100,fY=M==='ground'?yT+SH:TW?yT+trH+hgt:0,oy=M==='ground'?fY-SH:yT+trH+(TW?30:F*1.5),bot=TW?fY:oy+SH,lane=F*.42,nVert=feeds.some(f=>f.vert)?Math.max(nL,nR):0,mB=(M==='fly'?0:F*.4)+(fly?F*3.4:0)+badgeZ+(nVert?nVert*lane+F*.4:0)+(RED&&M==='ground'?Math.max(nL,nR)*lane+F*.5:0);
+ const W=mL+SW+mR,H=bot+mB,X=c=>mL+(mir?SW-xs[c]-cwv[c]:xs[c]),cx=c=>X(c)+cwv[c]/2,cy=w=>oy+ys[w]+rhv[w]/2,T=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="${F*s}" fill="${ink}" ${o}>`;
+ const cable=(d,col)=>PW?`<path d="${d}" fill="none" stroke="${col}" stroke-opacity=".3" stroke-width="${swO*1.5}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw*1.3}" stroke-dasharray="${fs*.5} ${fs*.25}" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="${swO}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const aS=Math.max(fs*.3,F*.26),arw=(x,y,ang,col)=>`<path d="M${aS},0 L${-aS*.6},${-aS*.55} L${-aS*.6},${aS*.55}Z" transform="translate(${x},${y}) rotate(${ang})" fill="${col}"/>`;
+ const tcol={};chs.forEach((ch,i)=>ch.forEach(([c,w])=>{tcol[c+','+w]=COL[i%COL.length]}));
+ let g='';for(let w=0;w<r.rows;w++)for(let c=0;c<r.cols;c++){const tc=tcol[c+','+w];g+=`<rect x="${X(c)}" y="${oy+ys[w]}" width="${cwv[c]}" height="${rhv[w]}" fill="${pal.t[(c+w)%2]}" stroke="${pal.tl}" stroke-width="${sw*.6}"/>`+(tc?`<rect x="${X(c)}" y="${oy+ys[w]}" width="${cwv[c]}" height="${rhv[w]}" fill="${tc}" fill-opacity="${(c+w)%2?.34:.58}" stroke="${pal.tl}" stroke-width="${sw*.6}"/>`:'')}
+ // pont + levage
+ let s='';const bars=r.bars.map(b=>{const x0=Math.min(X(b.c0),X(b.c1))+tw*.04,x1=Math.max(X(b.c0)+cwv[b.c0],X(b.c1)+cwv[b.c1])-tw*.04;return{...b,x0,x1,xm:(x0+x1)/2}});
+ const a=M==='ground'?mL:mL-50,b=M==='ground'?mL+SW:mL+SW+50,Lt=(b-a)/100,PX=supPos(Lt).map(m=>a+m*100),lat=(x0,y0,w,h,vert)=>{const n=Math.max(2,Math.round((vert?h:w)/(vert?w:h)));let z='';for(let i=0;i<n;i++){if(vert){const u=y0+h*i/n,v=y0+h*(i+1)/n;z+=`M${x0},${u} L${x0+w},${(u+v)/2} L${x0},${v} `}else{const u=x0+w*i/n,v=x0+w*(i+1)/n;z+=`M${u},${y0+h} L${(u+v)/2},${y0} L${v},${y0+h} `}}return `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${ink}" stroke-width="${sw*1.4}"/><path d="${z}" fill="none" stroke="${ink}" stroke-width="${sw*.8}"/>`};
+ if(M!=='ground'){const tb=yT+trH,n0=Math.max(2,Math.round((b-a)/trH));let d=`M${a} ${tb}`,up=true;for(let i=1;i<=n0;i++){d+=`L${(a+(b-a)*i/n0).toFixed(1)} ${up?yT:tb}`;up=!up}
+  s+=`<rect x="${a}" y="${yT}" width="${b-a}" height="${trH}" fill="none" stroke="${ink}" stroke-width="${2*k}"/><path d="${d}" fill="none" stroke="${ink}" stroke-width="${k}"/>`}
+ const L0=s.length;
+ if(M==='fly'){const pts=PX,yR=F*.5,yB=yR+18*k;
+  s+=`<line x1="${a}" x2="${b}" y1="${yR}" y2="${yR}" stroke="${pal.mut}" stroke-width="${3*k}"/>`;
+  pts.forEach((p,i)=>{s+=`<g class="sup" data-i="${i}" style="cursor:ew-resize;touch-action:none"><rect x="${p-24*k}" y="${yR}" width="${48*k}" height="${yT+trH-yR}" fill="transparent"/><line x1="${p}" x2="${p}" y1="${yR+2*k}" y2="${yB}" stroke="${pal.mut}" stroke-width="${k}" stroke-dasharray="${3*k} ${3*k}"/><rect x="${p-15*k}" y="${yB}" width="${30*k}" height="${22*k}" rx="${5*k}" fill="${pal.card}" stroke="${pal.okc}" stroke-width="${2.5*k}"/>`+
+   `<text x="${p}" y="${yB+15*k}" text-anchor="middle" font-size="${11*k}" fill="${ink}">M${i+1}</text><line x1="${p}" x2="${p}" y1="${yB+22*k}" y2="${yT}" stroke="${pal.okc}" stroke-width="${3*k}"/></g>`})}
+ else{const gy=fY,tb=M==='ground'?fY-totH(r)*100-4*k:yT+trH,yb=gy-5*k,bw=50*k;
+  s+=`<line x1="${a-bw-F}" x2="${b+bw+F}" y1="${gy}" y2="${gy}" stroke="${pal.mut}" stroke-width="${1.5*k}" stroke-dasharray="${6*k} ${3*k}"/>`;
+  PX.forEach((xn,ix)=>{s+=`<g class="sup" data-i="${ix}" style="cursor:ew-resize;touch-action:none"><rect x="${xn-bw}" y="${tb}" width="${2*bw}" height="${fY-tb+6*k}" fill="transparent"/>`;
+   if(M==='pied'){const Hh=yb-(tb+4*k),h1=Hh*.4,h2=Hh*.3,h3=Hh-h1-h2;
+    s+=`<rect x="${xn-9*k}" y="${yb-h1}" width="${18*k}" height="${h1}" fill="none" stroke="${ink}" stroke-width="${2*k}"/><rect x="${xn-6.5*k}" y="${yb-h1-h2}" width="${13*k}" height="${h2+k}" fill="none" stroke="${ink}" stroke-width="${2*k}"/><rect x="${xn-4*k}" y="${tb+4*k}" width="${8*k}" height="${h3+k}" fill="none" stroke="${ink}" stroke-width="${2*k}"/>`+
+     `<rect x="${xn-14*k}" y="${tb}" width="${28*k}" height="${4*k}" fill="${ink}"/><rect x="${xn-bw}" y="${yb}" width="${2*bw}" height="${5*k}" fill="${ink}"/><rect x="${xn-bw-2*k}" y="${yb-2*k}" width="${8*k}" height="${9*k}" fill="${ink}"/><rect x="${xn+bw-6*k}" y="${yb-2*k}" width="${8*k}" height="${9*k}" fill="${ink}"/>`+
+     `<path d="M${xn-9*k} ${yb-h1*.35}L${xn-bw+4*k} ${yb}M${xn+9*k} ${yb-h1*.35}L${xn+bw-4*k} ${yb}" stroke="${ink}" stroke-width="${2.4*k}" fill="none"/><path d="M${xn+9*k} ${yb-h1*.8}H${xn+20*k}" stroke="${ink}" stroke-width="${2*k}"/><circle cx="${xn+21*k}" cy="${yb-h1*.8}" r="${3*k}" fill="${ink}"/>`}
+   else{const tw3=Math.max(14*k,29),top=tb+4*k,bot=yb,nz=Math.max(2,Math.round((bot-top)/tw3));let d=`M${xn-tw3/2} ${top}`;for(let q=1;q<=nz;q++)d+=`L${q%2?xn+tw3/2:xn-tw3/2} ${(top+(bot-top)*q/nz).toFixed(1)}`;const pw=Math.max(34*k,80);
+    s+=`<rect x="${xn-tw3/2}" y="${top}" width="${tw3}" height="${bot-top}" fill="none" stroke="${ink}" stroke-width="${2*k}"/><path d="${d}" fill="none" stroke="${ink}" stroke-width="${1.2*k}"/><rect x="${xn-pw/2}" y="${yb}" width="${pw}" height="${5*k}" rx="${2*k}" fill="${ink}"/>`}
+  s+='</g>'})}
+
+ const sp=s.slice(L0);s=s.slice(0,L0);
+ if(M!=='ground')bars.forEach(q=>{const sl=[.25,.75];s+=sl.map(u=>{const lx=q.x0+(q.x1-q.x0)*u;return `<line x1="${lx}" y1="${yT+trH}" x2="${lx}" y2="${oy-F*.42}" stroke="${ink}" stroke-width="${sw}"/>`}).join('')+`<rect x="${q.x0}" y="${oy-F*.42}" width="${q.x1-q.x0}" height="${F*.38}" fill="${ink}"/>`+(st?T(q.xm+F*.3,oy-F*.75,.66)+`${fmt(q.kg)} kg</text>`:'')});
+ // câbles
+ let over='';
+ if(chs.length){let fd='',ln='',dots='',ar='',bd='',mks='';
+  feeds.forEach(f=>{const col=COL[f.i%COL.length],ch=f.ch,tx=cx(f.c0),ty=cy(f.r0),yS=H-F*1.1-(f.k%2)*F*1.35,nS=f.side=='L'?nL:nR,u=nS>1?f.k/(nS-1):.5;let xv,d;
+   const yc=fly?yT+trH*.5+(f.k-(nS-1)/2)*Math.min(trH*.6/Math.max(nS,1),F*.14):fY-F*.2-(gl-F*.45)*u;
+   let P;
+   if(f.side=='L'||f.side=='R'){const L=f.side=='L',xe=L?mL-F*.3-f.k*F*.22:mL+SW+F*.3+f.k*F*.22,sp=Math.min(tw*.06,F*.3),xd=L?X(f.c0)+tw*.14+(nS-1-f.k)*sp:X(f.c0)+tw*.86-(nS-1-f.k)*sp;xv=L?mL-F*.9-f.k*gap:mL+SW+F*.9+f.k*gap;
+    if(PD){const xr=L?a+F*.35+f.k*F*.25:b-F*.35-f.k*F*.25,yf=TW?fY-F*.25-f.k*F*.12:bot+F*.6+f.k*F*.12;xv=L?a-F*.9-f.k*gap:b+F*.9+f.k*gap;P=[[xv,yS],[xv,yf],[xr,yf],[xr,yc],[xd,yc],[xd,ty],[tx,ty]]}
+    else if(f.vert){const yv=fY+F*.45+f.k*lane;P=[[xv,yS],[xv,yv],[tx,yv],[tx,ty]]}
+    else P=fly?[[xv,yS],[xv,yc],[xd,yc],[xd,ty],[tx,ty]]:[[xv,yS],[xv,yc],[xe,yc],[xe,ty],[tx,ty]]}
+   else{xv=tx;P=[[xv,yS],[tx,ty]]}
+   d=rpath(P,F*.7);
+   fd+=cable(d,col);
+   if(RED){const[cl,rl]=ch[ch.length-1],lx=cx(cl)+tw*.12,ly=cy(rl),ySr=H-F*1.1-(2+(f.k%2))*F*1.35,Ls=f.side!=='R',xs=f.side==='L'||f.side==='R'?xv+(Ls?-1:1)*F*.38:xv+F*.38;let Q;
+    if(f.side==='L'||f.side==='R'){if(M==='ground'){const yr=fY+F*.45+((f.vert?nS:0)+f.k)*lane;Q=[[lx,ly],[lx,yr],[xs,yr],[xs,ySr]]}else{const yr=yT+trH*.5+F*.18+(f.k-(nS-1)/2)*Math.min(trH*.6/Math.max(nS,1),F*.14);Q=[[lx,ly],[lx,yr],[xs,yr],[xs,ySr]]}}
+    else Q=[[lx,ly],[lx,ySr]];
+    fd+=`<path d="${rpath(Q,F*.7)}" fill="none" stroke="${col}" stroke-opacity=".45" stroke-width="${sw*1.1}" stroke-dasharray="${fs*.35} ${fs*.18}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    bd+=`<rect x="${Q[Q.length-1][0]-F*1.15}" y="${ySr-F*.55}" width="${F*2.3}" height="${F*1.1}" rx="${F*.25}" fill="${col}" fill-opacity=".45" stroke="${col}" stroke-width="${sw*1.2}"/><text x="${Q[Q.length-1][0]}" y="${ySr+F*.27}" text-anchor="middle" font-size="${F*.6}" font-weight="700" fill="${ink}">RJ ${f.i+1} S</text>`}
+   let j=`M${tx},${ty}`;for(let n=1;n<ch.length;n++){const[p0,q0]=ch[n-1],[c,w]=ch[n],x1=cx(p0),y1=cy(q0),x2=cx(c),y2=cy(w);
+    j+=q0===w?` Q${(x1+x2)/2},${y1+th*.22} ${x2},${y2}`:` Q${x1+(sx(p0)>=r.cols/2?1:-1)*tw*.26},${(y1+y2)/2} ${x2},${y2}`}
+   if(ch.length>1)ln+=cable(j,col);
+   ch.forEach(([c,w],n)=>{const nx=ch[n+1],pv=ch[n-1],HZ=S.dir=='H',same=q=>q&&(HZ?q[1]===w:q[0]===c);
+    if(same(pv)&&!same(nx))ar+=arw(cx(c),cy(w),pv[1]===w?(sx(c)>sx(pv[0])?0:180):(w>pv[1]?90:-90),col);
+    else dots+=PW?`<rect x="${cx(c)-sw*1.4}" y="${cy(w)-sw*1.4}" width="${sw*2.8}" height="${sw*2.8}" fill="${col}"/>`:`<circle cx="${cx(c)}" cy="${cy(w)}" r="${sw*1.5}" fill="${col}"/>`});
+   if(!PW){const lt=ch[ch.length-1],rr=Math.min(tw,th)*.17,mk=(c,w,t,rt)=>{const px=X(c)+cwv[c]*(rt?.74:.26),py=oy+ys[w]+rhv[w]*.26;return `<circle cx="${px}" cy="${py}" r="${rr}" fill="#fff" stroke="${col}" stroke-width="${sw*1.6}"/><text x="${px}" y="${py+rr*.4}" text-anchor="middle" font-size="${rr*1.2}" font-weight="700" fill="${col}">${t}</text>`};
+    mks+=mk(ch[0][0],ch[0][1],'S',false)+mk(lt[0],lt[1],'E',ch.length==1);
+    if(RED){const px=X(lt[0])+cwv[lt[0]]*.74,py=oy+ys[lt[1]]+rhv[lt[1]]*.74;mks+=`<circle cx="${px}" cy="${py}" r="${rr}" fill="#fff" stroke="${col}" stroke-width="${sw*1.6}" stroke-dasharray="${rr*.5} ${rr*.3}"/><text x="${px}" y="${py+rr*.4}" text-anchor="middle" font-size="${rr*1.2}" font-weight="700" fill="${col}">R</text>`}}
+   const lb=PW?`P${f.i+1} · ${PH[f.i%3]}`:`RJ ${f.i+1}`,bw=F*(PW?3.1:2.2);
+   bd+=`<rect x="${xv-bw/2}" y="${yS-F*.55}" width="${bw}" height="${F*1.1}" rx="${F*.25}" fill="${PW?PHC[f.i%3]:col}" stroke="${col}" stroke-width="${sw*1.6}"/><text x="${xv}" y="${yS+F*.27}" text-anchor="middle" font-size="${F*.66}" font-weight="700" fill="#fff">${lb}</text>`});
+  over=fd+ln+ar+dots+mks+bd}
+ // cotes
+ const dy=fly?bot+F*1.6:F*1.8,dx=mL+SW+nR*gap+F*2.2+ex,tk=F*.35;
+ let dim=`<g stroke="${pal.mut}" stroke-width="${sw*.9}"><line x1="${mL}" y1="${dy}" x2="${mL+SW}" y2="${dy}"/><line x1="${mL}" y1="${dy-tk}" x2="${mL}" y2="${dy+tk}"/><line x1="${mL+SW}" y1="${dy-tk}" x2="${mL+SW}" y2="${dy+tk}"/>`+
+  `<line x1="${dx}" y1="${oy}" x2="${dx}" y2="${oy+SH}"/><line x1="${dx-tk}" y1="${oy}" x2="${dx+tk}" y2="${oy}"/><line x1="${dx-tk}" y1="${oy+SH}" x2="${dx+tk}" y2="${oy+SH}"/></g>`+
+  `<text x="${mL+SW/2}" y="${fly?dy+F*1.15:dy-F*.4}" text-anchor="middle" font-size="${F*.78}" fill="${ink}">${fmt(r.Wm*100)} cm / ${fmt(r.pxTotW)} px</text>`+
+  `<text transform="translate(${dx+F*1.05},${oy+SH/2}) rotate(-90)" text-anchor="middle" font-size="${F*.78}" fill="${ink}">${fmt(r.Hm*100)} cm / ${fmt(r.pxTotH)} px</text>`+
+  `<text x="${fly?mL+SW/2:W-F*.3}" y="${fly?dy+F*2.1:F*.9}" text-anchor="${fly?'middle':'end'}" font-size="${F*.55}" fill="${pal.mut}">VUE DE FACE (côté public)</text>`;
+ if(!px)GEO={a,Lt};
+ const sz=px?`width="${px}" height="${Math.round(px*H/W)}"`:'';
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${sz} font-family="Helvetica,Arial,sans-serif">${px?`<rect width="${W}" height="${H}" fill="#fff"/>`:''}${s}${g}${sp}${over}${dim}</svg>`}
+function legItems(view){const r=R;
+ if(view=='data')return r.data.map((c,i)=>[COL[i%COL.length],`Port ${i+1} · ${c.length} dalles`]).concat(r.red?[[null,'Tirets clairs = câble de secours (redondance), de la dernière dalle vers le port secours']]:[]).concat([[null,'Data : trait plein, points ronds · S = début de ligne · E = fin de ligne'+(r.red?' · R = point de redondance (retour secours)':'')]]);
+ if(view=='pow')return PH.map((p,i)=>[PHC[i],`${p} : ${fmt(r.phA[i],1)} A`]).concat([[null,`Jus : trait en tirets, points carrés · ${r.perC} dalles par circuit ${$('amp').value} A`]]);
+ return [['var(--ink)','Bumpers (2 élingues par bumper)']]}
+const legend=v=>{const it=legItems(v),cut=it.length>26?it.slice(0,24).concat([[null,`… ${it.length-1} ports`],it[it.length-1]]):it;return cut.map(([c,t])=>`<span>${c?`<i style="background:${c}"></i>`:''}${t}</span>`).join('')};
+let GEO=null;
+const totH=r=>Math.max(.5,r.Hm-1);
+function supPos(Lt){const n=Math.max(1,Math.min(12,Math.round(num('nsup'))||2));
+ if(!Array.isArray(S.pos)||S.pos.length!==n||S.posM!==S.mount){{const e=S.mount==='ground'?Math.min(.5,Lt/4):.25;S.pos=[...Array(n)].map((_,i)=>n==1?Lt/2:e+i*(Lt-2*e)/(n-1))}S.posM=S.mount;S.posL=Lt}
+ else if(S.posL&&Math.abs(S.posL-Lt)>.001){S.pos=S.pos.map(m=>Math.round(Math.min(Lt,m*Lt/S.posL)*20)/20);S.posL=Lt}
+ return S.pos}
+function attachDrag(){const svg=$('plan').querySelector('svg'),tip=$('dtip');if(!svg||!GEO)return;
+ svg.querySelectorAll('.sup').forEach(g=>g.addEventListener('pointerdown',e=>{e.preventDefault();const i=+g.dataset.i,ctm=svg.getScreenCTM().inverse(),pt=svg.createSVGPoint(),toX=ev=>{pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(ctm).x},x0=toX(e),m0=S.pos[i];let m=m0;
+  try{g.setPointerCapture(e.pointerId)}catch(er){}
+  const show=ev=>{tip.hidden=false;tip.textContent=fmt(m,2)+' m du bout gauche';tip.style.left=ev.clientX+'px';tip.style.top=(ev.clientY-14)+'px'};show(e);
+  const mv=ev=>{m=Math.round(Math.max(0,Math.min(GEO.Lt,m0+(toX(ev)-x0)/100))*20)/20;g.setAttribute('transform',`translate(${(m-m0)*100},0)`);show(ev)};
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);tip.hidden=true;S.pos[i]=m;S.posEdit=true;run()};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}))}
+function supInfo(r){const M=S.mount,n=r.motors,per=(r.tot+r.tkg)/n;return{n,per,txt:M==='fly'?`${n} moteurs ${r.mc} kg · ${fmt(per)} kg/pt`:`${n} ${M==='pied'?'pieds de levage':'totems'} · ${fmt(per)} kg chacun`}}
+function kpis(){const r=R;$('kpi').innerHTML=[
+ [`${fmt(r.Wm,2)} × ${fmt(r.Hm,2)} m`,`${r.n} dalles`+(Object.keys(r.kinds).length>1?' (2 formats)':` (${r.cols} × ${r.rows})`)],
+ [`${fmt(r.pxTotW)} × ${fmt(r.pxTotH)}`,`pixels · ${r.P[0]}`],
+ [`${r.data.length} port${r.data.length>1?'s':''}`,`${r.procs} processeur${r.procs>1?'s':''}${r.red?' + secours':''}`],
+ [`${r.pow.length} × ${$('amp').value} A`,`${fmt(r.Pmax/1000,1)} kW max · ${fmt(r.Pavg/1000,1)} kW moy.`],
+ [r.sup?r.sup[0]:'> 400 A tri','alimentation conseillée'],
+ [{fly:'Moteurs',pied:'Pieds de levage',ground:'Totems'}[S.mount],S.mount=='ground'?`totems de ${fmt(totH(r),1)} m derrière l'écran`:`accroche · pont ${$('tt').value}`]
+].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}
+function warnList(){const r=R,w=[];
+ if(r.capT<1)w.push(`Une seule dalle dépasse la capacité d'un port : impossible.`);
+ if(Math.abs(r.Wm-num('W'))>.01||Math.abs(r.Hm-num('H'))>.01)w.push(`Dimensions arrondies au format de dalle : ${fmt(r.Wm,2)} × ${fmt(r.Hm,2)} m au lieu de ${fmt(num('W'),2)} × ${fmt(num('H'),2)} m.`);
+ const nP=S.dir=='H'?r.cols:r.rows;if(r.capT>0&&r.capT<nP)w.push(`Une ${S.dir=='H'?'ligne':'colonne'} dépasse un port : elle est coupée en ${Math.ceil(nP/Math.ceil(nP/r.capT))} dalles par port.`);
+  if(S.mount==='pied'&&num('toth')<r.Hm+.3)w.push(`Pont à ${fmt(num('toth'),1)} m pour un écran de ${fmt(r.Hm,2)} m de haut : pas assez de hauteur, remonte le pont à ${fmt(Math.ceil((r.Hm+.3)*2)/2,1)} m au moins.`);
+ if(!r.sup)w.push(`Plus de 400 A par phase : prévoir plusieurs sources.`);
+ {const A=+$('amp').value,lim=A*num('der')/100,imax=r.perC*r.wmax/r.V,iavg=r.perC*r.wavg/r.V;if(imax>lim)w.push(`${r.perC} dalles par circuit ${A} A : ${fmt(iavg,1)} A en moyenne, mais ${fmt(imax,1)} A si tout l'écran est en blanc plein à fond (${fmt(imax/A*100)} % du disjoncteur). OK pour de la vidéo normale ; à surveiller sur du blanc plein écran.`)}
+ return w}
+function cableList(){const r=R,a=$('amp').value;return [
+ ['Links RJ45','dalle → dalle',r.jd,''],['Câbles RJ45 départ','processeur → écran',r.data.length,''],
+ ...(r.red?[['Câbles RJ45 secours','dernière dalle → port secours',r.data.length,'']]:[]),
+ ['Links jus','dalle → dalle',r.jp,'j'],['Câbles alim départ',a+' A distrib → écran',r.pow.length,'j']]}
+function bomList(){return bomList0().filter(x=>S.mount!=='ground'||!/^(Barre|Pont |Élingues)/.test(x[0]))}
+const kl=k=>{const[a,b]=k.split('x').map(Number);return fmt(a/10)+' × '+fmt(b/10)+' cm'};
+function tileKinds(){const r=R;return Object.keys(r.kinds).sort((a,b)=>r.kinds[b]-r.kinds[a]).map(k=>[kl(k),r.kinds[k]])}
+function bomList0(){const r=R,fly=true,n1=r.bars.filter(b=>b.m==1).length,n5=r.bars.length-n1;
+ return [...tileKinds().map(k=>['Dalles '+k[0],r.P[0],k[1]]),['Processeur',$('ports').selectedOptions[0].text,r.procs],
+ ...cableList().map(c=>[c[0],c[1],c[2]]),
+ ['Départs '+$('amp').value+' A au distributeur','répartis L1 / L2 / L3',r.pow.length],['Alimentation générale',r.sup?r.sup[0]:'> 400 A tri','1'],
+ ...(n1?[[fly?"Barre d'accroche 1 m":'Base ground support 1 m','',n1]]:[]),...(n5?[[fly?"Barre d'accroche 0,5 m":'Base ground support 0,5 m','',n5]]:[]),
+ ['Pont '+$('tt').value,fmt(r.Wm+1,1)+' m (écran + 0,5 m de chaque côté)',1],['Élingues + manilles','2 par bumper',r.bars.length*2],[{fly:'Moteurs',pied:'Pieds de levage',ground:'Totems'}[S.mount],S.mount=='pied'?'pont à '+fmt(num('toth'),1)+' m':S.mount=='ground'?'hauteur '+fmt(totH(r),1)+' m':'',r.motors]]}
+const pn=()=>parseInt($('ports').value);
+const dataRows=()=>R.data.map((c,i)=>[`${i+1}`,`${Math.floor(i/pn())+1} · port ${i%pn()+1}`,`${c.length}`,fmt(c.reduce((a,q)=>a+R.px(q[0],q[1]),0)),fmt(c.reduce((a,q)=>a+R.px(q[0],q[1]),0)/R.cap*100)+' %']);
+const powRows=()=>R.circ.map((c,i)=>[`C${i+1}`,PH[c.p],`${c.n}`,fmt(c.w)+' W',fmt(c.am,1)+' A',fmt(c.a,1)+' A']);
+const strRows=()=>R.bars.map((b,i)=>[`${i+1}`,`${b.c0+1}${b.c1>b.c0?'–'+(b.c1+1):''}`,fmt(b.m,1)+' m',fmt(b.kg)+' kg']);
+const thd=(h,nI)=>'<thead><tr>'+h.map((x,i)=>`<th${nI.includes(i)?' class="n"':''}>${x}</th>`).join('')+'</tr></thead>';
+const tbd=(rows,nI)=>'<tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>`<td${nI.includes(i)?' class="n"':''}>${x}</td>`).join('')+'</tr>').join('')+'</tbody>';
+function tables(){const r=R,fly=true;
+ $('cables').innerHTML=cableList().map(c=>`<div class="${c[3]}"><b>${fmt(c[2])}</b><span>${c[0]} · ${c[1]}</span></div>`).join('');
+ $('bom').innerHTML=thd(['Élément','Détail','Qté'],[2])+tbd(bomList().map(b=>[b[0],b[1],typeof b[2]=='number'?fmt(b[2]):b[2]]),[2]);
+ $('tdata').innerHTML=thd(['Port','Processeur','Dalles','Pixels','Charge port'],[2,3,4])+tbd(dataRows().map((x,i)=>[`<i style="display:inline-block;width:10px;height:10px;background:${COL[i%COL.length]};margin-right:6px"></i>`+x[0],...x.slice(1)]),[2,3,4]);
+ $('tpow').innerHTML=thd(['Circuit','Phase','Dalles','Puissance max','A moyen','A max'],[2,3,4,5])+tbd([...powRows(),['<b>Total</b>',PH.map((p,i)=>p+' '+fmt(r.phA[i],1)+' A').join(' · '),`${r.n}`,fmt(r.Pmax)+' W',fmt(r.Pavg/r.V,1)+' A',fmt(r.Imono,1)+' A mono']],[2,3,4,5]);
+ $('tstr').innerHTML=thd([fly?'Barre':'Base','Colonnes','Longueur','Charge'],[2,3])+tbd([...strRows(),['<b>Total</b>',fly?'charge linéaire '+fmt(r.tot/r.Wm)+' kg/m':'',fmt(r.Wm,2)+' m',fmt(r.tot)+' kg']],[2,3])}
+const HC=r=>`lm-${r.t.w}-${r.t.h}-${r.cols}-${r.rows}-${Math.round(r.kg/(r.t.w*r.t.h/1e6)*10)}`;
+function run(){renderTabs();S.mount=$('mount').value;segs();$('tothl').hidden=S.mount!=='pied';$('ttrow').hidden=S.mount==='ground';$('tothl').firstChild.textContent=S.mount==='ground'?'Hauteur totems (m)':'Hauteur sous pont (m)';$('nsupt').textContent='Nombre de '+{fly:'moteurs',pied:'pieds de levage',ground:'totems'}[S.mount];R=calc();kpis();$('plan').innerHTML=svgStr(S.view,SCREEN);attachDrag();if(GEO)$('posinfo').textContent=(S.mount==='ground'?'Totems de '+fmt(totH(R),1)+' m (1 m de moins que l\'écran). ':'')+'Glisse les '+{fly:'moteurs',pied:'pieds',ground:'totems'}[S.mount]+' avec le doigt. Positions depuis le bout gauche du pont ('+fmt(GEO.Lt,1)+' m) : '+S.pos.map(m=>fmt(m,2)).join(' · ')+' m';$('leg').innerHTML=legend(S.view);$('warns').innerHTML=warnList().map(x=>`<p class="alert">${x}</p>`).join('');tables();save()}
+run();
+
+// ---------- Liaison Rig Load ----------
+const PFX='LEDLINK:';
+function parseLink(txt){const i=String(txt||'').indexOf(PFX);if(i<0)return null;try{const o=JSON.parse(String(txt).slice(i+PFX.length).trim());return o&&o.cols&&o.rows&&o.dw&&o.dh?o:null}catch(e){return null}}
+function applyLink(o,how){
+ if(o.sid){const j=SC.list.findIndex((z,i)=>(i===SC.cur?S.rlS:(z&&z.rlS))===o.sid);if(j>=0)gotoScr(j);else if(S.rlS)addScr(false)}
+ let t=TILES.find(x=>Math.abs(x.w-o.dw*1000)<1&&Math.abs(x.h-o.dh*1000)<1),note='';
+ if(!t){t=TILES.reduce((a,x)=>Math.abs(x.w-o.dw*1000)+Math.abs(x.h-o.dh*1000)<Math.abs(a.w-o.dw*1000)+Math.abs(a.h-o.dh*1000)?x:a,TILES[0]);note=` Dalle ${fmt(o.dw*100)} × ${fmt(o.dh*100)} cm non gérée : remplacée par ${t.n}.`}
+ $('tile').value=t.id;tileDefaults();
+ $('W').value=+(o.cols*o.dw).toFixed(2);$('H').value=+(o.rows*o.dh).toFixed(2);
+ if(o.kgm2>0)$('kg').value=+(o.kgm2*t.w*t.h/1e6).toFixed(1);
+ if(o.name)$('i_ecran').value=o.name;
+ S.mount=['ground','pied'].includes(o.mount)?o.mount:'fly';$('mount').value=S.mount;
+ S.posEdit=false;
+ if(o.mpos){const ms=String(o.mpos).split(/[;\s,]+/).map(v=>parseFloat(String(v).replace(',','.'))).filter(v=>!isNaN(v)).slice(0,12);
+  if(ms.length&&typeof o.sx==='number'){const sw=o.cols*o.dw,off=S.mount==='ground'?0:.5,Lt=S.mount==='ground'?sw:sw+1,left=o.sx-sw/2;
+   $('nsup').value=String(ms.length);S.pos=ms.map(m=>Math.round(Math.max(0,Math.min(Lt,m-left+off))*20)/20);S.posM=S.mount;S.posL=Lt}}
+ run();
+ if(o.sid)S.rlS=o.sid;if(o.truss){S.rlT=o.truss;let c=null;try{c=JSON.parse(localStorage.getItem('ledctx')||'null')}catch(e){}S.rlP=(c&&c.pid)||'';S.rlK=rlKey();save()}
+ const tx=`Écran${o.name?' « '+esc(o.name)+' »':''}${o.truss?' du pont '+esc(o.truss):''} reçu de Rig Load${how||''} : ${o.cols} × ${o.rows} dalles, ${S.mount=='ground'?'pont sur totems':S.mount=='pied'?'pont sur pieds de levage':'pont sur moteurs'}.`+esc(note);
+ $('imph').innerHTML=tx;msg(tx)}
+function fromHash(){const m=/^#?lm-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash||'');if(!m)return;
+ applyLink({dw:+m[1]/1000,dh:+m[2]/1000,cols:+m[3],rows:+m[4],kgm2:+m[5]/10},' automatiquement');
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+window.addEventListener('hashchange',fromHash);
+$('impcode').addEventListener('input',e=>{const o=parseLink(e.target.value);if(o){applyLink(o);e.target.value=''}else if(e.target.value.trim())$('imph').textContent="Ce code n'est pas un code Rig Load."});
+document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;const o=parseLink(e.clipboardData&&e.clipboardData.getData('text'));if(o){e.preventDefault();applyLink(o)}});
+try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src=='rigload'&&Date.now()-l.t<15*60e3){const o=parseLink(l.code);if(o){applyLink(o,' automatiquement');localStorage.removeItem('ledlink')}}}catch(e){}
+fromHash();
+$('send').addEventListener('click',()=>{const r=R,o={src:'ledmapper',name:$('i_ecran').value.trim()||'Écran LED',dw:r.t.w/1000,dh:r.t.h/1000,cols:r.cols,rows:r.rows,kgm2:+(r.kg/(r.t.w*r.t.h/1e6)).toFixed(2),pitch:r.P[0],mount:S.mount,th:S.mount==='ground'?totH(r):num('toth'),n:Math.max(1,Math.round(num('nsup'))||2),pos:S.posEdit?(S.pos||[]).slice():null,poff:S.mount==='ground'?0:.5};
+ try{localStorage.setItem('ledlink',JSON.stringify({src:'ledmapper',code:PFX+JSON.stringify(o),t:Date.now()}))}catch(e){}});
+
+// ---------- Impression (feuille de prépa) ----------
+function pdfBlob(pg){
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const add=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+ const obj=(id,f)=>{offs[id]=len;add(id+' 0 obj\n');f();add('\nendobj\n')},n=pg.length;
+ add('%PDF-1.4\n');obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));
+ obj(2,()=>add('<</Type/Pages/Count '+n+'/Kids['+pg.map((_,i)=>(3+3*i)+' 0 R').join(' ')+']>>'));
+ pg.forEach((q,i)=>{const a=3+3*i,cs='q 841.89 0 0 595.28 0 0 cm /Im0 Do Q';
+  obj(a,()=>add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</Im0 '+(a+2)+' 0 R>>>>/Contents '+(a+1)+' 0 R>>'));
+  obj(a+1,()=>add('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream'));
+  obj(a+2,()=>{add('<</Type/XObject/Subtype/Image/Width '+q.w+'/Height '+q.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+q.b.length+'>>\nstream\n');add(q.b);add('\nendstream')})});
+ const xr=len,tot=3*n+3;add('xref\n0 '+tot+'\n0000000000 65535 f \n');
+ for(let i=1;i<tot;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'})}
+function svgImg(svg){return new Promise((ok,ko)=>{const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=ko;im.src=u})}
+async function drawPage(kind,n,N){
+ const r=R,K=6,cv=document.createElement('canvas');cv.width=297*K;cv.height=210*K;const x=cv.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,297,210);
+ const T=(s,X,Y,o={})=>{x.font=(o.b?'700 ':'400 ')+((o.s||8)*0.3528)+'px Helvetica,Arial,sans-serif';x.fillStyle=o.c||'#111';x.textAlign=o.a||'left';let t=String(s);if(o.w){while(t.length>1&&x.measureText(t).width>o.w)t=t.slice(0,-1)}x.fillText(t,X,Y)};
+ const Ln=(x1,y1,x2,y2,w,c)=>{x.strokeStyle=c||'#111';x.lineWidth=w||.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
+ const Bx=(X,Y,W,H,w)=>{x.strokeStyle='#111';x.lineWidth=w||.55;x.strokeRect(X,Y,W,H)};
+ const wrap=(t,W,sz)=>{x.font=(sz*0.3528)+'px Helvetica,Arial,sans-serif';const o=[];let l='';String(t).split(' ').forEach(w=>{const m=l?l+' '+w:w;if(x.measureText(m).width>W&&l){o.push(l);l=w}else l=m});if(l)o.push(l);return o};
+ const H3=(t,X,Y,W)=>{T(t.toUpperCase(),X,Y,{s:7.5,b:1,c:'#444'});Ln(X,Y+1.2,X+W,Y+1.2,.3,'#0a66d8')};
+ const dt=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}),fly=true;
+ const ttl={prep:'FEUILLE DE PRÉPA · ÉCRAN LED',data:'CÂBLAGE DATA · '+(S.face=='B'?'VUE ARRIÈRE':'VUE DE FACE'),pow:'CÂBLAGE ÉLECTRIQUE · '+(S.face=='B'?'VUE ARRIÈRE':'VUE DE FACE'),str:'ACCROCHE · PONT SUR '+{fly:'MOTEURS',pied:'PIEDS DE LEVAGE',ground:'TOTEMS'}[S.mount]}[kind];
+ const v=id=>$(id).value.trim()||'—';
+ Bx(7,7,283,9);T(ttl,10,12.9,{s:9.5,b:1});T((v('i_ecran')+' · '+fmt(r.Wm,2)+' × '+fmt(r.Hm,2)+' m · '+r.P[0]).toUpperCase(),287,12.9,{s:9.5,b:1,a:'right',w:150});
+ // cartouche
+ const cy=172,cx=[7,41,111,166,226,290];Bx(7,cy,283,24);for(let i=1;i<5;i++)Ln(cx[i],cy,cx[i],cy+24,.4);
+ x.strokeStyle='#111';x.lineWidth=.5;x.strokeRect(10,cy+4,18,12);[[0,0,1],[1,0,.55],[2,0,1],[0,1,.55],[1,1,1],[2,1,.55]].forEach(([a,b,o])=>{x.globalAlpha=o;x.fillStyle='#0a66d8';x.fillRect(12+a*5.2,cy+6+b*4.6,4.2,3.6)});x.globalAlpha=1;
+ T('LED',10,cy+21,{s:8,b:1});T('MAPPER',17.2,cy+21,{s:8,b:1,c:'#0a66d8'});
+ const lab=(t,X,Y)=>T(t.toUpperCase(),X,Y,{s:6,c:'#555'});
+ lab('Prestation',cx[1]+3,cy+5);T(v('i_presta'),cx[1]+3,cy+10.5,{s:10.5,b:1,w:64});lab('Client',cx[1]+3,cy+15);T(v('i_client'),cx[1]+3,cy+20,{s:9,b:1,w:64});
+ lab('Dates',cx[2]+3,cy+5);T(v('i_dates'),cx[2]+3,cy+10.5,{s:9,b:1,w:49});lab('Lieu',cx[2]+3,cy+15);T(v('i_lieu'),cx[2]+3,cy+20,{s:9,b:1,w:49});
+ lab('Écran',cx[3]+3,cy+5);T(v('i_ecran'),cx[3]+3,cy+11,{s:12,b:1,w:54});T('Édité le '+dt+' · rév. A',cx[3]+3,cy+16,{s:6,c:'#555'});T('Page '+n+' / '+N,cx[3]+3,cy+20,{s:6,c:'#555'});
+ lab('Prestataire',cx[4]+3,cy+5);T(v('i_prest'),cx[4]+3,cy+10.5,{s:10.5,b:1,w:58});
+ T('Document de préparation : poids, consommations et charges estimés, à valider avec la fiche constructeur et par une personne compétente.',7,200.5,{s:6.2,c:'#555'});T('LED Mapper',290,200.5,{s:6.2,c:'#555',a:'right'});
+ const table=(X,Y,W,head,rows,cw,nI,maxY)=>{T('',0,0);let y=Y;const xs=[];let a=X;cw.forEach(w=>{xs.push(a);a+=w*W});
+  head.forEach((h,i)=>T(h.toUpperCase(),nI.includes(i)?xs[i]+cw[i]*W-.5:xs[i]+.5,y-1,{s:6.5,b:1,c:'#555',a:nI.includes(i)?'right':'left'}));Ln(X,y,X+W,y,.2,'#999');
+  const room=maxY-y,rh0=Math.max(2.4,Math.min(4.4,room/Math.max(rows.length,1)));let show=rows;
+  if(rows.length*rh0>room){const k=Math.max(1,Math.floor(room/rh0)-1);show=rows.slice(0,k).concat([['+ '+(rows.length-k)+' autres lignes (voir l’appli)']])}
+  const fs=Math.min(7.5,rh0*2);show.forEach(rw=>{y+=rh0;rw.forEach((c,i)=>T(c,nI.includes(i)?xs[i]+cw[i]*W-.5:xs[i]+.5,y-rh0*.3,{s:fs,a:nI.includes(i)?'right':'left',w:cw[i]*W-1,b:rw.bold?1:0}));Ln(X,y,X+W,y,.15,'#ccc')});return y};
+ if(kind=='prep'){
+  let y=22;H3('Configuration',7,y,172);y+=5.5;
+  const kv=[['Dalle',tileKinds().map(k=>k[1]+' × '+k[0]).join(' + ')+' · '+r.P[0]],['Écran',r.n+' dalles · '+fmt(r.Wm,2)+' × '+fmt(r.Hm,2)+' m'],['Résolution',fmt(r.pxTotW)+' × '+fmt(r.pxTotH)+' px'],
+   ['Montage',(S.mount=='ground'?'sur totems derrière l\'écran':'sous pont '+$('tt').value+' sur '+(S.mount=='fly'?'moteurs':'pieds de levage'))+' · câblage par '+(S.dir=='H'?'lignes':'colonnes')+', départ '+(S.side=='L'?'gauche':'droite')+' (vu de face)'],
+   ['Data',r.data.length+' ports · '+r.procs+' × '+$('ports').selectedOptions[0].text+(r.red?' + secours':'')],
+   ['Électricité',r.pow.length+' circuits '+$('amp').value+' A · '+fmt(r.Pmax/1000,1)+' kW max / '+fmt(r.Pavg/1000,1)+' kW moy.'],['Phases',PH.map((p,i)=>p+' '+fmt(r.phA[i],1)+' A').join(' · ')+' · '+(r.sup?r.sup[0]:'> 400 A')],
+   ['Accroche',{fly:'moteurs',pied:'pieds de levage',ground:'totems'}[S.mount]+' · charges : voir Rig Load']];
+  kv.forEach(([a,b])=>{T(a,7.5,y,{s:7.8});T(b,178.5,y,{s:7.8,b:1,a:'right',w:140});y+=4.4});
+  y+=3;H3('Récap câbles',7,y,172);y+=3;const cl=cableList(),bw=(172-(cl.length-1)*3)/cl.length;
+  cl.forEach((c,i)=>{const X=7+i*(bw+3);x.strokeStyle=c[3]?'#a85f00':'#0a66d8';x.lineWidth=.8;x.strokeRect(X,y,bw,20);T(fmt(c[2]),X+3,y+9,{s:18,b:1});T(c[0],X+3,y+14,{s:7.5,b:1,w:bw-5});T(c[1],X+3,y+17.6,{s:6,c:'#555',w:bw-5})});
+  y+=27;H3('Points de vigilance',7,y,172);y+=4.5;
+  warnList().forEach(t=>{wrap('• '+t,170,7).forEach(l=>{if(y<168){T(l,7.5,y,{s:7,c:'#333'});y+=3.2}});y+=.8});
+  let ry=22;H3('Nomenclature',183,ry,107);ry+=5.2;
+  table(183,ry,107,['Élément','Détail','Qté'],bomList().map(b=>[b[0],b[1],typeof b[2]=='number'?fmt(b[2]):String(b[2])]),[.42,.44,.14],[2],166);
+  return cv}
+ // pages plan
+ const svg=svgStr(kind,PRINT,2400),im=await svgImg(svg),pw=164,ph=Math.min(pw*im.height/im.width,120),iw=ph*im.width/im.height;
+ Bx(7,19,pw+4,ph+4);x.drawImage(im,9+(pw-iw)/2,21,iw,ph);
+ let ly=19+ph+4+5;const items=legItems(kind);x.font=(6.5*0.3528)+'px Helvetica';let lx=8;
+ items.forEach(([c,t])=>{const w=x.measureText(t).width+(c?6:0)+5;if(lx+w>175){lx=8;ly+=3.6}if(ly>168)return;if(c){x.fillStyle=c;x.fillRect(lx,ly-1.5,4,1)}T(t,lx+(c?5:0),ly,{s:6.5,c:'#444'});lx+=w});
+ const RX=183,RW=107;let ry=22;
+ if(kind=='data'){H3('Ports data',RX,ry,RW);ry+=5.2;const end=table(RX,ry,RW,['Port','Processeur','Dalles','Pixels','Charge'],dataRows(),[.13,.3,.15,.22,.2],[2,3,4],150);
+  ry=Math.max(end,ry)+7;H3('Câbles data',RX,ry,RW);ry+=5;[['Links RJ45 (dalle → dalle)',r.jd],['Câbles RJ45 départ',r.data.length],...(r.red?[['Câbles RJ45 secours',r.data.length]]:[])].forEach(([a,b])=>{T(a,RX+.5,ry,{s:7.8});T(fmt(b),RX+RW-.5,ry,{s:7.8,b:1,a:'right'});ry+=4.4})}
+ else if(kind=='pow'){H3('Circuits électriques',RX,ry,RW);ry+=5.2;const rows=powRows();rows.push(Object.assign(['Total','',`${r.n}`,fmt(r.Pmax)+' W',fmt(r.Pavg/r.V,1)+' A',fmt(r.Imono,1)+' A'],{bold:1}));
+  const end=table(RX,ry,RW,['Circuit','Phase','Dalles','Puiss. max','A moy.','A max'],rows,[.15,.13,.14,.22,.18,.18],[2,3,4,5],140);
+  ry=Math.max(end,ry)+7;H3('Distribution',RX,ry,RW);ry+=5;[...PH.map((p,i)=>['Phase '+p,fmt(r.phA[i],1)+' A']),['Alimentation conseillée',r.sup?r.sup[0]:'> 400 A tri'],['Links jus (dalle → dalle)',fmt(r.jp)],['Câbles alim départ '+$('amp').value+' A',fmt(r.pow.length)]].forEach(([a,b])=>{T(a,RX+.5,ry,{s:7.8});T(b,RX+RW-.5,ry,{s:7.8,b:1,a:'right'});ry+=4.4})}
+ else{H3(fly?'Barres d’accroche':'Bases ground support',RX,ry,RW);ry+=5.2;const rows=strRows();rows.push(Object.assign(['Total','',fmt(r.Wm,2)+' m',fmt(r.tot)+' kg'],{bold:1}));
+  const end=table(RX,ry,RW,[fly?'Barre':'Base','Colonnes','Longueur','Charge'],rows,[.18,.3,.25,.27],[2,3],130);
+  ry=Math.max(end,ry)+7;H3('Synthèse',RX,ry,RW);ry+=5;[['Poids écran (bumpers, câbles)',fmt(r.tot)+' kg'],['Pont '+$('tt').value+' · '+fmt(r.Wm+1,1)+' m',fmt(r.tkg)+' kg'],['Charge linéaire',fmt(r.tot/r.Wm)+' kg/m'],[{fly:'Moteurs '+r.mc+' kg',pied:'Pieds de levage',ground:'Totems'}[S.mount],supInfo(r).n+' × '+fmt(supInfo(r).per)+' kg']].forEach(([a,b])=>{T(a,RX+.5,ry,{s:7.8});T(b,RX+RW-.5,ry,{s:7.8,b:1,a:'right'});ry+=4.4})}
+ return cv}
+let vBlob=null,vName='';
+async function printSheet(){const btn=$('print');btn.disabled=true;msg('Création du PDF…');
+ try{const kinds=['prep','data','pow'],pg=[],cvs=[];let sn=null,note='';
+  try{const q=JSON.parse(localStorage.getItem('rlsnap')||'null');let c=null;try{c=JSON.parse(localStorage.getItem('ledctx')||'null')}catch(e){}
+   const tr=S.rlT||(c&&c.truss)||'',pid=S.rlP||(c&&c.pid)||'';
+   if(q&&q.pages&&tr&&q.pages[tr]&&(!pid||!q.pid||q.pid===pid))sn={img:q.pages[tr],truss:tr};
+   else if(!tr)note='Pas de page Rig Load : ouvre LED Mapper avec le bouton « Envoyer au câblage » de l’écran, dans Rig Load.';
+   else note='Page Rig Load du pont '+tr+' introuvable : repasse par Rig Load (ouvre le projet) puis reviens ici.'}catch(e){}
+  const N=kinds.length*SC.list.length+(sn?1:0),cur0=SC.cur;let pn0=0;
+  try{for(let si=0;si<SC.list.length;si++){if(si!==SC.cur){SC.cur=si;setSt(SC.list[si]);run()}
+  for(let i=0;i<kinds.length;i++){const cv=await drawPage(kinds[i],++pn0,N),u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height});cvs.push(cv)}}}finally{SC.cur=cur0;setSt(SC.list[cur0]);run()}
+  if(sn){try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=sn.img});const cv=document.createElement('canvas');cv.width=297*6;cv.height=210*6;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
+   const u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height});cvs.push(cv);
+   if(S.rlK&&rlKey()!==S.rlK)note='Page 4 : plan Rig Load du pont '+sn.truss+' tel qu’il était avant tes modifs ici. Envoie vers Rig Load pour le mettre à jour.'}catch(e){}}
+  vBlob=pdfBlob(pg);vName=(($('i_ecran').value.trim()||'ecran')+'_'+($('i_presta').value.trim()||'prepa')).replace(/[^\wÀ-ſ-]+/g,'_')+'_LED-Mapper.pdf';
+  $('vtitle').textContent=vName+' — clique sur « Télécharger » pour l’enregistrer';
+  const body=$('vbody');body.innerHTML='';cvs.forEach(cv=>{cv.style.cssText='display:block;margin:8px auto;background:#fff;width:min(100%,1200px);height:auto;box-shadow:0 1px 6px #0006';body.appendChild(cv)});
+  $('viewer').hidden=false;document.body.style.overflow='hidden';msg(note?esc(note):'')}
+ catch(e){msg('Impossible de créer le PDF ('+esc((e&&(e.code||e.message))||'erreur')+').','')}
+ btn.disabled=false}
+$('print').addEventListener('click',printSheet);
+$('vclose').addEventListener('click',()=>{$('viewer').hidden=true;document.body.style.overflow=''});
+$('vdl').addEventListener('click',async()=>{if(!vBlob)return;const t=$('vtitle');try{let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+  if(!d){const f=new File([vBlob],vName,{type:'application/pdf'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:vName});t.textContent=vName+' — partagé ✓';return}catch(e){if(e&&e.name==='AbortError'){t.textContent=vName+' — enregistrement annulé';return}}}
+   const u=URL.createObjectURL(vBlob),l=document.createElement('a');l.href=u;l.download=vName;l.rel='noopener';document.body.appendChild(l);l.click();l.remove();
+   if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))setTimeout(()=>{window.open(u,'_blank')},400);
+   setTimeout(()=>URL.revokeObjectURL(u),60000);t.textContent=vName+' — téléchargé ✓';return}t.textContent=vName+' — enregistrement…';await d.save({filename:vName,data:vBlob});t.textContent=vName+' — enregistré ✓'}catch(er){t.textContent=vName+' — '+((er&&er.code==='declined')?'enregistrement refusé':'échec ('+((er&&(er.code||er.message))||'erreur')+')')}});
+}
+
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="index.html"],a[href="rigload.html"],a[href="ledmapper.html"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');setTimeout(()=>{try{location.assign(h)}catch(er){location.href=h}},0)});
+</script>
+</body></html>
