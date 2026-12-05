@@ -428,7 +428,7 @@ try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src=='ri
 fromHash();
 function buildOne(i){const keep=SC.cur;setSt(SC.list[i]);const r=calc(),t=r.t;let dw=t.w/1000,dh=t.h/1000;
  if(Math.abs(r.Wm/dw-Math.round(r.Wm/dw))>1e-6)dw=.5;if(Math.abs(r.Hm/dh-Math.round(r.Hm/dh))>1e-6)dh=.5;
- const o={src:'ledmapper',name:$('i_ecran').value.trim()||('Écran '+(i+1)),dw,dh,cols:Math.round(r.Wm/dw),rows:Math.round(r.Hm/dh),kgm2:+(r.kg/(t.w*t.h/1e6)).toFixed(2),pitch:r.P[0],mount:S.mount,th:S.mount==='ground'?totH(r):num('toth'),n:Math.max(1,Math.round(num('nsup'))||2),pos:S.posEdit?(S.pos||[]).slice():null,poff:S.mount==='ground'?0:.5,truss:S.rlT||'',sid:S.rlS||S.lid};
+ const o={src:'ledmapper',name:$('i_ecran').value.trim()||('Écran '+(i+1)),dw,dh,cols:Math.round(r.Wm/dw),rows:Math.round(r.Hm/dh),kgm2:+(r.kg/(t.w*t.h/1e6)).toFixed(2),pitch:r.P[0],mount:S.mount,th:S.mount==='ground'?totH(r):num('toth'),n:Math.max(1,Math.round(num('nsup'))||2),pos:supPos(S.mount==='ground'?r.Wm:r.Wm+1).slice(),poff:S.mount==='ground'?0:.5,truss:S.rlT||'',sid:S.rlS||S.lid};
  const sid=o.sid;SC.list[i]=getSt();SC.list[i].rlS=sid;setSt(SC.list[keep]);R=calc();return o}
 function sendList(idx){save();const arr=idx.map(buildOne);
  try{localStorage.setItem('ledlink',JSON.stringify({src:'ledmapper',code:PFX+JSON.stringify({screens:arr}),t:Date.now()}))}catch(e){}
