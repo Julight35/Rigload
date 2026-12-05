@@ -84,6 +84,7 @@ details.fs{margin:8px 0;padding:8px 12px}details.fs>summary{cursor:pointer;font-
 <div class="top"><a class="btn2" href="index.html">← Accueil</a><span class="mini"><span class="lgs"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><g fill="var(--acc)"><rect x="9" y="9" width="12" height="11" rx="2"/><rect x="26" y="9" width="12" height="11" rx="2" opacity=".55"/><rect x="43" y="9" width="12" height="11" rx="2"/><rect x="9" y="24" width="12" height="11" rx="2" opacity=".55"/><rect x="26" y="24" width="12" height="11" rx="2"/><rect x="43" y="24" width="12" height="11" rx="2" opacity=".55"/></g></svg></span><span class="wm"><span>LED</span> <b>MAPPER</b></span></span></div>
 <div class="tb"><button id="print" type="button" class="btn2">🖨 Imprimer</button><button id="info_b" type="button" class="btn2">✎ Infos du projet</button><a id="send" class="btn2" href="rigload.html">↗ Envoyer tous les écrans vers Rig Load</a></div>
 <h1>LED Mapper</h1><p class="mut">Édité par Julien TROCHU · propulsé par Claude</p>
+<div style="margin:8px 0 12px"><button type="button" class="btn2" id="scr_add2" style="width:100%">+ Ajouter un écran</button></div>
 <div id="msg"></div>
 <div class="box" id="info" hidden>
 <div class="row"><label class="f">Prestation<input type="text" id="i_presta"></label></div>
@@ -202,7 +203,7 @@ $('scrs').addEventListener('click',e=>{const c=e.target.closest('.scr:not(.act)'
 $('scrs').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('.scr:not(.act)');if(c&&e.target===c){e.preventDefault();gotoScr(+c.dataset.i)}});
 $('i_ecran').addEventListener('input',save);
 $('rl_t').addEventListener('input',()=>{S.rlT=$('rl_t').value.trim();save()});
-$('scr_add').addEventListener('click',()=>addScr(true));
+$('scr_add').addEventListener('click',()=>addScr(true));$('scr_add2').addEventListener('click',()=>{addScr(true);try{window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}catch(e){}});
 let delArm=0;$('scr_del').addEventListener('click',()=>{const b=$('scr_del');if(!delArm){delArm=1;b.textContent='Confirmer la suppression';setTimeout(()=>{delArm=0;b.textContent='Supprimer cet écran'},4000);return}
  delArm=0;b.textContent='Supprimer cet écran';SC.list.splice(SC.cur,1);SC.cur=Math.max(0,SC.cur-1);setSt(SC.list[SC.cur]);msg('');renderCards();run()});
 $('nsup').addEventListener('change',()=>{S.posEdit=true});

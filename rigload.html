@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261205-2315"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261205-2340"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -103,7 +103,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 5 déc. 23h15 (envoi multi-écrans)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 5 déc. 23h40 (envoi multi-écrans)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -117,7 +117,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 5 déc. 23h15 (envoi multi-écrans)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 5 déc. 23h40 (envoi multi-écrans)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -1758,13 +1758,26 @@ function lmApply(o,ctx){if(cur&&cur.man){try{syncMan()}catch(e){}cur.man=JSON.pa
   saveCfg();if(cur.man)buildMan();else render();
   msg('Écran'+(o.name?' « '+esc(o.name)+' »':'')+' '+(z?'mis à jour':'ajouté')+' depuis LED Mapper sur '+esc(p.name)+' : '+o.cols+' × '+o.rows+' dalles'+supTx+'.');
   setTimeout(()=>{const c=[...document.querySelectorAll('#list .card')].find(e=>(e.querySelector('h2')||{}).textContent===p.name);if(c)c.scrollIntoView({block:'start'})},200)}
-function lmAuto(o,ctx){let n=0,opening=false;const tick=async()=>{if(++n>80){lmPend=o;lmTry();return}
+async function lmNewProj(L){const names=[],today=new Date().toLocaleDateString('fr-FR');
+  const b=L.map((x,i)=>{let nm=String(x.name||'Écran '+(i+1)).trim()||'Écran '+(i+1);while(names.includes(nm))nm+=' ·';names.push(nm);
+   const sup={fly:'moteur',pied:'pied',ground:'totem'}[x.mount]||'moteur',w=x.cols*x.dw,len=Math.max(6,Math.ceil((w+2)*2)/2);
+   return{id:'b'+Date.now().toString(36)+i+Math.floor(Math.random()*1e3),name:nm,len:len,tt:($('#mb_t')||{}).value||'H30V',sup:sup,th:sup==='totem'?(+x.th||2):undefined,cap:sup==='totem'?500:sup==='pied'?250:1000,ch:18,motors:'',names:[],fx:[]}});
+  const p={id:'p'+Date.now(),client:'',name:'LED Mapper – '+today,from:'',to:'',presta:'',logo:null,clogo:null,lieu:'',dess:($('#n_dess')||{}).value||'Julien TROCHU',man:{b:b,lib:[]},files:null};
+  p.ts=Date.now();p.by=UID||'';PS.push(p);savePs(p);await openP(p.id);
+  L.forEach((x,i)=>lmApply(x,{pid:p.id,truss:b[i].name,sid:x.sid||'',any:0}));
+  msg(L.length+' écran'+(L.length>1?'s':'')+' reçu'+(L.length>1?'s':'')+' de LED Mapper : nouveau projet créé, un pont par écran.')}
+function lmAuto(o,ctx){if(o.multi){let n=0;const t=async()=>{if(++n>80){lmPend=o.multi[0];lmTry();return}
+   try{if(!entered&&($('#gate')||{}).offsetParent){const b=$('#g_in');if(b&&!b.hidden)b.click();else if(n>15){const g=$('#g_guest');if(g&&!g.hidden)g.click()}setTimeout(t,300);return}
+    if(DB&&!loaded){setTimeout(t,300);return}
+    await lmNewProj(o.multi);return}catch(er){}
+   setTimeout(t,300)};t();return}
+  let n=0,opening=false;const tick=async()=>{if(++n>80){lmPend=o;lmTry();return}
   try{if(cur&&cur.id===ctx.pid&&Object.keys(ponts).length){if(o.multi){o.multi.forEach(x=>lmApply(x,{pid:ctx.pid,truss:x.truss||ctx.truss||'',sid:x.sid||'',any:1}));msg(o.multi.length+' écrans reçus de LED Mapper.')}else lmApply(o,ctx);return}
    if(!entered&&($('#gate')||{}).offsetParent){const b=$('#g_in');if(b&&!b.hidden)b.click();else if(n>15){const g=$('#g_guest');if(g&&!g.hidden)g.click()}}
    else if(!opening&&PS.find(x=>x.id===ctx.pid)){opening=true;await openP(ctx.pid);setTimeout(tick,400);return}}catch(er){}
   setTimeout(tick,300)};tick()}
 try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src==='ledmapper'&&Date.now()-l.t<30*60e3){const o=lmParse(l.code);if(o){localStorage.removeItem('ledlink');let ctx=null;try{ctx=JSON.parse(localStorage.getItem('ledctx')||'null')}catch(e){}
-  if(ctx&&ctx.pid&&Date.now()-ctx.t<6*3600e3)setTimeout(()=>lmAuto(o,ctx),0);else{let lp='';try{lp=localStorage.getItem('rllast')||''}catch(e){}if(o.multi&&lp)setTimeout(()=>lmAuto(o,{pid:lp,truss:'',sid:'',t:0}),0);else{lmPend=o.multi?o.multi[0]:o;setTimeout(lmTry,0)}}}}}catch(e){}
+  if(o.multi)setTimeout(()=>lmAuto(o,{}),0);else if(ctx&&ctx.pid&&Date.now()-ctx.t<6*3600e3)setTimeout(()=>lmAuto(o,ctx),0);else{let lp='';try{lp=localStorage.getItem('rllast')||''}catch(e){}if(o.multi&&lp)setTimeout(()=>lmAuto(o,{pid:lp,truss:'',sid:'',t:0}),0);else{lmPend=o.multi?o.multi[0]:o;setTimeout(lmTry,0)}}}}}catch(e){}
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('lmcode'))return;const o=lmParse(t.value);if(o)lmFill(t,o)});
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.classList||!t.classList.contains('lmcode')||t.value)return;try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src==='ledmapper'&&Date.now()-l.t<15*60e3){const o=lmParse(l.code);if(o){localStorage.removeItem('ledlink');lmFill(t,o)}}}catch(er){}});
 document.addEventListener('click',e=>{const tb=e.target.closest&&e.target.closest('a[href="ledmapper.html"]');if(tb&&cur){let d={};try{d=JSON.parse(tb.dataset.lmsend||'{}')}catch(er){}try{localStorage.setItem('ledctx',JSON.stringify({pid:cur.id,truss:d.truss||'',sid:d.sid||'',t:Date.now()}))}catch(er){}}});
