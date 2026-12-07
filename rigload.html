@@ -373,6 +373,23 @@ async function aiExtract(o,names,src){
     if(o.blob){const lim=await sm.limits();if(!lim||!lim.images)return{err:'img'};r=await sm.json(P,{images:[o.blob],modelTier:'default'})}
     else r=await sm.json(P+'\n\nTexte du document :\n'+String(o.text||'').slice(0,30000),{modelTier:'default'});
     const nt=normAi(r,src);return Object.keys(nt).length?{nt}:{err:'none'}}catch(e){return{err:(e&&e.code==='not_granted')?'na':'none'}}}
+async function pdfRoof(doc){
+  const cand=[];
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent(),tx=tc.items.map(y=>y.str).join(' '),f=tx.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    if(/faitage|neige|symetriques par rapport/.test(f)&&(/\bkg\b/.test(f)||/charges? indiquees|representation graphique/.test(f))||/\d\s*kg/.test(f)&&/neige/.test(f))cand.push({pg,tc,f,i})}
+  const res=[];
+  for(const c of cand.slice(0,8)){
+    const W=c.tc.items.filter(y=>String(y.str).trim()).map(y=>{const t=y.transform,h=y.height||Math.abs(t[3])||8,w=y.width||h*String(y.str).length*.5;return{text:String(y.str).trim(),x0:t[4],x1:t[4]+w,y0:-(t[5]+h),y1:-t[5]}});
+    let r=null;try{r=parseRoofWords(W)}catch(e){}
+    if(!r){try{const vp=c.pg.getViewport({scale:2.5}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);await c.pg.render({canvasContext:x,viewport:vp}).promise;
+      const bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));r=await ocrRoof(bl)}catch(e){OCRERR=String((e&&e.message)||e).slice(0,100)}}
+    if(r&&r.roof&&r.roof[0])res.push({r,zero:/(^|\D)0\s*cm de neige/.test(c.f),sum:r.roof[0].points.reduce((a,q)=>a+q.kg,0)})}
+  if(!res.length)return null;
+  const z=res.filter(q=>q.zero),pool=z.length?z:res;pool.sort((a,b)=>b.sum-a.sum);return pool[0].r}
+async function noteExtract(doc,t,names){
+  const x=await aiExtract({text:t},names,'note');if(x.nt)return x;
+  try{const rr=await pdfRoof(doc);if(rr){const nt=normAi(rr,'note');if(Object.keys(nt).length)return{nt}}}catch(e){OCRERR=String((e&&e.message)||e).slice(0,100)}
+  return x}
 async function readFiles(files,names){
   let txt=null,r=null,plot=null,pdfBad=false,pdfErr=false,mvr=false,nt=null,ai='',imgBad=false;const nm={},bufs={};
   for(const f of files){
@@ -385,7 +402,7 @@ async function readFiles(files,names){
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
       try{const lib=await loadPdfjs(),doc=await lib.getDocument({data:buf}).promise;let t='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}
         if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{const pl=await pdfPlot(doc);if(pl){plot=pl;nm.plot=f.name;bufs.plot=raw}
-          else{const x=await aiExtract({text:t},names,'note');if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na'}
+          else{const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na'}
     }else{txt=decode(buf);parseCSV(txt);nm.csv=f.name}
   }
   return{txt,r,plot,pdfBad,pdfErr,mvr,nm,bufs,nt,ai,imgBad}}
@@ -440,7 +457,7 @@ $('#files').addEventListener('click',async e=>{
     try{const bl=await getBlob(p,t);if(!bl){msg('Original introuvable : réimporte le fichier.');return}
       const nmz=Object.values(ponts).map(q=>q.base||q.name);let x;
       if(t==='img')x=await aiExtract({blob:bl},nmz,'img');
-      else{const lib=await loadPdfjs(),doc=await lib.getDocument({data:await bl.arrayBuffer()}).promise;let tx='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();tx+=c.items.map(y=>y.str).join(' ')+'\n'}x=await aiExtract({text:tx},nmz,'note')}
+      else{const lib=await loadPdfjs(),doc=await lib.getDocument({data:await bl.arrayBuffer()}).promise;let tx='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();tx+=c.items.map(y=>y.str).join(' ')+'\n'}x=await noteExtract(doc,tx,nmz)}
       if(x.nt){for(const n in NT)if(NT[n].src===t)delete NT[n];NT=Object.assign({},NT,x.nt);try{const c=JSON.parse(ld('cfg')||'{}');delete c.pm;c.nt=NT;sv('cfg',JSON.stringify(c))}catch(er){}
         if(csv)rebuild();render();msg('Relu automatiquement : '+Object.entries(x.nt).map(([n,v])=>v.roof?'capacité du toit sans neige ('+v.roof.length+' cas)':esc(n)+' ('+v.pts.length+' pts, '+v.pts.filter(q=>q.cap>0).length+' capacités d’accroche)').join(', ')+'. À vérifier.')}
       else msg(x.err==='na'||x.err==='img'?'La lecture automatique n’est pas disponible ici.':'Rien de lisible trouvé.')

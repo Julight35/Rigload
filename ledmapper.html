@@ -77,12 +77,26 @@ h1{font-size:1.4rem;margin:12px 0 4px}
 details.fs{margin:8px 0;padding:8px 12px}details.fs>summary{cursor:pointer;font-weight:600;font-size:1rem}details.fs[open]>summary{margin-bottom:4px}
 .wr .box{margin-top:0}.wr h2{margin-top:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:6px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+body.starting main>*:not(#start){display:none!important}#start .row{display:flex;gap:10px;flex-wrap:wrap}#start .row>*{flex:1 1 200px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <main>
+<section id="start" hidden>
+<p><a class="btn2" href="index.html">← Accueil</a></p>
+<div id="st_resume" class="box" hidden><strong>Projet en cours</strong><p class="mut" id="st_rs" style="margin:4px 0 10px"></p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="st_go">Reprendre ce projet</button><button type="button" class="btn2" id="st_del" style="color:var(--bad);border-color:var(--bad)">🗑 Supprimer</button></div><div id="st_cf" hidden style="margin-top:10px"><p style="margin:0 0 8px"><strong>Supprimer ce projet et tous ses écrans ?</strong> Action définitive.</p><button type="button" class="btn2" id="st_yes" style="color:var(--bad);border-color:var(--bad)">Oui, supprimer</button> <button type="button" class="btn2" id="st_no">Annuler</button></div></div>
+<h1>Nouveau projet</h1>
+<div class="box">
+<label class="f">Nom du client (facultatif)<input type="text" id="n_client" autocomplete="off"></label>
+<label class="f" style="margin-top:12px">Nom de la prestation (facultatif)<input type="text" id="n_presta" autocomplete="off"></label>
+<div class="row" style="margin-top:12px"><label class="f">Date de début<input type="date" id="n_from" style="width:100%;min-height:42px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit"></label><label class="f">Date de fin<input type="date" id="n_to" style="width:100%;min-height:42px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit"></label></div>
+<label class="f" style="margin-top:12px">Lieu (facultatif)<input type="text" id="n_lieu" autocomplete="off"></label>
+<label class="f" style="margin-top:12px">Nom du prestataire (facultatif)<input type="text" id="n_prest" autocomplete="off"></label>
+<p style="margin:16px 0 0"><button type="button" class="btn" id="st_new">Créer le projet</button></p>
+</div>
+</section>
 <div class="top"><a class="btn2" href="index.html">← Accueil</a><span class="mini"><span class="lgs"><svg viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><g fill="var(--acc)"><rect x="9" y="9" width="12" height="11" rx="2"/><rect x="26" y="9" width="12" height="11" rx="2" opacity=".55"/><rect x="43" y="9" width="12" height="11" rx="2"/><rect x="9" y="24" width="12" height="11" rx="2" opacity=".55"/><rect x="26" y="24" width="12" height="11" rx="2"/><rect x="43" y="24" width="12" height="11" rx="2" opacity=".55"/></g></svg></span><span class="wm"><span>LED</span> <b>MAPPER</b></span></span></div>
-<div class="tb"><button id="print" type="button" class="btn2">🖨 Imprimer</button><button id="info_b" type="button" class="btn2">✎ Infos du projet</button><a id="send" class="btn2" href="rigload.html">↗ Envoyer tous les écrans vers Rig Load</a></div>
+<div class="tb"><button id="print" type="button" class="btn2">🖨 Imprimer</button><button id="info_b" type="button" class="btn2">✎ Infos du projet</button><button id="newproj_b" type="button" class="btn2">+ Nouveau projet</button><a id="send" class="btn2" href="rigload.html">↗ Envoyer tous les écrans vers Rig Load</a></div>
 <h1>LED Mapper</h1><p class="mut">Édité par Julien TROCHU · propulsé par Claude</p>
 <div style="margin:8px 0 12px"><button type="button" class="btn2" id="scr_add2" style="width:100%">+ Ajouter un écran</button></div>
 <div id="msg"></div>
@@ -177,13 +191,14 @@ const S0=()=>({mount:'fly',side:'L',dir:'H',face:'F',view:'data',rlT:'',rlP:'',r
 const getSt=()=>{const o={};PER.forEach(k=>o[k]=$(k).value);return Object.assign(o,{red:$('red').checked},S)};
 function setSt(s){PER.forEach(k=>{if(s&&s[k]!=null)$(k).value=s[k]});$('red').checked=!!(s&&s.red);S=S0();if(s)for(const k in s){if(PER.includes(k)||k==='red')continue;if(s[k]!=null)S[k]=s[k]}
  S.face='F';if(!['fly','pied','ground'].includes(S.mount))S.mount='fly';$('mount').value=S.mount;if(S.view=='str')S.view='data';if(!S.lid)S.lid='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);$('rl_t').value=S.rlT||'';if(!s||s.perc==null)tileDefaults()}
+let HAD=false;try{HAD=!!localStorage.getItem('ledscreens')||!!localStorage.getItem('ledplan')}catch(e){}
 let SC={cur:0,list:[]};
 try{const z=JSON.parse(localStorage.getItem('ledscreens')||'null');
  if(z&&Array.isArray(z.list)&&z.list.length){SC={cur:Math.min(z.cur||0,z.list.length-1),list:z.list};PROJ.forEach(k=>{if(z.proj&&z.proj[k]!=null)$(k).value=z.proj[k]})}
  else{const o=JSON.parse(localStorage.getItem('ledplan')||'null');if(o){PROJ.forEach(k=>{if(o[k]!=null)$(k).value=o[k]});SC.list=[o]}}}catch(e){}
 if(!SC.list.length)SC.list=[null];
 setSt(SC.list[SC.cur]);
-function save(){try{SC.list[SC.cur]=getSt();const proj={};PROJ.forEach(k=>proj[k]=$(k).value);localStorage.setItem('ledscreens',JSON.stringify({cur:SC.cur,list:SC.list,proj}))}catch(e){}}
+let NOSAVE=false;function save(){if(NOSAVE)return;try{SC.list[SC.cur]=getSt();const proj={};PROJ.forEach(k=>proj[k]=$(k).value);localStorage.setItem('ledscreens',JSON.stringify({cur:SC.cur,list:SC.list,proj}))}catch(e){}}
 function renderTabs(){$('scr_del').hidden=SC.list.length<2}
 function renderCards(){save();const work=$('work'),hold=$('workhold');hold.appendChild(work);
  const cur=SC.cur,sums=[];
@@ -425,6 +440,23 @@ function fromHash(){const m=/^#?lm-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location
 window.addEventListener('hashchange',fromHash);
 $('impcode').addEventListener('input',e=>{const o=parseLink(e.target.value);if(o){applyLink(o);e.target.value=''}else if(e.target.value.trim())$('imph').textContent="Ce code n'est pas un code Rig Load."});
 document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;const o=parseLink(e.clipboardData&&e.clipboardData.getData('text'));if(o){e.preventDefault();applyLink(o)}});
+(function(){let inc=location.hash.length>1;try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src=='rigload'&&Date.now()-l.t<15*60e3)inc=true}catch(e){}
+ let go=false;try{go=sessionStorage.getItem('ledgo')==='1'}catch(e){}
+ const has=HAD;
+ const fdt=d=>{const[y,m,j]=d.split('-');return new Date(+y,+m-1,+j).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
+ const rng=(a,b)=>!a?'':(!b||b===a)?fdt(a):fdt(a)+' au '+fdt(b);
+ const open=()=>{document.body.classList.remove('starting');$('start').hidden=true};
+ const show=()=>{document.body.classList.add('starting');$('start').hidden=false;
+  const nm=[$('i_presta').value,$('i_client').value].filter(x=>x.trim()).join(' · ');
+  $('st_resume').hidden=!has;$('st_cf').hidden=true;$('st_rs').textContent=(nm||'Projet sans nom')+' — '+SC.list.length+' écran'+(SC.list.length>1?'s':'');window.scrollTo(0,0)};
+ $('st_del').addEventListener('click',()=>{$('st_cf').hidden=false});$('st_no').addEventListener('click',()=>{$('st_cf').hidden=true});
+ $('st_yes').addEventListener('click',()=>{try{localStorage.removeItem('ledscreens');localStorage.removeItem('ledplan');sessionStorage.removeItem('ledgo')}catch(e){}NOSAVE=true;location.reload()});
+ $('st_go').addEventListener('click',()=>{try{sessionStorage.setItem('ledgo','1')}catch(e){}open()});
+ $('st_new').addEventListener('click',()=>{const pr={i_presta:$('n_presta').value.trim(),i_client:$('n_client').value.trim(),i_lieu:$('n_lieu').value.trim(),i_dates:rng($('n_from').value,$('n_to').value),i_prest:$('n_prest').value.trim()};
+  try{localStorage.setItem('ledscreens',JSON.stringify({cur:0,list:[null],proj:pr}));localStorage.removeItem('ledplan');sessionStorage.setItem('ledgo','1')}catch(e){}
+  location.reload()});
+ $('newproj_b').addEventListener('click',()=>{['n_client','n_presta','n_from','n_to','n_lieu','n_prest'].forEach(k=>$(k).value='');show()});
+ if(!inc&&!go)show()})();
 try{const l=JSON.parse(localStorage.getItem('ledlink')||'null');if(l&&l.src=='rigload'&&Date.now()-l.t<15*60e3){const o=parseLink(l.code);if(o){applyLink(o,' automatiquement');localStorage.removeItem('ledlink')}}}catch(e){}
 fromHash();
 function buildOne(i){const keep=SC.cur;setSt(SC.list[i]);const r=calc(),t=r.t;let dw=t.w/1000,dh=t.h/1000;
