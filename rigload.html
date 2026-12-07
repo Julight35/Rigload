@@ -137,8 +137,8 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <h1>Nouveau projet</h1>
 <div class="box">
   <label class="f">Nom du client (facultatif)<input type="text" id="n_client" autocomplete="off"></label>
-  <div class="f" style="margin-top:8px;font-size:.85rem;color:var(--mut)">Logo du client (cherché automatiquement)<span class="cl_st" style="display:block;margin-top:4px;font-size:.78rem"></span>
-    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><label class="btn2 sm" style="cursor:pointer;margin:0">Choisir une image<input type="file" id="n_clogo" accept="image/*" hidden></label><img id="n_clogo_p" alt="" hidden style="max-height:36px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px"><button type="button" id="n_clogo_x" class="btn2 sm" hidden>Retirer</button></div>
+  <div class="f" style="margin-top:8px;font-size:.85rem;color:var(--mut)">Logo du client (cherché automatiquement — ou colle une image avec Ctrl+V)<span class="cl_st" style="display:block;margin-top:4px;font-size:.78rem"></span>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><label class="btn2 sm" style="cursor:pointer;margin:0">Choisir une image<input type="file" id="n_clogo" accept="image/*" hidden></label><button type="button" class="btn2 sm clg" data-w="n">🔍 Chercher sur Google Images</button><img id="n_clogo_p" alt="" hidden style="max-height:36px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px"><button type="button" id="n_clogo_x" class="btn2 sm" hidden>Retirer</button></div>
   </div>
   <label class="f" style="margin-top:12px">Nom de la prestation (facultatif)<input type="text" id="n_name" autocomplete="off"></label>
   <div class="f" style="margin-top:12px;font-size:.85rem;color:var(--mut)">Dates de la prestation (facultatif)
@@ -169,8 +169,8 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <h1 id="ptitle">RigLoad</h1><p class="mut" id="psub"></p>
 <div id="pe" class="box" hidden>
   <label class="f">Nom du client<input type="text" id="pe_client" autocomplete="off"></label>
-  <div class="f" style="margin-top:8px;font-size:.85rem;color:var(--mut)">Logo du client (cherché automatiquement)<span class="cl_st" style="display:block;margin-top:4px;font-size:.78rem"></span>
-    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><label class="btn2 sm" style="cursor:pointer;margin:0">Choisir une image<input type="file" id="pe_clogo" accept="image/*" hidden></label><img id="pe_clogo_p" alt="" hidden style="max-height:36px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px"><button type="button" id="pe_clogo_x" class="btn2 sm" hidden>Retirer</button></div>
+  <div class="f" style="margin-top:8px;font-size:.85rem;color:var(--mut)">Logo du client (cherché automatiquement — ou colle une image avec Ctrl+V)<span class="cl_st" style="display:block;margin-top:4px;font-size:.78rem"></span>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap"><label class="btn2 sm" style="cursor:pointer;margin:0">Choisir une image<input type="file" id="pe_clogo" accept="image/*" hidden></label><button type="button" class="btn2 sm clg" data-w="pe">🔍 Chercher sur Google Images</button><img id="pe_clogo_p" alt="" hidden style="max-height:36px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px"><button type="button" id="pe_clogo_x" class="btn2 sm" hidden>Retirer</button></div>
   </div>
   <label class="f" style="margin-top:12px">Nom de la prestation<input type="text" id="pe_name" autocomplete="off"></label>
   <div class="row" style="margin-top:12px"><label class="f">Du<input type="date" id="pe_from" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%"></label><label class="f">Au<input type="date" id="pe_to" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%"></label></div>
@@ -1315,7 +1315,11 @@ function clogoOf(p){if(!p)return null;if(LOGO_OK(p.clogo))return p.clogo;const k
 function clSet(w,u){const v=LOGO_OK(u)?u:null;if(w==='n')NCL=v;else ECL=v;const i=$('#'+w+'_clogo_p'),b=$('#'+w+'_clogo_x');i.hidden=!v;b.hidden=!v;if(v)i.src=v;else i.removeAttribute('src')}
 function logoFile(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W0=im.naturalWidth||300,H0=im.naturalHeight||150,k=Math.min(1,400/Math.max(W0,H0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W0*k));c.height=Math.max(1,Math.round(H0*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   try{let u=c.toDataURL('image/webp',.9);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');cb(u)}catch(err){}};im.src=r.result};r.readAsDataURL(f)}
-['n','pe'].forEach(w=>{$('#'+w+'_clogo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)logoFile(f,u=>{clSet(w,u);if(w==='n'){NCLNO=false;NCLAUTO=false}else{ECLNO=false;ECLAUTO=false}})});$('#'+w+'_clogo_x').addEventListener('click',()=>{clSet(w,null);if(w==='n'){NCLNO=true;NCLAUTO=false}else{ECLNO=true;ECLAUTO=false}})});
+function clFromFile(w,f){logoFile(f,u=>{clSet(w,u);if(w==='n'){NCLNO=false;NCLAUTO=false}else{ECLNO=false;ECLAUTO=false}
+  try{const k=nrm($('#'+w+'_client').value);if(k&&LOGO_OK(u)){const c=JSON.parse(localStorage.getItem('clogoCache3')||'{}');c[k]=u;localStorage.setItem('clogoCache3',JSON.stringify(c));CLTRY[k]=u}}catch(e){}})}
+document.querySelectorAll('.clg').forEach(b=>b.addEventListener('click',()=>{const q=($('#'+b.dataset.w+'_client').value||'').trim();window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent((q?q+' ':'')+'logo'),'_blank','noopener')}));
+document.addEventListener('paste',e=>{const it=[...((e.clipboardData&&e.clipboardData.items)||[])].find(i=>/^image\//.test(i.type));if(!it)return;const w=$('#newp')&&!$('#newp').hidden?'n':($('#pe')&&!$('#pe').hidden?'pe':null);if(!w)return;const f=it.getAsFile();if(f){e.preventDefault();clFromFile(w,f)}});
+['n','pe'].forEach(w=>{$('#'+w+'_clogo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)clFromFile(w,f)});$('#'+w+'_clogo_x').addEventListener('click',()=>{clSet(w,null);if(w==='n'){NCLNO=true;NCLAUTO=false}else{ECLNO=true;ECLAUTO=false}})});
 let NCLNO=false,ECLNO=false,NCLAUTO=false,ECLAUTO=false;const CLTRY={};const CLMSG={load:'Recherche du logo…',ok:'Logo trouvé automatiquement',none:'Logo introuvable pour ce nom : ajoute-le à la main',net:'Recherche impossible (réseau bloqué dans cette version) : ajoute le logo à la main ou utilise la version GitHub Pages'};
 const WK='https://www.wikidata.org/w/api.php?format=json&origin=*&',CM='https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
 async function jget(u){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch(u,{signal:ctl.signal});return await r.json()}finally{clearTimeout(tm)}}
@@ -1345,7 +1349,7 @@ async function logoUrlWikipedia(name){
 async function logoUrlCommons(name){
   const j=await jget(CM+'action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch='+encodeURIComponent(name+' logo')+'&prop=imageinfo&iiprop=url|mime&iiurlwidth=400');
   const pg=Object.values((j.query&&j.query.pages)||{}).filter(q=>q.imageinfo&&q.imageinfo[0]&&/^image\//.test(q.imageinfo[0].mime||'')&&!/pdf|djvu/i.test(q.imageinfo[0].mime)).sort((a,b)=>a.index-b.index);
-  const n=nrm(name).split(' ')[0]||'';let f=pg.find(q=>nrm(q.title).includes(n))||pg[0];
+  const n=nrm(name).split(' ')[0]||'';const f=n.length>2?pg.find(q=>nrm(q.title).includes(n)):null;
   return f?(f.imageinfo[0].thumburl||f.imageinfo[0].url):null}
 async function fetchClogo(name,st){
   const k=nrm(name);if(!k)return null;const S=m=>{try{st&&st(m)}catch(e){}};
