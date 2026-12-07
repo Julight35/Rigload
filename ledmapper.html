@@ -193,14 +193,18 @@ function setSt(s){PER.forEach(k=>{if(s&&s[k]!=null)$(k).value=s[k]});$('red').ch
  S.face='F';if(!['fly','pied','ground'].includes(S.mount))S.mount='fly';$('mount').value=S.mount;if(S.view=='str')S.view='data';if(!S.lid)S.lid='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);$('rl_t').value=S.rlT||'';if(!s||s.perc==null)tileDefaults()}
 let HAD=false;try{HAD=!!localStorage.getItem('ledscreens')||!!localStorage.getItem('ledplan')}catch(e){}
 let SC={cur:0,list:[]};
+let STORED_EMPTY=false;
 try{const z=JSON.parse(localStorage.getItem('ledscreens')||'null');
- if(z&&Array.isArray(z.list)&&z.list.length){SC={cur:Math.min(z.cur||0,z.list.length-1),list:z.list};PROJ.forEach(k=>{if(z.proj&&z.proj[k]!=null)$(k).value=z.proj[k]})}
+ if(z&&Array.isArray(z.list)&&!z.list.length){STORED_EMPTY=true;SC={cur:0,list:[]};PROJ.forEach(k=>{if(z.proj&&z.proj[k]!=null)$(k).value=z.proj[k]})}
+ else if(z&&Array.isArray(z.list)&&z.list.length){SC={cur:Math.min(z.cur||0,z.list.length-1),list:z.list};PROJ.forEach(k=>{if(z.proj&&z.proj[k]!=null)$(k).value=z.proj[k]})}
  else{const o=JSON.parse(localStorage.getItem('ledplan')||'null');if(o){PROJ.forEach(k=>{if(o[k]!=null)$(k).value=o[k]});SC.list=[o]}}}catch(e){}
-if(!SC.list.length)SC.list=[null];
+if(!SC.list.length&&!STORED_EMPTY)SC.list=[null];
+const EMPTY=()=>!SC.list.length;
 setSt(SC.list[SC.cur]);
-let NOSAVE=false;function save(){if(NOSAVE)return;try{SC.list[SC.cur]=getSt();const proj={};PROJ.forEach(k=>proj[k]=$(k).value);localStorage.setItem('ledscreens',JSON.stringify({cur:SC.cur,list:SC.list,proj}))}catch(e){}}
-function renderTabs(){$('scr_del').hidden=SC.list.length<2}
+let NOSAVE=false;function save(){if(NOSAVE)return;try{if(!EMPTY())SC.list[SC.cur]=getSt();const proj={};PROJ.forEach(k=>proj[k]=$(k).value);localStorage.setItem('ledscreens',JSON.stringify({cur:SC.cur,list:SC.list,proj}))}catch(e){}}
+function renderTabs(){$('scr_del').hidden=EMPTY();const e=EMPTY();['send','send1'].forEach(k=>{const el=$(k);if(el)el.style.display=e?'none':''});$('print').disabled=e;$('scr_add2').textContent=e?'+ Ajouter le premier écran':'+ Ajouter un écran'}
 function renderCards(){save();const work=$('work'),hold=$('workhold');hold.appendChild(work);
+ if(EMPTY()){$('scrs').innerHTML='<div class="box" style="text-align:center"><p class="mut" style="margin:0 0 4px">Aucun écran dans ce projet.</p><p class="mut" style="margin:0">Ajoute un écran avec le bouton en haut ou en bas de page.</p></div>';renderTabs();return}
  const cur=SC.cur,sums=[];
  for(let i=0;i<SC.list.length;i++)if(i!==cur){try{setSt(SC.list[i]);R=calc();sums[i]={name:$('i_ecran').value.trim()||('Écran '+(i+1)),line:`${fmt(R.Wm,2)} × ${fmt(R.Hm,2)} m · ${R.n} dalles · ${R.P[0]} · ${R.data.length} ports data · ${R.pow.length} circuits`,svg:svgStr('data',SCREEN)}}catch(e){sums[i]={name:'Écran '+(i+1),line:'',svg:''}}}
  setSt(SC.list[cur]);R=calc();
@@ -208,7 +212,7 @@ function renderCards(){save();const work=$('work'),hold=$('workhold');hold.appen
  $('scrs').querySelector('.slot').appendChild(work);renderTabs()}
 function focusAct(){const e=$('scrs').querySelector('.act');if(e)try{e.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}}
 function gotoScr(i){if(i===SC.cur||i<0||i>=SC.list.length)return;save();SC.cur=i;setSt(SC.list[i]);msg('');renderCards();run();focusAct()}
-function addScr(copy){save();const o=copy?getSt():null;if(o){o.i_ecran='Écran '+(SC.list.length+1);['rlT','rlP','rlK','rlS','lid'].forEach(k=>o[k]='');delete o.pos;delete o.posM;delete o.posL;o.posEdit=false}
+function addScr(copy){save();if(EMPTY())copy=false;const o=copy?getSt():null;if(o){o.i_ecran='Écran '+(SC.list.length+1);['rlT','rlP','rlK','rlS','lid'].forEach(k=>o[k]='');delete o.pos;delete o.posM;delete o.posL;o.posEdit=false}
  SC.list.push(o);SC.cur=SC.list.length-1;setSt(o);if(!o)$('i_ecran').value='Écran '+SC.list.length;msg('');renderCards();run();focusAct()}
 const SEGS=['side','dir','view'];
 function segs(){for(const k of SEGS)$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S[k]))}
@@ -220,7 +224,7 @@ $('i_ecran').addEventListener('input',save);
 $('rl_t').addEventListener('input',()=>{S.rlT=$('rl_t').value.trim();save()});
 $('scr_add').addEventListener('click',()=>addScr(true));$('scr_add2').addEventListener('click',()=>{addScr(true);try{window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}catch(e){}});
 let delArm=0;$('scr_del').addEventListener('click',()=>{const b=$('scr_del');if(!delArm){delArm=1;b.textContent='Confirmer la suppression';setTimeout(()=>{delArm=0;b.textContent='Supprimer cet écran'},4000);return}
- delArm=0;b.textContent='Supprimer cet écran';SC.list.splice(SC.cur,1);SC.cur=Math.max(0,SC.cur-1);setSt(SC.list[SC.cur]);msg('');renderCards();run()});
+ delArm=0;b.textContent='Supprimer cet écran';SC.list.splice(SC.cur,1);SC.cur=Math.max(0,SC.cur-1);setSt(SC.list[SC.cur]||null);msg('');renderCards();if(!EMPTY())run()});
 $('nsup').addEventListener('change',()=>{S.posEdit=true});
 $('mount').addEventListener('change',()=>{const h=R?R.Hm:3,m=$('mount').value;if(m==='pied')$('toth').value=String(Math.min(12,Math.ceil((h+2.5)*2)/2));});
 $('form').addEventListener('input',run);$('form').addEventListener('change',run);
@@ -418,6 +422,7 @@ renderCards();run();
 const PFX='LEDLINK:';
 function parseLink(txt){const i=String(txt||'').indexOf(PFX);if(i<0)return null;try{const o=JSON.parse(String(txt).slice(i+PFX.length).trim());return o&&o.cols&&o.rows&&o.dw&&o.dh?o:null}catch(e){return null}}
 function applyLink(o,how){
+ if(EMPTY()){SC.list.push(null);SC.cur=0;setSt(null)}
  if(o.sid){const j=SC.list.findIndex((z,i)=>(i===SC.cur?S.rlS:(z&&z.rlS))===o.sid);if(j>=0)gotoScr(j);else if(S.rlS)addScr(false)}
  let t=TILES.find(x=>Math.abs(x.w-o.dw*1000)<1&&Math.abs(x.h-o.dh*1000)<1),note='';
  if(!t){t=TILES.reduce((a,x)=>Math.abs(x.w-o.dw*1000)+Math.abs(x.h-o.dh*1000)<Math.abs(a.w-o.dw*1000)+Math.abs(a.h-o.dh*1000)?x:a,TILES[0]);note=` Dalle ${fmt(o.dw*100)} × ${fmt(o.dh*100)} cm non gérée : remplacée par ${t.n}.`}
@@ -453,7 +458,7 @@ document.addEventListener('paste',e=>{if(e.target&&e.target.closest&&e.target.cl
  $('st_yes').addEventListener('click',()=>{try{localStorage.removeItem('ledscreens');localStorage.removeItem('ledplan');sessionStorage.removeItem('ledgo')}catch(e){}NOSAVE=true;location.reload()});
  $('st_go').addEventListener('click',()=>{try{sessionStorage.setItem('ledgo','1')}catch(e){}open()});
  $('st_new').addEventListener('click',()=>{const pr={i_presta:$('n_presta').value.trim(),i_client:$('n_client').value.trim(),i_lieu:$('n_lieu').value.trim(),i_dates:rng($('n_from').value,$('n_to').value),i_prest:$('n_prest').value.trim()};
-  try{localStorage.setItem('ledscreens',JSON.stringify({cur:0,list:[null],proj:pr}));localStorage.removeItem('ledplan');sessionStorage.setItem('ledgo','1')}catch(e){}
+  try{localStorage.setItem('ledscreens',JSON.stringify({cur:0,list:[],proj:pr}));localStorage.removeItem('ledplan');sessionStorage.setItem('ledgo','1')}catch(e){}
   location.reload()});
  $('newproj_b').addEventListener('click',()=>{['n_client','n_presta','n_from','n_to','n_lieu','n_prest'].forEach(k=>$(k).value='');show()});
  if(!inc&&!go)show()})();
@@ -463,7 +468,7 @@ function buildOne(i){const keep=SC.cur;setSt(SC.list[i]);const r=calc(),t=r.t;le
  if(Math.abs(r.Wm/dw-Math.round(r.Wm/dw))>1e-6)dw=.5;if(Math.abs(r.Hm/dh-Math.round(r.Hm/dh))>1e-6)dh=.5;
  const o={src:'ledmapper',name:$('i_ecran').value.trim()||('Écran '+(i+1)),dw,dh,cols:Math.round(r.Wm/dw),rows:Math.round(r.Hm/dh),kgm2:+(r.kg/(t.w*t.h/1e6)).toFixed(2),pitch:r.P[0],mount:S.mount,th:S.mount==='ground'?totH(r):num('toth'),n:Math.max(1,Math.round(num('nsup'))||2),pos:supPos(S.mount==='ground'?r.Wm:r.Wm+1).slice(),poff:S.mount==='ground'?0:.5,truss:S.rlT||'',sid:S.rlS||S.lid};
  const sid=o.sid;SC.list[i]=getSt();SC.list[i].rlS=sid;setSt(SC.list[keep]);R=calc();return o}
-function sendList(idx){save();const arr=idx.map(buildOne);
+function sendList(idx){if(!idx.length)return;save();const arr=idx.map(buildOne);
  try{localStorage.setItem('ledlink',JSON.stringify({src:'ledmapper',code:PFX+JSON.stringify({screens:arr}),t:Date.now()}))}catch(e){}
  save();run()}
 $('send').addEventListener('click',()=>sendList(SC.list.map((_,i)=>i)));

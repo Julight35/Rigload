@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261205-2340"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261207-1355"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -103,7 +103,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 5 déc. 23h40 (envoi multi-écrans)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 7 déc. 13h55 (lecture note de calcul)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -117,7 +117,7 @@ svg .fx{fill:var(--acc);fill-opacity:.85;stroke:var(--card);stroke-width:.6}@med
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 5 déc. 23h40 (envoi multi-écrans)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 7 déc. 13h55 (lecture note de calcul)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -373,16 +373,20 @@ async function aiExtract(o,names,src){
     if(o.blob){const lim=await sm.limits();if(!lim||!lim.images)return{err:'img'};r=await sm.json(P,{images:[o.blob],modelTier:'default'})}
     else r=await sm.json(P+'\n\nTexte du document :\n'+String(o.text||'').slice(0,30000),{modelTier:'default'});
     const nt=normAi(r,src);return Object.keys(nt).length?{nt}:{err:'none'}}catch(e){return{err:(e&&e.code==='not_granted')?'na':'none'}}}
+let PDBG='';
 async function pdfRoof(doc){
-  const cand=[];
+  const cand=[];PDBG='';let nkg=[];
   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent(),tx=tc.items.map(y=>y.str).join(' '),f=tx.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-    if(/faitage|neige|symetriques par rapport/.test(f)&&(/\bkg\b/.test(f)||/charges? indiquees|representation graphique/.test(f))||/\d\s*kg/.test(f)&&/neige/.test(f))cand.push({pg,tc,f,i})}
+    const nk=(f.match(/\d\s*kg/g)||[]).length;if(nk)nkg.push(i+':'+nk);
+    if(/faitage|neige|symetriques|representation graphique|charges indiquees|charges admissibles/.test(f)||nk>=4)cand.push({pg,tc,f,i})}
+  PDBG=doc.numPages+' pages, '+cand.length+' page(s) candidate(s)'+(cand.length?' ['+cand.slice(0,8).map(c=>c.i).join(',')+']':'')+(nkg.length?', « kg » texte p.'+nkg.slice(0,6).join(' '):', aucun « kg » en texte');
   const res=[];
   for(const c of cand.slice(0,8)){
     const W=c.tc.items.filter(y=>String(y.str).trim()).map(y=>{const t=y.transform,h=y.height||Math.abs(t[3])||8,w=y.width||h*String(y.str).length*.5;return{text:String(y.str).trim(),x0:t[4],x1:t[4]+w,y0:-(t[5]+h),y1:-t[5]}});
     let r=null;try{r=parseRoofWords(W)}catch(e){}
-    if(!r){try{const vp=c.pg.getViewport({scale:2.5}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);await c.pg.render({canvasContext:x,viewport:vp}).promise;
-      const bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));r=await ocrRoof(bl)}catch(e){OCRERR=String((e&&e.message)||e).slice(0,100)}}
+    if(r)PDBG+=' · p.'+c.i+' lue en texte';
+    if(!r){PDBG+=' · p.'+c.i+' OCR';try{const vp=c.pg.getViewport({scale:2.5}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);await c.pg.render({canvasContext:x,viewport:vp}).promise;
+      const bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));r=await ocrRoof(bl);if(!r)PDBG+=' (rien lu)'}catch(e){OCRERR=String((e&&e.message)||e).slice(0,100);PDBG+=' (erreur '+OCRERR+')'}}
     if(r&&r.roof&&r.roof[0])res.push({r,zero:/(^|\D)0\s*cm de neige/.test(c.f),sum:r.roof[0].points.reduce((a,q)=>a+q.kg,0)})}
   if(!res.length)return null;
   const z=res.filter(q=>q.zero),pool=z.length?z:res;pool.sort((a,b)=>b.sum-a.sum);return pool[0].r}
@@ -460,7 +464,7 @@ $('#files').addEventListener('click',async e=>{
       else{const lib=await loadPdfjs(),doc=await lib.getDocument({data:await bl.arrayBuffer()}).promise;let tx='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();tx+=c.items.map(y=>y.str).join(' ')+'\n'}x=await noteExtract(doc,tx,nmz)}
       if(x.nt){for(const n in NT)if(NT[n].src===t)delete NT[n];NT=Object.assign({},NT,x.nt);try{const c=JSON.parse(ld('cfg')||'{}');delete c.pm;c.nt=NT;sv('cfg',JSON.stringify(c))}catch(er){}
         if(csv)rebuild();render();msg('Relu automatiquement : '+Object.entries(x.nt).map(([n,v])=>v.roof?'capacité du toit sans neige ('+v.roof.length+' cas)':esc(n)+' ('+v.pts.length+' pts, '+v.pts.filter(q=>q.cap>0).length+' capacités d’accroche)').join(', ')+'. À vérifier.')}
-      else msg(x.err==='na'||x.err==='img'?'La lecture automatique n’est pas disponible ici.':'Rien de lisible trouvé.')
+      else msg((x.err==='na'||x.err==='img'?'La lecture automatique n’est pas disponible ici.':'Rien de lisible trouvé.')+(PDBG?' ['+esc(PDBG)+']':''))
     }catch(er){msg('Lecture impossible.')}
     renderFiles();return}
   const k=e.target.closest('[data-fdel]');if(!k||!cur)return;const p=cur,t=k.dataset.fdel;
@@ -473,7 +477,7 @@ $('#files').addEventListener('click',async e=>{
   savePs(p);await openP(p.id)});
 function pdfMsg(o){
   if(o.nt)return 'Document lu automatiquement : '+Object.entries(o.nt).map(([n,v])=>v.roof?'capacité du toit ('+v.roof.length+' cas)':esc(n)+' ('+v.pts.length+' moteur'+(v.pts.length>1?'s':'')+')').join(', ')+'. À vérifier.';
-  if(o.nm&&o.nm.note&&!o.nt)return 'Note de calcul « '+esc(o.nm.note)+' » ajoutée au projet (tu peux la consulter). Je n’ai pas pu en lire les points automatiquement'+(o.ai==='na'?' (lecture automatique indisponible ici)':'')+' : saisis la capacité du toit à la main dans « Capacité du toit par distance ».';
+  if(o.nm&&o.nm.note&&!o.nt)return 'Note de calcul « '+esc(o.nm.note)+' » ajoutée au projet (tu peux la consulter). Je n’ai pas pu en lire les points automatiquement'+(PDBG?' ['+esc(PDBG)+']':'')+' : saisis la capacité du toit à la main dans « Capacité du toit par distance ».';
   if(o.imgBad)return 'Impossible de lire cette image'+(IMGERR?' ('+esc(IMGERR)+')':'')+' : essaie un JPG ou un PNG.';
   if(o.nm&&o.nm.img&&!o.pdfBad)return 'Photo ajoutée au projet.'+(o.ai==='na'?' La lecture automatique des points n’est pas disponible ici'+(OCRERR?' ('+esc(OCRERR)+')':'')+' : saisis la capacité du toit à la main dans « Capacité du toit par distance au centre ».':o.ai==='img'?' La lecture automatique des images n’est pas disponible ici : saisis la capacité du toit à la main dans « Capacité du toit par distance au centre ».':' Aucun point moteur lisible n’a été trouvé dessus.');
   if(o.pdfBad&&o.ai)return 'Ce PDF n’est ni le rapport « Rigging Points » ni un plan lumière, et aucun point moteur lisible n’y a été trouvé'+(o.ai==='na'?' (la lecture automatique n’est pas disponible ici).':'.');
@@ -1307,7 +1311,7 @@ $('#pe_ok').addEventListener('click',()=>{if(!cur)return;const g=k=>$('#pe_'+k).
 $('#pe_client').addEventListener('change',async()=>{if(ECL||ECLNO)return;const v=$('#pe_client').value,u=clogoOf({client:v})||await fetchClogo(v,clSt('pe'));if(u&&!ECL&&!ECLNO&&$('#pe_client').value===v){clSet('pe',u);ECLAUTO=true}});
 let NCL=null,ECL=null;
 const nrm=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');
-function clogoOf(p){if(!p)return null;if(LOGO_OK(p.clogo))return p.clogo;const k=nrm(p.client);if(!k)return null;const q=PS.find(o=>o!==p&&nrm(o.client)===k&&LOGO_OK(o.clogo)&&!(o.clogoAuto&&o.clogoV!==2));return q?q.clogo:null}
+function clogoOf(p){if(!p)return null;if(LOGO_OK(p.clogo))return p.clogo;const k=nrm(p.client);if(!k)return null;const q=PS.find(o=>o!==p&&nrm(o.client)===k&&LOGO_OK(o.clogo)&&!(o.clogoAuto&&o.clogoV!==3));return q?q.clogo:null}
 function clSet(w,u){const v=LOGO_OK(u)?u:null;if(w==='n')NCL=v;else ECL=v;const i=$('#'+w+'_clogo_p'),b=$('#'+w+'_clogo_x');i.hidden=!v;b.hidden=!v;if(v)i.src=v;else i.removeAttribute('src')}
 function logoFile(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W0=im.naturalWidth||300,H0=im.naturalHeight||150,k=Math.min(1,400/Math.max(W0,H0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W0*k));c.height=Math.max(1,Math.round(H0*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   try{let u=c.toDataURL('image/webp',.9);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');cb(u)}catch(err){}};im.src=r.result};r.readAsDataURL(f)}
@@ -1338,17 +1342,22 @@ async function logoUrlWikipedia(name){
     const pg=Object.values((j.query&&j.query.pages)||{}).filter(p=>p.thumbnail&&p.thumbnail.source).sort((a,b)=>wscore(name,b.title)-wscore(name,a.title)||a.index-b.index);
     if(pg.length)return pg[0].thumbnail.source}
   return null}
+async function logoUrlCommons(name){
+  const j=await jget(CM+'action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch='+encodeURIComponent(name+' logo')+'&prop=imageinfo&iiprop=url|mime&iiurlwidth=400');
+  const pg=Object.values((j.query&&j.query.pages)||{}).filter(q=>q.imageinfo&&q.imageinfo[0]&&/^image\//.test(q.imageinfo[0].mime||'')&&!/pdf|djvu/i.test(q.imageinfo[0].mime)).sort((a,b)=>a.index-b.index);
+  const n=nrm(name).split(' ')[0]||'';let f=pg.find(q=>nrm(q.title).includes(n))||pg[0];
+  return f?(f.imageinfo[0].thumburl||f.imageinfo[0].url):null}
 async function fetchClogo(name,st){
   const k=nrm(name);if(!k)return null;const S=m=>{try{st&&st(m)}catch(e){}};
-  try{const c=JSON.parse(localStorage.getItem('clogoCache2')||'{}');if(c[k]&&LOGO_OK(c[k])){S('ok');return c[k]}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('clogoCache3')||'{}');if(c[k]&&LOGO_OK(c[k])){S('ok');return c[k]}}catch(e){}
   if(CLTRY[k]!==undefined&&CLTRY[k]!==false){S(CLTRY[k]?'ok':'none');return CLTRY[k]}
   S('load');let u=null,err=null;
-  for(const fn of [logoUrlWikidata,logoUrlWikipedia]){
+  for(const fn of [logoUrlCommons,logoUrlWikidata,logoUrlWikipedia]){
     try{const src=await fn(name);if(src){const d=await imgToData(src);if(LOGO_OK(d)){u=d;break}}}catch(e){err=e}}
-  if(u){CLTRY[k]=u;try{const c=JSON.parse(localStorage.getItem('clogoCache2')||'{}');c[k]=u;localStorage.setItem('clogoCache2',JSON.stringify(c))}catch(e){}S('ok');return u}
+  if(u){CLTRY[k]=u;try{const c=JSON.parse(localStorage.getItem('clogoCache3')||'{}');c[k]=u;localStorage.setItem('clogoCache3',JSON.stringify(c))}catch(e){}S('ok');return u}
   CLTRY[k]=err?false:null;S(err?'net':'none');return null}
 const clSt=w=>m=>{const e=$('#'+w+'_clogo').closest('.f').querySelector('.cl_st');if(e)e.textContent=CLMSG[m]||''};
-async function ensureClogo(p,w){if(!p||p.clogoNo||!nrm(p.client))return;const stale=!!(p.clogo&&p.clogoAuto&&p.clogoV!==2);if(!stale&&clogoOf(p))return;const k=nrm(p.client),u=await fetchClogo(p.client,w?clSt(w):null);if(u&&!p.clogoNo&&nrm(p.client)===k&&(stale||!clogoOf(p))){p.clogo=u;p.clogoAuto=true;p.clogoV=2;savePs(p)}}
+async function ensureClogo(p,w){if(!p||p.clogoNo||!nrm(p.client))return;const stale=!!(p.clogo&&p.clogoAuto&&p.clogoV!==3);if(!stale&&clogoOf(p))return;const k=nrm(p.client),u=await fetchClogo(p.client,w?clSt(w):null);if(u&&!p.clogoNo&&nrm(p.client)===k&&(stale||!clogoOf(p))){p.clogo=u;p.clogoAuto=true;p.clogoV=3;savePs(p)}}
 $('#n_client').addEventListener('change',async()=>{if(NCL||NCLNO)return;const v=$('#n_client').value,u=clogoOf({client:v})||await fetchClogo(v,clSt('n'));if(u&&!NCL&&!NCLNO&&$('#n_client').value===v){clSet('n',u);NCLAUTO=true}});
 async function drawCL(x,X,Y,H,MW){const u=clogoOf(cur);if(!u)return;try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});const k=Math.min(H/im.naturalHeight,MW/im.naturalWidth);x.drawImage(im,X,Y+(H-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k)}catch(e){}}
 function rmParse(t){const m=new Map();String(t||'').split(/\n/).forEach(l=>{const a=l.match(/(\d+(?:[.,]\d+)?)\D+?(\d+(?:[.,]\d+)?)/);if(!a)return;const d=parseFloat(a[1].replace(',','.')),k=parseFloat(a[2].replace(',','.'));if(isFinite(d)&&isFinite(k)&&k>0)m.set(Math.round(Math.abs(d)*100)/100,k)});return[...m.entries()].sort((x,y)=>x[0]-y[0])}
