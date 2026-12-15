@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1700"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1900"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h00 (poids des moteurs son S)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h00 (ponts 500 : multiples de 2,80 m)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h00 (poids des moteurs son S)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h00 (ponts 500 : multiples de 2,80 m)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -306,6 +306,10 @@ function parseReport(t){
   while((m=re.exec(t))){const o={n:m[1],x:+m[2],y:+m[3],kg:+m[7],pos:m[6].trim()};if(o.pos==='?')o.auto=1;(m[1][0]==='L'?L:S).push(o)}
   return L.length||S.length?{L,S}:null;
 }
+let LASTR=false;
+function motSum(){if(!LASTR||!rep)return '';const P=Object.values(ponts).filter(p=>p.names&&p.names.some(Boolean)),bad=rep.L.filter(o=>o.auto&&o.pos==='?').map(o=>o.n);
+  return '<br><b>Moteurs lus sur le plan : '+rep.L.length+'</b> · '+P.map(p=>esc(p.name)+' '+p.names.length+' ('+p.names.map(esc).join(', ')+')').join(' · ')+(bad.length?'<br>Non rattachés à un pont : '+bad.map(esc).join(', ')+'.':'')}
+function msg2(t){msg((t||'')+motSum())}
 function msg(t){$('#msg').innerHTML=t?'<div class="alert">'+t+'</div>':''}
 
 let pdfjsP=null;
@@ -333,32 +337,44 @@ async function pdfPlot(doc){
     const W=Math.ceil(vp.width),H=Math.ceil(vp.height),cv=document.createElement('canvas');cv.width=W;cv.height=H;
     const cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,W,H);
     await pg.render({canvasContext:cx,viewport:vp}).promise;
-    const d=cx.getImageData(0,0,W,H).data,k=W/1684,gap=Math.max(8,45*k),minRun=0.18*W,res=[];
-    for(let y=0;y<H;y++){let best=0,bs=0,be=0,s0=-1,pv=-1;
-      for(let x=0;x<W;x++){const o=(y*W+x)*4,r=d[o],g=d[o+1],b=d[o+2];
-        if(Math.abs(r-g)<10&&Math.abs(g-b)<10&&r>=70&&r<=200){
-          if(s0<0||x-pv>gap){if(s0>=0&&pv-s0>best){best=pv-s0;bs=s0;be=pv}s0=x}
-          pv=x}}
-      if(s0>=0&&pv-s0>best){best=pv-s0;bs=s0;be=pv}
-      res.push([best,bs,be])}
-    const okR=res.map(r=>r[0]>=minRun),rows=[];for(let y=0;y<H;y++)if(okR[y]){let c=0;for(let j=Math.max(0,y-4);j<=Math.min(H-1,y+4);j++)if(okR[j])c++;if(c>=4)rows.push(y)}
-    const bands=[];let cur=[];
-    for(const y of rows){if(cur.length&&y-cur[cur.length-1]>30*k){bands.push(cur);cur=[]}cur.push(y)}
-    if(cur.length)bands.push(cur);
-    const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1]};
-    const B=bands.filter(b=>b[b.length-1]-b[0]>=8*k).map(b=>{const mx=Math.max(...b.map(y=>res[y][0])),g=b.filter(y=>res[y][0]>=0.9*mx);return[med(g.map(y=>res[y][1])),med(g.map(y=>res[y][2])),(b[0]+b[b.length-1])/2,b[b.length-1]-b[0]+1].map(v=>Math.round(v*10)/10)});
-    const B2=B.filter(v=>v[1]-v[0]<0.95*W);
-    if(B2.length>=2)pages.push({k,labels,bands:B2})}
+    const d=cx.getImageData(0,0,W,H).data,k=W/1684,gap=Math.max(8,45*k);
+    const gr=o=>{const r=d[o],g=d[o+1],b=d[o+2];return Math.abs(r-g)<10&&Math.abs(g-b)<10&&r>=70&&r<=200};
+    // balayage : so/si = pas (en pixels) de l'axe externe / interne ; renvoie les bandes grises continues (tubes de pont)
+    const scan=(nO,nI,so,si,minRun,maxSpan)=>{
+      const res=[];
+      for(let y=0;y<nO;y++){let best=0,bs=0,be=0,s0=-1,pv=-1;
+        for(let x=0;x<nI;x++){if(gr((y*so+x*si)*4)){
+            if(s0<0||x-pv>gap){if(s0>=0&&pv-s0>best){best=pv-s0;bs=s0;be=pv}s0=x}
+            pv=x}}
+        if(s0>=0&&pv-s0>best){best=pv-s0;bs=s0;be=pv}
+        res.push([best,bs,be])}
+      const okR=res.map(r=>r[0]>=minRun),rows=[];for(let y=0;y<nO;y++)if(okR[y]){let c=0;for(let j=Math.max(0,y-4);j<=Math.min(nO-1,y+4);j++)if(okR[j])c++;if(c>=4)rows.push(y)}
+      const bands=[];let cur=[];
+      for(const y of rows){if(cur.length&&y-cur[cur.length-1]>30*k){bands.push(cur);cur=[]}cur.push(y)}
+      if(cur.length)bands.push(cur);
+      const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1]};
+      const B=bands.filter(b=>b[b.length-1]-b[0]>=8*k).map(b=>{const mx=Math.max(...b.map(y=>res[y][0])),g=b.filter(y=>res[y][0]>=0.9*mx);
+        const v=[med(g.map(y=>res[y][1])),med(g.map(y=>res[y][2])),(b[0]+b[b.length-1])/2,b[b.length-1]-b[0]+1].map(v=>Math.round(v*10)/10);
+        // vides dans la bande (coupures entre tronçons)
+        const y0=b[0],y1=b[b.length-1],ev=[];let e0=-1;
+        for(let x=Math.floor(v[0]);x<=Math.ceil(v[1]);x++){let occ=false;for(let y=y0;y<=y1&&!occ;y++)if(gr((y*so+x*si)*4))occ=true;
+          if(!occ){if(e0<0)e0=x}else if(e0>=0){if(x-e0>=2)ev.push([e0,x-1]);e0=-1}}
+        v.push(ev);return v});
+      return B.filter(v=>v[1]-v[0]<maxSpan)};
+    const B2=scan(H,W,W,1,0.18*W,0.95*W),BV=scan(W,H,1,W,0.06*W,0.95*H);
+    if(B2.length>=2)pages.push({k,labels,bands:B2,bandsV:BV})}
   return pages.length?JSON.stringify(pages):null}
 async function pdfMotors(doc){
-  const seen={},out=[];
+  const seen={},out=[],XYR=/X:\s*(-?\d+(?:\.\d+)?)\s*m\s*,?\s*Y:\s*(-?\d+(?:\.\d+)?)\s*m/;
   for(let i=1;i<=doc.numPages;i++){
-    const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),lab=[],xy=[];
-    for(const it of tc.items){const t=(it.str||'').trim();if(!t||it.transform[1]||it.transform[2])continue;
+    const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),lab=[],xy=[],its=tc.items.filter(it=>it&&typeof it.str==='string'&&it.transform);
+    const rot=it=>Math.abs(it.transform[1])>0.1*Math.abs(it.transform[0]||1)+0.01;
+    for(let k=0;k<its.length;k++){const it=its[k],t=it.str.trim();if(!t||rot(it))continue;
       const q=vp.convertToViewportPoint(it.transform[4],it.transform[5]);
-      if(/^[LS]\d{1,3}$/.test(t))lab.push([t,q[0],q[1]]);
-      else{const m=/^X:\s*(-?\d+(?:\.\d+)?)\s*m\s*,\s*Y:\s*(-?\d+(?:\.\d+)?)\s*m$/.exec(t);if(m)xy.push([+m[1],+m[2],q[0],q[1]])}}
-    for(const c of xy){let best=null;for(const l of lab){const dy=c[3]-l[2],dx=Math.abs(c[2]-l[1]);if(dy>0&&dy<20&&dx<30&&(!best||dy+dx<best.s))best={l,s:dy+dx}}
+      const ml=/(?:^|[\s,;])([LS]\d{1,3})(?=$|[\s,;])/.exec(t);if(ml)lab.push([ml[1],q[0],q[1]]);
+      if(/X:/.test(t)){let z=t,j=k;while(!XYR.test(z)&&j<k+3&&j+1<its.length){j++;z+=' '+its[j].str}
+        const m=XYR.exec(z);if(m)xy.push([+m[1],+m[2],q[0],q[1]])}}
+    for(const c of xy){let best=null;for(const l of lab){const dy=c[3]-l[2],dx=Math.abs(c[2]-l[1]);if(dy>-1&&dy<22&&dx<35&&(!best||dy+dx<best.s))best={l,s:dy+dx}}
       if(best&&!seen[best.l[0]]){seen[best.l[0]]=1;out.push(best.l[0]+' '+c[0]+' m '+c[1]+' m 0 m 1000kg ? 0 kg')}}}
   return out.length>=2?out.join('\n'):null}
 // rattache chaque moteur / point du plan au pont dont il est le plus proche
@@ -392,18 +408,41 @@ function plotGeo(plotStr,P){
       if(!sxx)break;a=sxy/sxx;b=my-a*mx;
       pr=pr.filter(q=>Math.abs((q.l[1]-b)/a-q.f.x)<0.6)}
     if(pr.length<6||!(a>0)||pr.length<0.3*all.length)continue;
+    // axe vertical du plan (y de l'écran vers y du CSV)
+    let a2=0,b2=0,pr2=pr.slice();
+    for(let it=0;it<4&&pr2.length>=6;it++){
+      const my=mean(pr2.map(q=>q.f.y)),mp=mean(pr2.map(q=>q.l[2]));
+      let syy=0,syp=0;pr2.forEach(q=>{syy+=(q.f.y-my)**2;syp+=(q.f.y-my)*(q.l[2]-mp)});
+      if(!syy)break;a2=syp/syy;b2=mp-a2*my;
+      pr2=pr2.filter(q=>Math.abs((q.l[2]-b2)/a2-q.f.y)<0.6)}
+    const okY=pr2.length>=6&&a2<0;
+    // tronçons d'une bande : coupures = platines d'about entre deux ponts alignés ; on ajoute ~3 px pour les platines des extrémités
+    const pieces=(bd,sc)=>{const mx=0.8*Math.abs(sc),out=[];let c=bd[0]-5;
+      for(const e of (bd[4]||[])){if(e[1]-e[0]+1<=mx&&e[0]>bd[0]+3&&e[1]<bd[1]-3){const m=(e[0]+e[1])/2;out.push([c,m]);c=m}}
+      out.push([c,bd[1]+5]);const G=[];for(let i=0;i<out.length;i++)for(let j=i;j<out.length;j++)G.push([out[i][0],out[j][1]]);return G};
     const geo=new Map();
     for(const p of list){
-      {const X=p.fx.map(f=>f.x),Y=p.fx.map(f=>f.y);if(Math.max(...Y)-Math.min(...Y)>Math.max(...X)-Math.min(...X))continue}
-      const mine=pr.filter(q=>p.fx.includes(q.f));if(mine.length<2)continue;
-      const yl=mean(mine.map(q=>q.l[2])),xs=p.fx.map(f=>f.x),lo=Math.min(...xs),hi=Math.max(...xs);
+      const xs=p.fx.map(f=>f.x),ys=p.fx.map(f=>f.y),vert=Math.max(...ys)-Math.min(...ys)>Math.max(...xs)-Math.min(...xs);
+      const mine=pr.filter(q=>p.fx.includes(q.f));if(!vert&&mine.length<2)continue;
       let bb=null;
-      for(const bd of pg.bands){
-        const xl=(bd[0]-b)/a,xr=(bd[1]-b)/a;
-        if(xl>lo+0.3||xr<hi-0.3||xr-xl>40)continue;
-        const dy=Math.abs(bd[2]-yl);if(dy>70*pg.k)continue;
-        if(!bb||dy<bb.dy)bb={dy,xl,xr,th:bd[3]}}
-      if(bb)geo.set(p,{tw:bb.th?Math.round(bb.th/a*100)/100:0,o:Math.round(bb.xl*100)/100,len:Math.max(2,Math.round((bb.xr-bb.xl)*2)/2),e:Math.abs((bb.xr-bb.xl)*2-Math.round((bb.xr-bb.xl)*2))})}
+      if(!vert){
+        const lo=Math.min(...xs),hi=Math.max(...xs),yl=mean(mine.map(q=>q.l[2]));
+        for(const bd of pg.bands){for(const pc of pieces(bd,a)){
+          const xl=(pc[0]-b)/a,xr=(pc[1]-b)/a;
+          if(xl>lo+0.3||xr<hi-0.3||xr-xl>40)continue;
+          const dy=Math.abs(bd[2]-yl);if(dy>70*pg.k)continue;
+          if(!bb||dy<bb.dy-1e-6||(Math.abs(dy-bb.dy)<1e-6&&xr-xl<bb.xr-bb.xl))bb={dy,xl,xr,th:bd[3],sc:a}}}
+      }else if(okY){
+        const lo=Math.min(...ys),hi=Math.max(...ys),xl0=a*mean(xs)+b;
+        for(const bd of (pg.bandsV||[])){for(const pc of pieces(bd,a2)){
+          const y1=(pc[0]-b2)/a2,y2=(pc[1]-b2)/a2,yl=Math.min(y1,y2),yh=Math.max(y1,y2);
+          if(yl>lo+0.3||yh<hi-0.3||yh-yl>40)continue;
+          const dx=Math.abs(bd[2]-xl0);if(dx>70*pg.k)continue;
+          if(!bb||dx<bb.dy-1e-6||(Math.abs(dx-bb.dy)<1e-6&&yh-yl<bb.xr-bb.xl))bb={dy:dx,xl:yl,xr:yh,th:bd[3],sc:a2}}}
+      }
+      if(bb){const w=bb.xr-bb.xl,tw=bb.th?Math.round(bb.th/Math.abs(bb.sc)*100)/100:0;let o=bb.xl,len=Math.max(2,Math.round(w*10)/10);
+      if(tw>0.45){const n=Math.max(1,Math.round(w/2.8));len=Math.round(n*2.8*100)/100;o=bb.xl+(w-len)/2}   // poutres 500 triangle : multiples de 2,80 m
+      geo.set(p,{tw,o:Math.round(o*100)/100,len,e:Math.abs(w*2-Math.round(w*2))})}}
     let err=0;geo.forEach(g=>err+=g.e);
     if(!top||geo.size>top.geo.size||(geo.size===top.geo.size&&err<top.err))top={geo,err}}
   if(top)top.geo.forEach((g,p)=>{p.geo=g})}
@@ -575,7 +614,7 @@ $('#file').addEventListener('change',async e=>{
     cur.files=Object.assign({},cur.files,o.nm);savePs();
     for(const k of ['rep','plot','note','img'])if(o.bufs[k])await storeBlob(cur,k,o.bufs[k]);
     if(csv)rebuild();if(o.nt&&o.nt.__roof)render();renderFiles();
-    msg(pdfMsg(o)||(o.plot?(csv?(()=>{const n=Object.values(ponts).filter(q=>q.geo).length;return n?'Plan lumière lu : longueur de '+n+' pont'+(n>1?'s':'')+' reprise du plan ('+Object.values(ponts).filter(q=>q.geo).map(q=>q.name+' '+q.len+' m').join(', ')+').':'Plan lumière lu, mais aucun pont du CSV n’a pu être retrouvé dessus.'})():'Plan lumière lu. Ajoute aussi le CSV des projecteurs.'):(csv?'':'Ajoute aussi le CSV des projecteurs.')));
+    LASTR=!!o.r;msg2(pdfMsg(o)||(o.plot?(csv?(()=>{const n=Object.values(ponts).filter(q=>q.geo).length;return n?'Plan lumière lu : longueur de '+n+' pont'+(n>1?'s':'')+' reprise du plan ('+Object.values(ponts).filter(q=>q.geo).map(q=>q.name+' '+q.len+' m').join(', ')+').':'Plan lumière lu, mais aucun pont du CSV n’a pu être retrouvé dessus.'})():'Plan lumière lu. Ajoute aussi le CSV des projecteurs.'):(csv?'':'Ajoute aussi le CSV des projecteurs.')));
   }catch(err){msg('Impossible de lire ce fichier.')}
   e.target.value='';
 });
