@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1900"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1930"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h00 (ponts 500 : multiples de 2,80 m)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h30 (plan lumière + plan RIG séparés)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h00 (ponts 500 : multiples de 2,80 m)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h30 (plan lumière + plan RIG séparés)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -516,7 +516,7 @@ async function noteExtract(doc,t,names){
   try{const rr=await pdfRoof(doc);if(rr){const nt=normAi(rr,'note');if(Object.keys(nt).length)return{nt}}}catch(e){OCRERR=String((e&&e.message)||e).slice(0,100)}
   return x}
 async function readFiles(files,names){
-  let txt=null,r=null,plot=null,pdfBad=false,pdfErr=false,mvr=false,nt=null,ai='',imgBad=false;const nm={},bufs={};
+  let fb=null,txt=null,r=null,plot=null,pdfBad=false,pdfErr=false,mvr=false,nt=null,ai='',imgBad=false;const nm={},bufs={};
   for(const f of files){
     if(/\.mvr$/i.test(f.name)){mvr=true;continue}
     if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)){
@@ -526,10 +526,12 @@ async function readFiles(files,names){
     const buf=await f.arrayBuffer(),raw=buf.slice(0);
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
       try{const lib=await loadPdfjs(),doc=await lib.getDocument({data:buf}).promise;let t='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}
-        if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{const mt=await pdfMotors(doc);if(mt){r=mt;nm.rep=f.name;bufs.rep=raw}const pl=await pdfPlot(doc);if(pl){plot=pl;nm.plot=f.name;bufs.plot=raw}
+        if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{const mt=await pdfMotors(doc);if(mt){r=mt;nm.rep=f.name;bufs.rep=raw}const pl=await pdfPlot(doc);if(pl&&!mt){plot=pl;nm.plot=f.name;bufs.plot=raw}
+          else if(pl&&mt){fb={pl,name:f.name,raw}}
           else if(!mt){const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na'}
     }else{txt=decode(buf);parseCSV(txt);nm.csv=f.name}
   }
+  if(fb&&!plot){plot=fb.pl;nm.plot=fb.name;bufs.plot=fb.raw}
   return{txt,r,plot,pdfBad,pdfErr,mvr,nm,bufs,nt,ai,imgBad}}
 const B64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)},CH=180000,FP=(p,k,i)=>UP()+'/f_'+p.id+'_'+k+'_'+i;
 async function dropBlob(p,k){if(p._b)delete p._b[k];const n=p.fc&&p.fc[k];if(n&&DB)for(let i=0;i<n;i++)DB.doc(FP(p,k,i)).delete().catch(()=>{});if(p.fc)delete p.fc[k]}
