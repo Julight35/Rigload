@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h10 (plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h25 (téléchargement direct sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h10 (plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h25 (téléchargement direct sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -274,7 +274,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 </main>
 <script>window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{
 const f=new File([data],filename,{type:data.type||'application/pdf'});
-if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:filename});return}catch(e){if(e&&e.name==='AbortError')throw{code:'declined'}}}
+if(/iP(hone|ad|od)|Android/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:filename});return}catch(e){if(e&&e.name==='AbortError')throw{code:'declined'}}}}
 const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))setTimeout(function(){window.open(u,'_blank')},400);
 setTimeout(function(){URL.revokeObjectURL(u)},60000)}}:null};</script>
