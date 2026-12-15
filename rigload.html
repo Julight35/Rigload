@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h55 (PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 18h15 (marge basse réduite, nom + poids empilés, PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h55 (PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 18h15 (marge basse réduite, nom + poids empilés, PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -1615,7 +1615,7 @@ async function drawPlan(list,N){
   const SPT=(typeof rep!=='undefined'&&rep&&rep.S)?rep.S.filter(o=>o.auto&&isFinite(o.x)&&isFinite(o.y)):[];
   const pts=[];items.forEach(it=>{const A=it.p.axis==='x';[it.a0,it.a1].forEach(a=>pts.push(A?[a,it.cr]:[it.cr,a]))});SPT.forEach(o=>pts.push([o.x,o.y]));
   const x0=Math.min(...pts.map(q=>q[0])),x1=Math.max(...pts.map(q=>q[0])),y0=Math.min(...pts.map(q=>q[1])),y1=Math.max(...pts.map(q=>q[1]));
-  const AX=7,AY=20,AW=209,AH=146,mg=14,sc=Math.min((AW-2*mg)/Math.max(x1-x0,1),(AH-40)/Math.max(y1-y0,1)),ox=AX+(AW-(x1-x0)*sc)/2,oy=AY+13+(AH-40-(y1-y0)*sc)/2;
+  const AX=7,AY=20,AW=209,AH=146,mg=14,sc=Math.min((AW-2*mg)/Math.max(x1-x0,1),(AH-29.5)/Math.max(y1-y0,1)),ox=AX+(AW-(x1-x0)*sc)/2,oy=AY+13+(AH-29.5-(y1-y0)*sc)/2;
   const PX=v=>ox+(v-x0)*sc,PY=v=>oy+(y1-v)*sc;
   const cxm0=(x0<=0&&0<=x1)?0:Math.round((x0+x1)/2),cym0=(y0<=0&&0<=y1)?0:Math.round((y0+y1)/2);
   const rd=v=>{const r=Math.round(v*100)/100;return (r>0?'+':'')+r.toFixed(2).replace('.',',').replace('-','−')+' m'};
@@ -1624,7 +1624,7 @@ async function drawPlan(list,N){
     x.save();x.beginPath();x.rect(AX,AY,AW,AH);x.clip();
     for(let k=Math.ceil(xa-cxm);k<=xb-cxm;k++){const v=cxm+k,mj=k%5===0;Ln(PX(v),AY,PX(v),AY+AH,k===0?.25:mj?.12:.06,k===0?'#8c8c8c':mj?'#cdcdcd':'#ececec');Ln(PX(v),AY,PX(v),AY+(mj?2.4:1.2),.2,'#777');if(mj)T(sg(k),PX(v),AY+5.4,{s:5.6,c:'#555',a:'center',b:k===0})}
     for(let k=Math.ceil(ya-cym);k<=yb-cym;k++){const v=cym+k,mj=k%5===0;Ln(AX,PY(v),AX+AW,PY(v),k===0?.25:mj?.12:.06,k===0?'#8c8c8c':mj?'#cdcdcd':'#ececec');Ln(AX,PY(v),AX+(mj?2.4:1.2),PY(v),.2,'#777');if(mj&&PY(v)<AY+AH-9)T(sg(k),AX+3,PY(v)+.8,{s:5.6,c:'#555',b:k===0})}
-    x.restore();T('Échelle X (m) depuis le centre',AX+AW-1.5,AY+9.4,{s:5.8,b:1,c:'#666',a:'right'});T('Échelle Y (m)',AX+3,AY+9.4,{s:5.8,b:1,c:'#666'});T('carreau = 1 m',AX+AW-1.5,AY+AH-2.5,{s:6,c:'#555',a:'right'})}
+    x.restore();T('Échelle X (m) depuis le centre',AX+AW-1.5,AY+9.4,{s:5.8,b:1,c:'#666',a:'right'});T('Échelle Y (m)',AX+3,AY+9.4,{s:5.8,b:1,c:'#666'});T('carreau = 1 m',AX+AW-1.5,AY+AH-2.2,{s:6,c:'#555',a:'right'})}
   items.forEach(it=>{const A=it.p.axis==='x',sx=A?PX(it.a0):PX(it.cr),sy=A?PY(it.cr):PY(it.a0),ex=A?PX(it.a1):PX(it.cr),ey=A?PY(it.cr):PY(it.a1);
     x.lineCap='butt';Ln(sx,sy,ex,ey,1.4,'#8a8a8a');Ln(sx,sy,ex,ey,.5,'#fff');
     T(it.p.name,A?(sx+ex)/2:sx-2,A?sy-5.2:Math.max(sy,ey)+5,{s:7.5,b:1,a:A?'center':'center'})});
@@ -1640,16 +1640,20 @@ async function drawPlan(list,N){
     x.fillStyle='#d7261e';x.beginPath();x.arc(px,py,1.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=.3;x.stroke();
     LB.push({g:it.p.name,A,px,py,nm,kg:fmt(m.y?(kk?m.ryb:m.rya):m.ry)+' kg',col,wx:A?av:it.cr,wy:A?it.cr:av})})})});
   {x.font='700 '+(6.4*0.3528)+'px Helvetica,Arial,sans-serif';const OB=LB.map(l=>({x0:l.px-1.8,x1:l.px+1.8,y0:l.py-1.8,y1:l.py+1.8}));items.forEach(it=>{const A=it.p.axis==='x',nx=A?PX((it.a0+it.a1)/2):PX(it.cr)-2,ny=A?PY(it.cr)-5.2:PY(it.a0)+5;OB.push({x0:nx-6,x1:nx+6,y0:ny-3,y1:ny+1})});
-    const PL=[],HH=3.3,bx0=AX+1,bx1=AX+AW-1,by0=AY+1,by1=AY+AH-9;
+    const PL=[],HH=3.3,bx0=AX+1,bx1=AX+AW-1,by0=AY+1,by1=AY+AH-5.5;
     const hit=r=>OB.some(o=>r.x0<o.x1&&r.x1>o.x0&&r.y0<o.y1&&r.y1>o.y0)||PL.some(o=>r.x0<o.x1+.5&&r.x1>o.x0-.5&&r.y0<o.y1+.3&&r.y1>o.y0-.3),inb=r=>r.x0>=bx0&&r.x1<=bx1&&r.y0>=by0&&r.y1<=by1;
-    LB.slice().sort((a,b)=>a.py-b.py||a.px-b.px).forEach(l=>{x.font='700 '+(6.4*0.3528)+'px Helvetica,Arial,sans-serif';const wn=x.measureText(l.nm).width,wk=x.measureText(l.kg).width,tot=wn+1.2+wk,C=[];
-      const c1={x0:l.px+2.4,y0:l.py-HH/2,k:0},c2={x0:l.px-2.4-tot,y0:l.py-HH/2,k:0},c3={x0:l.px-tot/2,y0:l.py+2.4,k:0},c4={x0:l.px-tot/2,y0:l.py-2.4-HH,k:0};if(l.A)C.push(c3,c4,c1,c2);else C.push(c1,c2,c3,c4);
-      for(let k=1;k<=6;k++){const dy=k*(HH+.6);[1,-1].forEach(sg=>{C.push({x0:l.px+3,y0:l.py+sg*dy-HH/2,k},{x0:l.px-3-tot,y0:l.py+sg*dy-HH/2,k},{x0:l.px-tot/2,y0:l.py+sg*(dy+2)-(sg<0?HH:0),k})})}
-      let best=null;for(const c of C){const r={x0:c.x0,x1:c.x0+tot,y0:c.y0,y1:c.y0+HH};if(inb(r)&&!hit(r)){best={c,r};break}}
-      if(!best){let bs=1e9;for(const c of C){const r={x0:c.x0,x1:c.x0+tot,y0:c.y0,y1:c.y0+HH};const v=(inb(r)?0:50)+[...OB,...PL].filter(o=>r.x0<o.x1&&r.x1>o.x0&&r.y0<o.y1&&r.y1>o.y0).length;if(v<bs){bs=v;best={c,r}}}}
+    LB.slice().sort((a,b)=>a.py-b.py||a.px-b.px).forEach(l=>{x.font='700 '+(6.4*0.3528)+'px Helvetica,Arial,sans-serif';const wn=x.measureText(l.nm).width,wk=x.measureText(l.kg).width,tot=wn+1.2+wk,sw=Math.max(wn,wk),SH=2*HH-.4,C=[];
+      const S1=(x0,y0,k)=>({x0,y0,k,w:tot,h:HH,st:0}),S2=(x0,y0,k)=>({x0,y0,k,w:sw,h:SH,st:1}),sb=k=>S2(l.px-sw/2,l.py+2.4+k*(SH+.5),k),sa=k=>S2(l.px-sw/2,l.py-2.4-SH-k*(SH+.5),k),c1=S1(l.px+2.4,l.py-HH/2,0),c2=S1(l.px-2.4-tot,l.py-HH/2,0);
+      if(l.A)C.push(sb(0),sa(0),c1,c2);else C.push(c1,c2,sb(0),sa(0));
+      for(let k=1;k<=6;k++){[1,-1].forEach(sg=>C.push(S1(l.px+3,l.py+sg*k*(HH+.6)-HH/2,k),S1(l.px-3-tot,l.py+sg*k*(HH+.6)-HH/2,k)));C.push(sb(k),sa(k))}
+      const RR=c=>({x0:c.x0,x1:c.x0+c.w,y0:c.y0,y1:c.y0+c.h});
+      let best=null;for(const c of C){const r=RR(c);if(inb(r)&&!hit(r)){best={c,r};break}}
+      if(!best){let bs=1e9;for(const c of C){const r=RR(c);const v=(inb(r)?0:50)+[...OB,...PL].filter(o=>r.x0<o.x1&&r.x1>o.x0&&r.y0<o.y1&&r.y1>o.y0).length;if(v<bs){bs=v;best={c,r}}}}
       const {c,r}=best;PL.push(r);
       if(c.k){const tx=Math.min(Math.max(l.px,r.x0),r.x1),ty=Math.min(Math.max(l.py,r.y0),r.y1);Ln(l.px,l.py,tx,ty,.25,'#9a9a9a')}
-      const ty=r.y0+HH-.8;T(l.nm,r.x0,ty,{s:6.4,b:1,c:'#111'});T(l.kg,r.x0+wn+1.2,ty,{s:6.4,b:1,c:l.col})});
+      const ty=r.y0+HH-.8;
+      if(c.st){const xc=(r.x0+r.x1)/2;T(l.nm,xc,ty,{s:6.4,b:1,c:'#111',a:'center'});T(l.kg,xc,ty+HH-.4,{s:6.4,b:1,c:l.col,a:'center'})}
+      else{T(l.nm,r.x0,ty,{s:6.4,b:1,c:'#111'});T(l.kg,r.x0+wn+1.2,ty,{s:6.4,b:1,c:l.col})}});
     // tableaux de coordonnées (hors plan)
     const gr=[],gm={};LB.forEach(l=>{if(!gm[l.g]){gm[l.g]={n:l.g==='SON'?'Moteurs son (points libres)':l.g,r:[]};gr.push(gm[l.g])}gm[l.g].r.push(l)});
     gr.sort((a,b)=>(a.n.startsWith('Moteurs')?1:0)-(b.n.startsWith('Moteurs')?1:0));
@@ -1662,8 +1666,8 @@ async function drawPlan(list,N){
         g.r.forEach(l=>{T(l.nm,tx0+2,yy,{s:6.2,b:1,c:'#111'});T(rd(l.wx-cxm0).replace(' m',''),tx0+tw*.52,yy,{s:6,c:'#333',a:'right'});T(rd(l.wy-cym0).replace(' m',''),tx0+tw*.75,yy,{s:6,c:'#333',a:'right'});T(l.kg,tx0+tw-2,yy,{s:6.2,b:1,c:l.col,a:'right'});Ln(tx0+.3,yy+RH*.22,tx0+tw-.3,yy+RH*.22,.1,'#ddd');yy+=RH})});
       T('X / Y en mètres depuis le centre',tx0+2,AY+AH-2,{s:5.2,c:'#666'})})}
   // légende
-  T('● point d’accroche · poids au toit par point (kg, moteur compris)',AX+3,AY+AH-6,{s:5.8,c:'#d7261e',b:1,w:AW-6});
-  T('couleur = % de capacité du moteur · positions déduites du CSV WYSIWYG et du rapport',AX+3,AY+AH-2.5,{s:5.4,c:'#555',w:AW-28});
+  T('● point d’accroche · poids au toit par point (kg, moteur compris)',AX+3,AY+AH-2.2,{s:5.8,c:'#d7261e',b:1,w:76});
+  T('couleur = % de capacité du moteur · positions déduites du CSV WYSIWYG et du rapport',AX+82,AY+AH-2.2,{s:5.4,c:'#555',w:AW-100});
   return cv}
 function vctx(cv){
   const r=cv.getContext('2d'),ops=[],o={ops,canvas:cv};cv._v=ops;
