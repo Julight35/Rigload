@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261212-1300"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1640"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 12 déc. 13h00 (marque puis référence, ASD)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 16h40 (moteurs du plan PDF, sans points son)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 12 déc. 13h00 (marque puis référence, ASD)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 16h40 (moteurs du plan PDF, sans points son)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -303,7 +303,7 @@ function parseCSV(t){
 }
 function parseReport(t){
   const L=[],S=[],re=/([LS]\d+)\s+(-?\d+(?:\.\d+)?)\s*m\s+(-?\d+(?:\.\d+)?)\s*m\s+(-?\d+(?:\.\d+)?)\s*m\s+(\S+)\s+([^\n\r]*?)\s+(-?\d+(?:\.\d+)?)\s*kg/g;let m;
-  while((m=re.exec(t))){const o={n:m[1],x:+m[2],y:+m[3],kg:+m[7],pos:m[6].trim()};(m[1][0]==='L'?L:S).push(o)}
+  while((m=re.exec(t))){const o={n:m[1],x:+m[2],y:+m[3],kg:+m[7],pos:m[6].trim()};if(o.pos==='?')o.auto=1;(m[1][0]==='L'?L:S).push(o)}
   return L.length||S.length?{L,S}:null;
 }
 function msg(t){$('#msg').innerHTML=t?'<div class="alert">'+t+'</div>':''}
@@ -350,6 +350,31 @@ async function pdfPlot(doc){
     const B2=B.filter(v=>v[1]-v[0]<0.95*W);
     if(B2.length>=2)pages.push({k,labels,bands:B2})}
   return pages.length?JSON.stringify(pages):null}
+async function pdfMotors(doc){
+  const seen={},out=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),lab=[],xy=[];
+    for(const it of tc.items){const t=(it.str||'').trim();if(!t||it.transform[1]||it.transform[2])continue;
+      const q=vp.convertToViewportPoint(it.transform[4],it.transform[5]);
+      if(/^L\d{1,3}$/.test(t))lab.push([t,q[0],q[1]]);
+      else{const m=/^X:\s*(-?\d+(?:\.\d+)?)\s*m\s*,\s*Y:\s*(-?\d+(?:\.\d+)?)\s*m$/.exec(t);if(m)xy.push([+m[1],+m[2],q[0],q[1]])}}
+    for(const c of xy){let best=null;for(const l of lab){const dy=c[3]-l[2],dx=Math.abs(c[2]-l[1]);if(dy>0&&dy<20&&dx<30&&(!best||dy+dx<best.s))best={l,s:dy+dx}}
+      if(best&&!seen[best.l[0]]){seen[best.l[0]]=1;out.push(best.l[0]+' '+c[0]+' m '+c[1]+' m 0 m 1000kg ? 0 kg')}}}
+  return out.length>=2?out.join('\n'):null}
+// rattache chaque moteur / point du plan au pont dont il est le plus proche
+function resolveRep(){
+  if(!rep)return;
+  const C=Object.values(ponts).map(p=>{
+    if(p.fx.every(f=>f.floor))return null;const z=p.fx.map(f=>f.z).filter(v=>!isNaN(v));if(z.length&&mean(z)<1)return null;
+    const X=p.fx.map(f=>f.x),Y=p.fx.map(f=>f.y),sx=Math.max(...X)-Math.min(...X),sy=Math.max(...Y)-Math.min(...Y),ax=sy>sx?'y':'x',A=ax==='x'?X:Y,Q=ax==='x'?Y:X;
+    return{p,ax,a0:Math.min(...A),a1:Math.max(...A),q0:Math.min(...Q),q1:Math.max(...Q)}}).filter(Boolean);
+  rep.L.forEach(o=>{if(!o.auto)return;let best=null;
+    for(const c of C){const a=c.ax==='x'?o.x:o.y,q=c.ax==='x'?o.y:o.x,al=a<c.a0?c.a0-a:a>c.a1?a-c.a1:0,qd=q<c.q0?c.q0-q:q>c.q1?q-c.q1:0;
+      if(al>2.5||qd>1.5)continue;const s=al+qd*.5;if(!best||s<best.s)best={c,s}}
+    o.pos=best?(best.c.p.base||best.c.p.name):'?'});
+  rep.S.forEach(o=>{if(!o.auto)return;let best=null;
+    for(const c of C){const cx=(c.ax==='x'?(c.a0+c.a1)/2:(c.q0+c.q1)/2),cy=(c.ax==='x'?(c.q0+c.q1)/2:(c.a0+c.a1)/2),d=Math.hypot(o.x-cx,o.y-cy);if(!best||d<best.d)best={c,d}}
+    o.pos=best?(best.c.p.base||best.c.p.name):''})}
 function patchKey(v){const m=/^(\d+)\.(\d+)$/.exec((v||'').trim());return m?m[1]+'.'+(+m[2]):''}
 function plotGeo(plotStr,P){
   let pages;try{pages=JSON.parse(plotStr)}catch(e){return}
@@ -462,8 +487,8 @@ async function readFiles(files,names){
     const buf=await f.arrayBuffer(),raw=buf.slice(0);
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
       try{const lib=await loadPdfjs(),doc=await lib.getDocument({data:buf}).promise;let t='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}
-        if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{const pl=await pdfPlot(doc);if(pl){plot=pl;nm.plot=f.name;bufs.plot=raw}
-          else{const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na'}
+        if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{const mt=await pdfMotors(doc);if(mt){r=mt;nm.rep=f.name;bufs.rep=raw}const pl=await pdfPlot(doc);if(pl){plot=pl;nm.plot=f.name;bufs.plot=raw}
+          else if(!mt){const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na'}
     }else{txt=decode(buf);parseCSV(txt);nm.csv=f.name}
   }
   return{txt,r,plot,pdfBad,pdfErr,mvr,nm,bufs,nt,ai,imgBad}}
@@ -594,6 +619,8 @@ function rebuild(){
   Object.keys(ponts).forEach(k=>{ponts[k].base=k});
   {const pl=ld('plot');if(pl){try{plotGeo(pl,ponts)}catch(e){}}}
   Object.values(ponts).forEach(p=>{if(p.geo&&p.geo.tw>0.15)p.ta=p.geo.tw>0.45?'T500':p.geo.tw>0.34?'H40V':'H30V'});
+  {const gk={};Object.values(ponts).forEach(p=>{if(p.geo){const X=p.fx.map(f=>f.x),Y=p.fx.map(f=>f.y),hz=Math.max(...X)-Math.min(...X)>=Math.max(...Y)-Math.min(...Y),k=p.geo.o+'|'+p.geo.len+'|'+Math.round(mean(hz?Y:X)/2);(gk[k]=gk[k]||[]).push(p)}});Object.values(gk).forEach(a=>{if(a.length>1)a.forEach(p=>{delete p.geo})})}
+  resolveRep();
   Object.values(ponts).forEach(init);
   Object.values(ponts).forEach(p=>{p.orig={len:p.len,motors:p.motors,cap:p.cap,mm:p.mm||'',ch:p.ch||18,names:(p.names||[]).slice()};p.hist=[]});
   try{const pm=JSON.parse(ld('cfg')||'{}').pm||{};Object.values(ponts).forEach(p=>{const o=pm[p.name];if(o&&o.ys&&!p.man){p.my=o.ys;p.mo=o.mo||[]}if(o&&!p.man){p.leg=!!o.g;p.scr=(o.s&&o.s.length)?o.s:[];p.sys=syL(o.y)}if(o&&o.t&&TT[o.t])p.tt=o.t;if(o&&o.m&&!(o.m==='0, '+o.l&&o.c===1000&&!o.mm&&(o.h||18)===18&&!(o.n&&o.n.length))){p.motors=o.m;p.cap=o.c||p.cap;p.ch=o.h||18;p.mm=o.mm||'';if(o.l&&o.l!==p.len){p.origin-=(o.l-p.len)/2;p.len=o.l}if(o.n)p.names=o.n;if(o.r&&o.r.length)p.rc=o.r}})}catch(e){}
