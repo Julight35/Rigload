@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1930"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1710"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h30 (plan lumière + plan RIG séparés)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h10 (plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 19h30 (plan lumière + plan RIG séparés)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h10 (plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -318,7 +318,7 @@ function loadPdfjs(){
   if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
   if(pdfjsP)return pdfjsP;
   pdfjsP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PJ+'pdf.min.js';
-    sc.onload=async()=>{try{const t=await(await fetch(PJ+'pdf.worker.min.js')).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js'}res(pdfjsLib)};
+    sc.onload=async()=>{try{const t=await(await fetch(PJ+'pdf.worker.min.js')).text();try{if(!window.pdfjsWorker){const w0=document.createElement('script');w0.textContent=t;document.head.appendChild(w0)}}catch(e9){}pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js';if(!window.pdfjsWorker){await new Promise(ok=>{const w=document.createElement('script');w.src=PJ+'pdf.worker.min.js';w.onload=ok;w.onerror=ok;document.head.appendChild(w)})}}res(pdfjsLib)};
     sc.onerror=()=>{pdfjsP=null;rej(new Error('pdfjs'))};document.head.appendChild(sc)});
   return pdfjsP}
 async function pdfText(buf){
@@ -494,7 +494,7 @@ async function aiExtract(o,names,src){
     if(o.blob){const lim=await sm.limits();if(!lim||!lim.images)return{err:'img'};r=await sm.json(P,{images:[o.blob],modelTier:'default'})}
     else r=await sm.json(P+'\n\nTexte du document :\n'+String(o.text||'').slice(0,30000),{modelTier:'default'});
     const nt=normAi(r,src);return Object.keys(nt).length?{nt}:{err:'none'}}catch(e){return{err:(e&&e.code==='not_granted')?'na':'none'}}}
-let PDBG='';
+let PDBG='',PD0='';
 async function pdfRoof(doc){
   const cand=[];PDBG='';let nkg=[];
   for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent(),tx=tc.items.map(y=>y.str).join(' '),f=tx.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -516,7 +516,7 @@ async function noteExtract(doc,t,names){
   try{const rr=await pdfRoof(doc);if(rr){const nt=normAi(rr,'note');if(Object.keys(nt).length)return{nt}}}catch(e){OCRERR=String((e&&e.message)||e).slice(0,100)}
   return x}
 async function readFiles(files,names){
-  let fb=null,txt=null,r=null,plot=null,pdfBad=false,pdfErr=false,mvr=false,nt=null,ai='',imgBad=false;const nm={},bufs={};
+  let fb=null,fbm=null,txt=null,r=null,plot=null,pdfBad=false,pdfErr=false,mvr=false,nt=null,ai='',imgBad=false;const nm={},bufs={};
   for(const f of files){
     if(/\.mvr$/i.test(f.name)){mvr=true;continue}
     if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)){
@@ -526,12 +526,14 @@ async function readFiles(files,names){
     const buf=await f.arrayBuffer(),raw=buf.slice(0);
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
       try{const lib=await loadPdfjs(),doc=await lib.getDocument({data:buf}).promise;let t='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}
-        if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{const mt=await pdfMotors(doc);if(mt){r=mt;nm.rep=f.name;bufs.rep=raw}const pl=await pdfPlot(doc);if(pl&&!mt){plot=pl;nm.plot=f.name;bufs.plot=raw}
+        PDBG='texte '+t.length+' car., '+doc.numPages+' p.';if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{let mt=null;try{mt=await pdfMotors(doc)}catch(e0){PDBG+=' · erreur moteurs : '+String((e0&&e0.message)||e0).slice(0,120)}PDBG+=' · moteurs '+(mt?'oui':'non');let pl=null;try{pl=await pdfPlot(doc)}catch(e1){PDBG+=' · erreur plan : '+String((e1&&e1.message)||e1).slice(0,120)}PDBG+=' · plan '+(pl?'oui':'non');const isL=/light|lumi[eè]re|plot/i.test(f.name)&&!/(^|[^a-z])rig([^a-z]|$)/i.test(f.name);
+          if(mt&&!(isL&&pl)){r=mt;nm.rep=f.name;bufs.rep=raw}else if(mt){fbm={mt,name:f.name,raw}}
+          if(pl&&(!mt||isL)){plot=pl;nm.plot=f.name;bufs.plot=raw}
           else if(pl&&mt){fb={pl,name:f.name,raw}}
-          else if(!mt){const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na'}
+          else if(!mt){PD0=PDBG;const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na';PDBG='erreur lecture PDF : '+String((e&&e.message)||e).slice(0,140)}
     }else{txt=decode(buf);parseCSV(txt);nm.csv=f.name}
   }
-  if(fb&&!plot){plot=fb.pl;nm.plot=fb.name;bufs.plot=fb.raw}
+  if(fbm&&!r){r=fbm.mt;nm.rep=fbm.name;bufs.rep=fbm.raw}if(fb&&!plot){plot=fb.pl;nm.plot=fb.name;bufs.plot=fb.raw}
   return{txt,r,plot,pdfBad,pdfErr,mvr,nm,bufs,nt,ai,imgBad}}
 const B64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)},CH=180000,FP=(p,k,i)=>UP()+'/f_'+p.id+'_'+k+'_'+i;
 async function dropBlob(p,k){if(p._b)delete p._b[k];const n=p.fc&&p.fc[k];if(n&&DB)for(let i=0;i<n;i++)DB.doc(FP(p,k,i)).delete().catch(()=>{});if(p.fc)delete p.fc[k]}
@@ -600,7 +602,7 @@ $('#files').addEventListener('click',async e=>{
   savePs(p);await openP(p.id)});
 function pdfMsg(o){
   if(o.nt)return 'Document lu automatiquement : '+Object.entries(o.nt).map(([n,v])=>v.roof?'capacité du toit ('+v.roof.length+' cas)':esc(n)+' ('+v.pts.length+' moteur'+(v.pts.length>1?'s':'')+')').join(', ')+'. À vérifier.';
-  if(o.nm&&o.nm.note&&!o.nt)return 'Note de calcul « '+esc(o.nm.note)+' » ajoutée au projet (tu peux la consulter). Je n’ai pas pu en lire les points automatiquement'+(PDBG?' ['+esc(PDBG)+']':'')+' : saisis la capacité du toit à la main dans « Capacité du toit par distance ».';
+  if(o.nm&&o.nm.note&&!o.nt)return 'Note de calcul « '+esc(o.nm.note)+' » ajoutée au projet (tu peux la consulter). Je n’ai pas pu en lire les points automatiquement'+((PD0||PDBG)?' ['+esc((PD0?PD0+' · ':'')+PDBG)+']':'')+' : saisis la capacité du toit à la main dans « Capacité du toit par distance ».';
   if(o.imgBad)return 'Impossible de lire cette image'+(IMGERR?' ('+esc(IMGERR)+')':'')+' : essaie un JPG ou un PNG.';
   if(o.nm&&o.nm.img&&!o.pdfBad)return 'Photo ajoutée au projet.'+(o.ai==='na'?' La lecture automatique des points n’est pas disponible ici'+(OCRERR?' ('+esc(OCRERR)+')':'')+' : saisis la capacité du toit à la main dans « Capacité du toit par distance au centre ».':o.ai==='img'?' La lecture automatique des images n’est pas disponible ici : saisis la capacité du toit à la main dans « Capacité du toit par distance au centre ».':' Aucun point moteur lisible n’a été trouvé dessus.');
   if(o.pdfBad&&o.ai)return 'Ce PDF n’est ni le rapport « Rigging Points » ni un plan lumière, et aucun point moteur lisible n’y a été trouvé'+(o.ai==='na'?' (la lecture automatique n’est pas disponible ici).':'.');
@@ -1393,7 +1395,7 @@ function pageHtml(p,n,N){
   const c=calc(p),dt=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
   const cl=esc(cur.client||'—'),pr=esc(cur.name||'—'),pt=esc(cur.presta||'—'),dd=cur.from?fd(cur.from)+(cur.to&&cur.to!==cur.from?' au '+fd(cur.to):''):'—';
   const dsp=dessSp(),dsn=DESS().trim();
-  const cart='<div class="ct"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6mm">'+(dsn?'<span style="font-size:4.4pt;color:#555;white-space:nowrap">DESSINATEUR : <b style="display:inline;font-size:5pt;color:#111">'+esc(dsn)+'</b></span>':'')+logoSvg()+'</div><div style="display:flex;align-items:center;justify-content:space-between;gap:2mm"><div style="min-width:0"><small>Prestation</small><b>'+pr+'</b><small style="margin-top:1mm">Client</small><b style="font-size:9pt">'+cl+'</b></div>'+(clogoOf(cur)?'<img src="'+clogoOf(cur)+'" alt="" style="display:block;max-height:17mm;max-width:45%;object-fit:contain;flex:0 0 auto">':'')+'</div><div><small>Dates</small><b style="font-size:9pt">'+dd+'</b><small style="margin-top:1mm">Lieu</small><b style="font-size:9pt">'+esc(cur.lieu||'—')+'</b></div><div><small>Pont</small><b>'+esc(p.name)+'</b><small style="margin-top:1mm">Édité le '+dt+' · rév. A · page '+n+' / '+N+'</small></div>'+(LOGO_OK(cur.logo)?'<div style="display:flex;align-items:center;justify-content:center"><img src="'+cur.logo+'" alt="" style="display:block;max-width:100%;max-height:17mm;object-fit:contain"></div>':'<div><small>Prestataire</small><b>'+pt+'</b></div>')+'</div>';
+  const cart='<div class="ct"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6mm">'+(dsn?'<span style="font-size:4.4pt;color:#555;white-space:nowrap">DESSINATEUR : <b style="display:inline;font-size:5pt;color:#111">'+esc(dsn)+'</b></span>':'')+logoSvg()+'</div><div style="display:flex;align-items:stretch;justify-content:space-between;gap:2mm"><div style="min-width:0"><small>Prestation</small><b>'+pr+'</b><small style="margin-top:1mm">Client</small><b style="font-size:9pt">'+cl+'</b></div>'+(clogoOf(cur)?'<img src="'+clogoOf(cur)+'" alt="" style="display:block;max-height:12mm;max-width:45%;object-fit:contain;flex:0 0 auto;align-self:flex-end;margin-left:auto">':'')+'</div><div><small>Dates</small><b style="font-size:9pt">'+dd+'</b><small style="margin-top:1mm">Lieu</small><b style="font-size:9pt">'+esc(cur.lieu||'—')+'</b></div><div><small>Pont</small><b>'+esc(p.name)+'</b><small style="margin-top:1mm">Édité le '+dt+' · rév. A · page '+n+' / '+N+'</small></div>'+(LOGO_OK(cur.logo)?'<div style="display:flex;align-items:center;justify-content:center"><img src="'+cur.logo+'" alt="" style="display:block;max-width:100%;max-height:17mm;object-fit:contain"></div>':'<div><small>Prestataire</small><b>'+pt+'</b></div>')+'</div>';
   const ft='<div class="ft"><span>Document à titre indicatif : calcul statique estimé (poutre continue), à faire valider par une personne compétente avant le levage.</span></div>';
   if(c.err)return '<section class="pp"><div class="hd"><span>'+(p.tot?'Descente de charge au sol':'Charges moteurs')+'</span><span>Pont '+esc(p.name)+'</span></div><p>'+esc(c.err)+'</p>'+cart+ft+'</section>';
   const mw=mwP(p),rig=p.leg?0:(+$('#rig').value||0),rf=p.leg?0:(+$('#roof').value||0);
@@ -1509,7 +1511,7 @@ async function fetchClogo(name,st){
 const clSt=w=>m=>{const e=$('#'+w+'_clogo').closest('.f').querySelector('.cl_st');if(e)e.textContent=CLMSG[m]||''};
 async function ensureClogo(p,w){if(!p||p.clogoNo||!nrm(p.client))return;const stale=!!(p.clogo&&p.clogoAuto&&p.clogoV!==3);if(!stale&&clogoOf(p))return;const k=nrm(p.client),u=await fetchClogo(p.client,w?clSt(w):null);if(u&&!p.clogoNo&&nrm(p.client)===k&&(stale||!clogoOf(p))){p.clogo=u;p.clogoAuto=true;p.clogoV=3;savePs(p)}}
 $('#n_client').addEventListener('change',async()=>{if(NCL||NCLNO)return;const v=$('#n_client').value,u=clogoOf({client:v})||await fetchClogo(v,clSt('n'));if(u&&!NCL&&!NCLNO&&$('#n_client').value===v){clSet('n',u);NCLAUTO=true}});
-async function drawCL(x,X,Y,H,MW){const u=clogoOf(cur);if(!u)return;try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});const k=Math.min(H/im.naturalHeight,MW/im.naturalWidth);x.drawImage(im,X,Y+(H-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k)}catch(e){}}
+async function drawCL(x,X,Y,H,MW){const u=clogoOf(cur);if(!u)return;try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});const k=Math.min(H/im.naturalHeight,MW/im.naturalWidth);x.drawImage(im,X+MW-im.naturalWidth*k,Y+H-im.naturalHeight*k,im.naturalWidth*k,im.naturalHeight*k)}catch(e){}}
 function rmParse(t){const m=new Map();String(t||'').split(/\n/).forEach(l=>{const a=l.match(/(\d+(?:[.,]\d+)?)\D+?(\d+(?:[.,]\d+)?)/);if(!a)return;const d=parseFloat(a[1].replace(',','.')),k=parseFloat(a[2].replace(',','.'));if(isFinite(d)&&isFinite(k)&&k>0)m.set(Math.round(Math.abs(d)*100)/100,k)});return[...m.entries()].sort((x,y)=>x[0]-y[0])}
 function rmSave(){try{const c=JSON.parse(ld('cfg')||'{}');delete c.pm;c.nt=NT;sv('cfg',JSON.stringify(c))}catch(e){}try{savePs()}catch(e){}render()}
 $('#rm').addEventListener('toggle',()=>{if(!$('#rm').open)return;const R=NT.__roof&&NT.__roof.src==='manual'&&NT.__roof.roof[0];if(R&&!$('#rm_t').value)$('#rm_t').value=R.pts.map(q=>String(q[0]).replace('.',',')+' = '+q[1]).join('\n')});
@@ -1526,7 +1528,7 @@ async function drawLogo(x,X,Y,W){
   x.fillStyle='#111';x.fillText('RIG ',sx,ty);x.fillStyle='#d7261e';x.fillText('LOAD',sx+w1,ty)}
 async function drawPage(p,n,N){
   const S=6,cv=document.createElement('canvas');cv.width=297*S;cv.height=210*S;const x=cv.getContext('2d');x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,297,210);
-  const T=(s,X,Y,o={})=>{x.font=(o.b?'700 ':'400 ')+((o.s||8)*0.3528)+'px Helvetica,Arial,sans-serif';x.fillStyle=o.c||'#111';x.textAlign=o.a||'left';let t=String(s);if(o.w){while(t.length>1&&x.measureText(t).width>o.w)t=t.slice(0,-1)}x.fillText(t,X,Y)};
+  const T=(s,X,Y,o={})=>{let z=o.s||8;const fn=()=>{x.font=(o.b?'700 ':'400 ')+(z*0.3528)+'px Helvetica,Arial,sans-serif'};fn();let t=String(s);if(o.w){while(z>(o.s||8)*.62&&x.measureText(t).width>o.w){z-=.25;fn()}while(t.length>1&&x.measureText(t).width>o.w)t=t.slice(0,-1)}x.fillStyle=o.c||'#111';x.textAlign=o.a||'left';x.fillText(t,X,Y)};
   const Ln=(x1,y1,x2,y2,w,c)=>{x.strokeStyle=c||'#111';x.lineWidth=w||.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
   const Bx=(X,Y,W,H,w)=>{x.strokeStyle='#111';x.lineWidth=w||.55;x.strokeRect(X,Y,W,H)};
   const wrap=(t,W,sz)=>{x.font=(sz*0.3528)+'px Helvetica,Arial,sans-serif';const o=[];let l='';t.split(' ').forEach(w=>{const m=l?l+' '+w:w;if(x.measureText(m).width>W&&l){o.push(l);l=w}else l=m});if(l)o.push(l);return o};
@@ -1540,7 +1542,7 @@ async function drawPage(p,n,N){
   const cy=172,cx=[7,41,111,166,226,290];Bx(7,cy,283,24);for(let i=1;i<5;i++)Ln(cx[i],cy,cx[i],cy+24,.4);
   await drawLogoBlk(x,cy);
   const lab=(t,X,Y)=>T(t.toUpperCase(),X,Y,{s:6,c:'#555'});
-  lab('Prestation',cx[1]+3,cy+5);const HL=!!clogoOf(cur),TW=HL?36:64;T(pr,cx[1]+3,cy+10.5,{s:10.5,b:1,w:TW});lab('Client',cx[1]+3,cy+15);T(cl,cx[1]+3,cy+20,{s:9,b:1,w:TW});if(HL)await drawCL(x,cx[2]-3-29,cy+3,18,29)
+  lab('Prestation',cx[1]+3,cy+4.5);const HL=!!clogoOf(cur),TW=HL?34:64;T(pr,cx[1]+3,cy+9,{s:10.5,b:1,w:64});lab('Client',cx[1]+3,cy+15);T(cl,cx[1]+3,cy+20,{s:9,b:1,w:TW});if(HL)await drawCL(x,cx[2]-2-30,cy+11,11.5,30)
   if(LOGO_OK(cur.logo))await drawUL(x,cx[4]+3,cy+3,58,18);else{lab('Prestataire',cx[4]+3,cy+5);T(pt,cx[4]+3,cy+10.5,{s:10.5,b:1,w:58})}
   lab('Dates',cx[2]+3,cy+5);T(dd,cx[2]+3,cy+10.5,{s:9,b:1,w:49});lab('Lieu',cx[2]+3,cy+15);T(cur.lieu||'—',cx[2]+3,cy+20,{s:9,b:1,w:49});
   lab('Pont',cx[3]+3,cy+5);T(p.name,cx[3]+3,cy+11,{s:12,b:1,w:54});T('Édité le '+dt+' · rév. A',cx[3]+3,cy+16,{s:6,c:'#555'});T('Page '+n+' / '+N,cx[3]+3,cy+20,{s:6,c:'#555'});
@@ -1590,7 +1592,7 @@ async function drawPage(p,n,N){
 
 async function drawPlan(list,N){
   const S=6,cv=document.createElement('canvas');cv.width=297*S;cv.height=210*S;const x=cv.getContext('2d');x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,297,210);
-  const T=(s,X,Y,o={})=>{x.font=(o.b?'700 ':'400 ')+((o.s||8)*0.3528)+'px Helvetica,Arial,sans-serif';x.fillStyle=o.c||'#111';x.textAlign=o.a||'left';x.fillText(String(s),X,Y)};
+  const T=(s,X,Y,o={})=>{let z=o.s||8;const fn=()=>{x.font=(o.b?'700 ':'400 ')+(z*0.3528)+'px Helvetica,Arial,sans-serif'};fn();let t=String(s);if(o.w){while(z>(o.s||8)*.62&&x.measureText(t).width>o.w){z-=.25;fn()}while(t.length>1&&x.measureText(t).width>o.w)t=t.slice(0,-1)}x.fillStyle=o.c||'#111';x.textAlign=o.a||'left';x.fillText(t,X,Y)};
   const Ln=(x1,y1,x2,y2,w,c)=>{x.strokeStyle=c||'#111';x.lineWidth=w||.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
   const Bx=(X,Y,W,H,w)=>{x.strokeStyle='#111';x.lineWidth=w||.55;x.strokeRect(X,Y,W,H)};
   const dt=new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
@@ -1599,7 +1601,7 @@ async function drawPlan(list,N){
   const cy=172,cx=[7,41,111,166,226,290];Bx(7,cy,283,24);for(let i=1;i<5;i++)Ln(cx[i],cy,cx[i],cy+24,.4);
   await drawLogoBlk(x,cy);
   const lab=(t,X,Y)=>T(t.toUpperCase(),X,Y,{s:6,c:'#555'});
-  lab('Prestation',cx[1]+3,cy+5);const HL=!!clogoOf(cur),TW=HL?36:64;T(pr,cx[1]+3,cy+10.5,{s:10.5,b:1,w:TW});lab('Client',cx[1]+3,cy+15);T(cl,cx[1]+3,cy+20,{s:9,b:1,w:TW});if(HL)await drawCL(x,cx[2]-3-29,cy+3,18,29)
+  lab('Prestation',cx[1]+3,cy+4.5);const HL=!!clogoOf(cur),TW=HL?34:64;T(pr,cx[1]+3,cy+9,{s:10.5,b:1,w:64});lab('Client',cx[1]+3,cy+15);T(cl,cx[1]+3,cy+20,{s:9,b:1,w:TW});if(HL)await drawCL(x,cx[2]-2-30,cy+11,11.5,30)
   if(LOGO_OK(cur.logo))await drawUL(x,cx[4]+3,cy+3,58,18);else{lab('Prestataire',cx[4]+3,cy+5);T(pt,cx[4]+3,cy+10.5,{s:10.5,b:1,w:58})}
   lab('Dates',cx[2]+3,cy+5);T(dd,cx[2]+3,cy+10.5,{s:9,b:1});lab('Lieu',cx[2]+3,cy+15);T(cur.lieu||'—',cx[2]+3,cy+20,{s:9,b:1,w:49});
   lab('Document',cx[3]+3,cy+5);T('Plan général',cx[3]+3,cy+11,{s:12,b:1});T('Édité le '+dt+' · rév. A',cx[3]+3,cy+16,{s:6,c:'#555'});T('Page 1 / '+N,cx[3]+3,cy+20,{s:6,c:'#555'});
@@ -1609,9 +1611,10 @@ async function drawPlan(list,N){
     items.push({p,cr,a0:p.origin,a1:p.origin+p.len,mot:c.R.map((r0,i)=>{const r=r0+(p.leg?0:rig);const yy=(!p.leg&&!p.tot&&p.my&&p.my[i]>0)?p.my[i]:0;return{a:p.origin+c.m[i],r,roof:r+mw,y:yy,dx:yDx(p,i),rya:yLd(c.m[i],yDx(p,i),yy,r+mw)[0],ryb:yLd(c.m[i],yDx(p,i),yy,r+mw)[1],ry:Math.max(...yLd(c.m[i],yDx(p,i),yy,r+mw)),s:status(r,p),nm:(p.names&&p.names[i])||'M'+(i+1)}})})});
   if(!items.length){T('Aucune géométrie disponible pour tracer le plan.',10,40,{s:10});return cv}
   const W=(it,k)=>it.p.axis==='x'?(k?it.cr:it.a0):(k?it.a0:it.cr);
-  const pts=[];items.forEach(it=>{const A=it.p.axis==='x';[it.a0,it.a1].forEach(a=>pts.push(A?[a,it.cr]:[it.cr,a]))});
+  const SPT=(typeof rep!=='undefined'&&rep&&rep.S)?rep.S.filter(o=>o.auto&&isFinite(o.x)&&isFinite(o.y)):[];
+  const pts=[];items.forEach(it=>{const A=it.p.axis==='x';[it.a0,it.a1].forEach(a=>pts.push(A?[a,it.cr]:[it.cr,a]))});SPT.forEach(o=>pts.push([o.x,o.y]));
   const x0=Math.min(...pts.map(q=>q[0])),x1=Math.max(...pts.map(q=>q[0])),y0=Math.min(...pts.map(q=>q[1])),y1=Math.max(...pts.map(q=>q[1]));
-  const AX=7,AY=20,AW=283,AH=146,mg=14,sc=Math.min((AW-2*mg)/Math.max(x1-x0,1),(AH-2*mg)/Math.max(y1-y0,1)),ox=AX+(AW-(x1-x0)*sc)/2,oy=AY+(AH-(y1-y0)*sc)/2;
+  const AX=7,AY=20,AW=209,AH=146,mg=14,sc=Math.min((AW-2*mg)/Math.max(x1-x0,1),(AH-40)/Math.max(y1-y0,1)),ox=AX+(AW-(x1-x0)*sc)/2,oy=AY+13+(AH-40-(y1-y0)*sc)/2;
   const PX=v=>ox+(v-x0)*sc,PY=v=>oy+(y1-v)*sc;
   const cxm0=(x0<=0&&0<=x1)?0:Math.round((x0+x1)/2),cym0=(y0<=0&&0<=y1)?0:Math.round((y0+y1)/2);
   const rd=v=>{const r=Math.round(v*100)/100;return (r>0?'+':'')+r.toFixed(2).replace('.',',').replace('-','−')+' m'};
@@ -1628,14 +1631,38 @@ async function drawPlan(list,N){
     T(q.name,(ax+bx)/2,yy-5.2,{s:7.5,b:1,a:'center'});
     q.items.filter(o=>o.t==='s').forEach(o=>{const px=PX(o.x);x.fillStyle='#d7261e';x.beginPath();x.arc(px,yy,1.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=.3;x.stroke();
       const nm=o.n||'Son',kg=fmt(o.w)+' kg';x.font='700 '+(6.6*0.3528)+'px Helvetica,Arial,sans-serif';const wn=x.measureText(nm).width,wk=x.measureText(kg).width,st=px-(wn+1.4+wk)/2;T(nm,st,yy+4.6,{s:6.6,b:1,c:'#111',a:'left'});T(kg,st+wn+1.4,yy+4.6,{s:6.6,b:1,c:PV.ok,a:'left'});T('X '+rd(o.x-cxm0),px,yy+7.6,{s:5.4,c:'#333',a:'center'})})});
+  const LB=[];
+  SPT.forEach(o=>{const px=PX(o.x),py=PY(o.y),w=aov[o.n]>0?aov[o.n]:0;x.fillStyle='#d7261e';x.beginPath();x.arc(px,py,1.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=.3;x.stroke();LB.push({g:'SON',A:true,px,py,nm:o.n,kg:w>0?fmt(w+mwOf(1000,18))+' kg':'— kg',col:w>0?PV.ok:'#888',wx:o.x,wy:o.y})});
   items.forEach(it=>{const A=it.p.axis==='x';it.mot.forEach(m=>{const col=PV[m.s.cls]||PV.red,ps=m.y?[[m.a+(m.dx||0)-m.y/2,m.nm+'a'],[m.a+(m.dx||0)+m.y/2,m.nm+'b']]:[[m.a,m.nm]];
     if(m.y){const q0=ps[0][0],q1=ps[1][0];Ln(A?PX(q0):PX(it.cr),A?PY(it.cr):PY(q0),A?PX(q1):PX(it.cr),A?PY(it.cr):PY(q1),.35,'#d7261e')}
     ps.forEach(([av,nm],kk)=>{const px=A?PX(av):PX(it.cr),py=A?PY(it.cr):PY(av);
     x.fillStyle='#d7261e';x.beginPath();x.arc(px,py,1.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=.3;x.stroke();
-    let tx=A?px:px+2.6;const ty=A?py+5:py+1,wx=A?av:it.cr,wy=A?it.cr:av;{const kg=fmt(m.y?(kk?m.ryb:m.rya):m.ry)+' kg';x.font='700 '+(6.6*0.3528)+'px Helvetica,Arial,sans-serif';const wn=x.measureText(nm).width,wk=x.measureText(kg).width,tot=wn+1.4+wk,fl=!A&&tx+Math.max(tot,15)>AX+AW-1.5;if(fl)tx=px-2.6;const st=A?tx-tot/2:fl?tx-tot:tx;T(nm,st,ty,{s:6.6,b:1,c:'#111',a:'left'});T(kg,st+wn+1.4,ty,{s:6.6,b:1,c:col,a:'left'})}const al=A?'center':(tx<px?'right':'left');T('X '+rd(wx-cxm0),tx,ty+3.1,{s:5.4,c:'#333',a:al});T('Y '+rd(wy-cym0),tx,ty+6,{s:5.4,c:'#333',a:al})})})});
+    LB.push({g:it.p.name,A,px,py,nm,kg:fmt(m.y?(kk?m.ryb:m.rya):m.ry)+' kg',col,wx:A?av:it.cr,wy:A?it.cr:av})})})});
+  {x.font='700 '+(6.4*0.3528)+'px Helvetica,Arial,sans-serif';const OB=LB.map(l=>({x0:l.px-1.8,x1:l.px+1.8,y0:l.py-1.8,y1:l.py+1.8}));items.forEach(it=>{const A=it.p.axis==='x',nx=A?PX((it.a0+it.a1)/2):PX(it.cr)-2,ny=A?PY(it.cr)-5.2:PY(it.a0)+5;OB.push({x0:nx-6,x1:nx+6,y0:ny-3,y1:ny+1})});
+    const PL=[],HH=3.3,bx0=AX+1,bx1=AX+AW-1,by0=AY+1,by1=AY+AH-9;
+    const hit=r=>OB.some(o=>r.x0<o.x1&&r.x1>o.x0&&r.y0<o.y1&&r.y1>o.y0)||PL.some(o=>r.x0<o.x1+.5&&r.x1>o.x0-.5&&r.y0<o.y1+.3&&r.y1>o.y0-.3),inb=r=>r.x0>=bx0&&r.x1<=bx1&&r.y0>=by0&&r.y1<=by1;
+    LB.slice().sort((a,b)=>a.py-b.py||a.px-b.px).forEach(l=>{x.font='700 '+(6.4*0.3528)+'px Helvetica,Arial,sans-serif';const wn=x.measureText(l.nm).width,wk=x.measureText(l.kg).width,tot=wn+1.2+wk,C=[];
+      const c1={x0:l.px+2.4,y0:l.py-HH/2,k:0},c2={x0:l.px-2.4-tot,y0:l.py-HH/2,k:0},c3={x0:l.px-tot/2,y0:l.py+2.4,k:0},c4={x0:l.px-tot/2,y0:l.py-2.4-HH,k:0};if(l.A)C.push(c3,c4,c1,c2);else C.push(c1,c2,c3,c4);
+      for(let k=1;k<=6;k++){const dy=k*(HH+.6);[1,-1].forEach(sg=>{C.push({x0:l.px+3,y0:l.py+sg*dy-HH/2,k},{x0:l.px-3-tot,y0:l.py+sg*dy-HH/2,k},{x0:l.px-tot/2,y0:l.py+sg*(dy+2)-(sg<0?HH:0),k})})}
+      let best=null;for(const c of C){const r={x0:c.x0,x1:c.x0+tot,y0:c.y0,y1:c.y0+HH};if(inb(r)&&!hit(r)){best={c,r};break}}
+      if(!best){let bs=1e9;for(const c of C){const r={x0:c.x0,x1:c.x0+tot,y0:c.y0,y1:c.y0+HH};const v=(inb(r)?0:50)+[...OB,...PL].filter(o=>r.x0<o.x1&&r.x1>o.x0&&r.y0<o.y1&&r.y1>o.y0).length;if(v<bs){bs=v;best={c,r}}}}
+      const {c,r}=best;PL.push(r);
+      if(c.k){const tx=Math.min(Math.max(l.px,r.x0),r.x1),ty=Math.min(Math.max(l.py,r.y0),r.y1);Ln(l.px,l.py,tx,ty,.25,'#9a9a9a')}
+      const ty=r.y0+HH-.8;T(l.nm,r.x0,ty,{s:6.4,b:1,c:'#111'});T(l.kg,r.x0+wn+1.2,ty,{s:6.4,b:1,c:l.col})});
+    // tableaux de coordonnées (hors plan)
+    const gr=[],gm={};LB.forEach(l=>{if(!gm[l.g]){gm[l.g]={n:l.g==='SON'?'Moteurs son (points libres)':l.g,r:[]};gr.push(gm[l.g])}gm[l.g].r.push(l)});
+    gr.sort((a,b)=>(a.n.startsWith('Moteurs')?1:0)-(b.n.startsWith('Moteurs')?1:0));
+    const nat=(a,b)=>String(a.nm).localeCompare(String(b.nm),'fr',{numeric:true});gr.forEach(g=>g.r.sort(nat));
+    const tot2=gr.reduce((s2,g)=>s2+g.r.length+1,0);let acc=0;const cols=[[],[]];gr.forEach(g=>{(acc<tot2/2?cols[0]:cols[1]).push(g);acc+=g.r.length+1});
+    const RH=Math.min(4.4,(AH-13)/Math.max(tot2,1));
+    [[AX+AW+3,gr]].forEach(([tx0,gs])=>{const tw=290-tx0;Bx(tx0,AY,tw,AH,.3);x.fillStyle='#f0f0f0';x.fillRect(tx0,AY,tw,5.2);Bx(tx0,AY,tw,5.2,.3);
+      T('POINT',tx0+2,AY+3.7,{s:5.6,b:1,c:'#555'});T('X',tx0+tw*.52,AY+3.7,{s:5.6,b:1,c:'#555',a:'right'});T('Y',tx0+tw*.75,AY+3.7,{s:5.6,b:1,c:'#555',a:'right'});T('POIDS',tx0+tw-2,AY+3.7,{s:5.6,b:1,c:'#555',a:'right'});
+      let yy=AY+5.2+RH*.8;gs.forEach(g=>{x.fillStyle='#e9e9e9';x.fillRect(tx0+.3,yy-RH*.75,tw-.6,RH*.95);T(g.n,tx0+2,yy,{s:6,b:1,c:'#111',w:tw-4});yy+=RH;
+        g.r.forEach(l=>{T(l.nm,tx0+2,yy,{s:6.2,b:1,c:'#111'});T(rd(l.wx-cxm0).replace(' m',''),tx0+tw*.52,yy,{s:6,c:'#333',a:'right'});T(rd(l.wy-cym0).replace(' m',''),tx0+tw*.75,yy,{s:6,c:'#333',a:'right'});T(l.kg,tx0+tw-2,yy,{s:6.2,b:1,c:l.col,a:'right'});Ln(tx0+.3,yy+RH*.22,tx0+tw-.3,yy+RH*.22,.1,'#ddd');yy+=RH})});
+      T('X / Y en mètres depuis le centre',tx0+2,AY+AH-2,{s:5.2,c:'#666'})})}
   // légende
-  T('● point d’accroche',AX+3,AY+AH-6,{s:6.5,c:'#d7261e',b:1});T('Poids suspendu au toit par point (kg, moteur compris ; moteur en Y = 2 points, la moitié chacun) · couleur = % de capacité du moteur · X / Y = position en mètres depuis le centre',AX+28,AY+AH-6,{s:6.5,c:'#555'});
-  T('Positions déduites du CSV WYSIWYG et du rapport Rigging Points · coordonnées en mètres, à 2 décimales.',AX+3,AY+AH-2.5,{s:6,c:'#555'});
+  T('● point d’accroche · poids au toit par point (kg, moteur compris)',AX+3,AY+AH-6,{s:5.8,c:'#d7261e',b:1,w:AW-6});
+  T('couleur = % de capacité du moteur · positions déduites du CSV WYSIWYG et du rapport',AX+3,AY+AH-2.5,{s:5.4,c:'#555',w:AW-28});
   return cv}
 function pdfBlob(pg){
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
