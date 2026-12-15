@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1640"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261215-1700"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 16h40 (moteurs du plan PDF, sans points son)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h00 (poids des moteurs son S)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 16h40 (moteurs du plan PDF, sans points son)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h00 (poids des moteurs son S)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -356,7 +356,7 @@ async function pdfMotors(doc){
     const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),lab=[],xy=[];
     for(const it of tc.items){const t=(it.str||'').trim();if(!t||it.transform[1]||it.transform[2])continue;
       const q=vp.convertToViewportPoint(it.transform[4],it.transform[5]);
-      if(/^L\d{1,3}$/.test(t))lab.push([t,q[0],q[1]]);
+      if(/^[LS]\d{1,3}$/.test(t))lab.push([t,q[0],q[1]]);
       else{const m=/^X:\s*(-?\d+(?:\.\d+)?)\s*m\s*,\s*Y:\s*(-?\d+(?:\.\d+)?)\s*m$/.exec(t);if(m)xy.push([+m[1],+m[2],q[0],q[1]])}}
     for(const c of xy){let best=null;for(const l of lab){const dy=c[3]-l[2],dx=Math.abs(c[2]-l[1]);if(dy>0&&dy<20&&dx<30&&(!best||dy+dx<best.s))best={l,s:dy+dx}}
       if(best&&!seen[best.l[0]]){seen[best.l[0]]=1;out.push(best.l[0]+' '+c[0]+' m '+c[1]+' m 0 m 1000kg ? 0 kg')}}}
@@ -372,7 +372,7 @@ function resolveRep(){
     for(const c of C){const a=c.ax==='x'?o.x:o.y,q=c.ax==='x'?o.y:o.x,al=a<c.a0?c.a0-a:a>c.a1?a-c.a1:0,qd=q<c.q0?c.q0-q:q>c.q1?q-c.q1:0;
       if(al>2.5||qd>1.5)continue;const s=al+qd*.5;if(!best||s<best.s)best={c,s}}
     o.pos=best?(best.c.p.base||best.c.p.name):'?'});
-  rep.S.forEach(o=>{if(!o.auto)return;let best=null;
+  rep.S.forEach(o=>{if(1)return;let best=null;
     for(const c of C){const cx=(c.ax==='x'?(c.a0+c.a1)/2:(c.q0+c.q1)/2),cy=(c.ax==='x'?(c.q0+c.q1)/2:(c.a0+c.a1)/2),d=Math.hypot(o.x-cx,o.y-cy);if(!best||d<best.d)best={c,d}}
     o.pos=best?(best.c.p.base||best.c.p.name):''})}
 function patchKey(v){const m=/^(\d+)\.(\d+)$/.exec((v||'').trim());return m?m[1]+'.'+(+m[2]):''}
@@ -765,7 +765,7 @@ function init(p){
 
 function buildPals(){
   pals=[];
-  const it=orphFx.map(f=>({w:f.w,x:f.x,y:f.y,t:'f'})).concat(rep?rep.S.map(o=>({w:aov[o.n]>0?aov[o.n]:o.kg,x:o.x,y:o.y,t:'s',n:o.n,pos:o.pos,kg0:o.kg})):[]);
+  const it=orphFx.map(f=>({w:f.w,x:f.x,y:f.y,t:'f'})).concat(rep?rep.S.filter(o=>!o.auto).map(o=>({w:aov[o.n]>0?aov[o.n]:o.kg,x:o.x,y:o.y,t:'s',n:o.n,pos:o.pos,kg0:o.kg})):[]);
   if(!it.length)return;
   const par=it.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
   for(let i=0;i<it.length;i++)for(let j=0;j<i;j++)
@@ -971,15 +971,23 @@ function result(p){
   return g;
 }
 
+function spHtml(){
+  const SP=rep?rep.S.filter(o=>o.auto):[];if(!SP.length)return '';
+  const mw=mwOf(1000,18),coef=+($('#coef')||{}).value||1;
+  let h='<details class="box" id="spdet" open><summary style="cursor:pointer;font-weight:600;font-size:1.05rem">Moteurs son (S) · '+SP.length+'</summary><p class="mut" style="margin:6px 0">Saisis le poids accroché à chaque point (kg). Le moteur et sa chaîne (≈ '+fmt(mw,0)+' kg) sont ajoutés.</p><table style="margin-top:8px"><tr><th>Point</th><th class="n">Poids accroché</th><th class="n">Total au toit</th><th class="n">Taux</th></tr>';
+  SP.forEach(o=>{const w=aov[o.n]>0?aov[o.n]:0,cap=o.cap||1000,tot=w+mw,pc=w>0?Math.round(w*coef/cap*100):0;
+    h+='<tr><td>'+esc(o.n)+'<div class="mut">X '+fmt(o.x,1)+' m · Y '+fmt(o.y,1)+' m · '+fmt(cap,0)+' kg</div></td><td class="n"><input type="number" class="spw" data-n="'+esc(o.n)+'" value="'+(w||'')+'" placeholder="0" step="1" min="0" inputmode="decimal" style="width:90px"> kg</td><td class="n">'+(w>0?fmt(tot,0)+' kg':'—')+'</td><td class="n'+(pc>100?' bad':'')+'">'+(w>0?pc+' %':'—')+'</td></tr>'});
+  return h+'</table></details>'}
 function palTable(){
-  if(!pals.length){$('#pal').innerHTML='';return}
+  const SPH=spHtml();
+  if(!pals.length){$('#pal').innerHTML=SPH;return}
   let h='<details class="box" id="paldet"'+(window._palOpen?' open':'')+'><summary style="cursor:pointer;font-weight:600;font-size:1.05rem">Palonniers ('+fmt(PL,1)+' m) · '+pals.length+'</summary><table style="margin-top:8px"><tr><th>Palonnier</th><th class="n">Charge</th><th class="n">Sur les ponts</th></tr>';
   pals.forEach(q=>{
     const R=palR(q);
     h+=R?'<tr><td>'+q.name+' · '+q.l.p.name+' et '+q.r.p.name+'<div class="mut">'+R.nf+' projecteurs'+(R.ns?', '+R.ns+' point(s) audio':'')+'</div>'+q.items.filter(o=>o.t==='s').map(o=>'<label class="mut" style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.85rem"><span style="min-width:110px">'+esc(o.n)+(o.pos?' · '+esc(o.pos):'')+'</span><input type="number" class="aw" data-n="'+esc(o.n)+'" value="'+(Math.round(o.w*10)/10)+'" step="1" min="0" inputmode="decimal" style="width:90px"> kg</label>').join('')+'</td><td class="n">'+fmt(R.W,0)+' kg</td><td class="n">'+fmt(R.Rl,0)+' / '+fmt(R.Rr,0)+' kg</td></tr>'
       :'<tr><td>'+q.name+'<div class="bad">Pas de pont d’appui trouvé de chaque côté</div></td><td class="n">—</td><td class="n">—</td></tr>';
   });
-  $('#pal').innerHTML=h+'</table></details>';
+  $('#pal').innerHTML=h+'</table></details>'+SPH;
 }
 
 const CAPS=[[250,'250 kg'],[500,'500 kg'],[1000,'1000 kg'],[1000,'1000 kg \u00b7 Liftket D8+','d8p'],[2000,'2000 kg']];
@@ -1927,6 +1935,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   if(tr){msg('Ouverture de LED Mapper…');Promise.race([rlSnap(tr),new Promise(r=>setTimeout(r,12000))]).then(go,go)}else setTimeout(go,0)});
 
 // ---- Poids des points audio (palonniers) ----
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('spw'))return;const v=parseFloat(String(t.value).replace(',','.'));if(v>0)aov[t.dataset.n]=v;else delete aov[t.dataset.n];saveCfg();setTimeout(render,0)});
 (function(){const upd=(n,v)=>{if(v>0)AW[n]=v;else delete AW[n];pals.forEach(q=>q.items.forEach(o=>{if(o.t==='s'&&o.n===n)o.w=AW[n]>0?AW[n]:o.kg0}));saveCfg();render()};
  document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('aw'))return;upd(t.dataset.n,parseFloat(String(t.value).replace(',','.')))});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-awr]');if(b)upd(b.dataset.awr,0)});
