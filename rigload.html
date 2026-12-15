@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h40 (« Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h55 (PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h40 (« Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 15 déc. 17h55 (PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -1528,7 +1528,7 @@ async function drawLogo(x,X,Y,W){
   x.font='700 '+(9.5*0.3528)+'px Helvetica,Arial,sans-serif';x.textAlign='left';const w1=x.measureText('RIG ').width,w2=x.measureText('LOAD').width,sx=X+W/2-(w1+w2)/2,ty=Y+W*68/160+4.6;
   x.fillStyle='#111';x.fillText('RIG ',sx,ty);x.fillStyle='#d7261e';x.fillText('LOAD',sx+w1,ty)}
 async function drawPage(p,n,N){
-  const S=6,cv=document.createElement('canvas');cv.width=297*S;cv.height=210*S;const x=cv.getContext('2d');x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,297,210);
+  const S=6,cv=document.createElement('canvas');cv.width=297*S;cv.height=210*S;const x=vctx(cv);x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,297,210);
   const T=(s,X,Y,o={})=>{let z=o.s||8;const fn=()=>{x.font=(o.b?'700 ':'400 ')+(z*0.3528)+'px Helvetica,Arial,sans-serif'};fn();let t=String(s);if(o.w){while(z>(o.s||8)*.62&&x.measureText(t).width>o.w){z-=.25;fn()}while(t.length>1&&x.measureText(t).width>o.w)t=t.slice(0,-1)}x.fillStyle=o.c||'#111';x.textAlign=o.a||'left';x.fillText(t,X,Y)};
   const Ln=(x1,y1,x2,y2,w,c)=>{x.strokeStyle=c||'#111';x.lineWidth=w||.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
   const Bx=(X,Y,W,H,w)=>{x.strokeStyle='#111';x.lineWidth=w||.55;x.strokeRect(X,Y,W,H)};
@@ -1592,7 +1592,7 @@ async function drawPage(p,n,N){
   return cv}
 
 async function drawPlan(list,N){
-  const S=6,cv=document.createElement('canvas');cv.width=297*S;cv.height=210*S;const x=cv.getContext('2d');x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,297,210);
+  const S=6,cv=document.createElement('canvas');cv.width=297*S;cv.height=210*S;const x=vctx(cv);x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,297,210);
   const T=(s,X,Y,o={})=>{let z=o.s||8;const fn=()=>{x.font=(o.b?'700 ':'400 ')+(z*0.3528)+'px Helvetica,Arial,sans-serif'};fn();let t=String(s);if(o.w){while(z>(o.s||8)*.62&&x.measureText(t).width>o.w){z-=.25;fn()}while(t.length>1&&x.measureText(t).width>o.w)t=t.slice(0,-1)}x.fillStyle=o.c||'#111';x.textAlign=o.a||'left';x.fillText(t,X,Y)};
   const Ln=(x1,y1,x2,y2,w,c)=>{x.strokeStyle=c||'#111';x.lineWidth=w||.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
   const Bx=(X,Y,W,H,w)=>{x.strokeStyle='#111';x.lineWidth=w||.55;x.strokeRect(X,Y,W,H)};
@@ -1665,6 +1665,57 @@ async function drawPlan(list,N){
   T('● point d’accroche · poids au toit par point (kg, moteur compris)',AX+3,AY+AH-6,{s:5.8,c:'#d7261e',b:1,w:AW-6});
   T('couleur = % de capacité du moteur · positions déduites du CSV WYSIWYG et du rapport',AX+3,AY+AH-2.5,{s:5.4,c:'#555',w:AW-28});
   return cv}
+function vctx(cv){
+  const r=cv.getContext('2d'),ops=[],o={ops,canvas:cv};cv._v=ops;
+  ['fillStyle','strokeStyle','lineWidth','font','textAlign','lineCap','textBaseline','globalAlpha','globalCompositeOperation'].forEach(k=>Object.defineProperty(o,k,{get:()=>r[k],set:v=>{r[k]=v}}));
+  const snap=()=>({fs:r.fillStyle,ss:r.strokeStyle,lw:r.lineWidth,f:r.font,ta:r.textAlign,lc:r.lineCap});
+  ['scale','save','restore','beginPath','moveTo','lineTo','rect','clip','fill','stroke','arc','fillRect','strokeRect','fillText','drawImage'].forEach(m=>{
+    o[m]=function(...a){const e={m,a,s:snap()};if(m==='fillText')e.tw=r.measureText(String(a[0])).width;ops.push(e);return r[m](...a)}});
+  o.measureText=s=>r.measureText(s);
+  return o}
+function pdfBlobV(pages){
+  const enc=new TextEncoder(),K=841.89/297,H=595.28,f3=v=>(+v).toFixed(3);
+  const hexc=s=>{const m={8211:150,8212:151,8216:145,8217:146,8220:147,8221:148,8226:149,9679:149,8230:133,8364:128,339:156,338:140,8722:150,8594:62,8776:126,160:32,8239:32,8201:32,8202:32,8199:32,8200:32,8195:32,8194:32};let h='';for(const ch of String(s)){let c=ch.codePointAt(0);if(m[c]!==undefined)c=m[c];else if(c>255)c=63;h+=(c<16?'0':'')+c.toString(16)}return h};
+  const col=v=>{v=String(v||'#000').trim();let m,r=0,g=0,b=0;if(m=/^#([0-9a-f]{3})$/i.exec(v)){r=parseInt(m[1][0]+m[1][0],16);g=parseInt(m[1][1]+m[1][1],16);b=parseInt(m[1][2]+m[1][2],16)}else if(m=/^#([0-9a-f]{6})/i.exec(v)){r=parseInt(m[1].slice(0,2),16);g=parseInt(m[1].slice(2,4),16);b=parseInt(m[1].slice(4,6),16)}else if(m=/^rgba?\(([^)]*)\)/i.exec(v)){const q=m[1].split(',').map(parseFloat);r=q[0]||0;g=q[1]||0;b=q[2]||0}return f3(r/255)+' '+f3(g/255)+' '+f3(b/255)};
+  const built=pages.map(pg=>{
+    const imgs=[],imap=new Map;let c='',P='',has=false;
+    const X=v=>f3(v*K),Y=v=>f3(H-v*K);
+    for(const o of pg.v){const a=o.a,s=o.s;
+      switch(o.m){
+        case 'save':c+='q\n';break;
+        case 'restore':c+='Q\n';break;
+        case 'beginPath':P='';has=false;break;
+        case 'moveTo':P+=X(a[0])+' '+Y(a[1])+' m\n';has=true;break;
+        case 'lineTo':P+=X(a[0])+' '+Y(a[1])+(has?' l\n':' m\n');has=true;break;
+        case 'rect':P+=X(a[0])+' '+Y(a[1]+a[3])+' '+f3(a[2]*K)+' '+f3(a[3]*K)+' re\n';has=false;break;
+        case 'arc':{const cx=a[0],cy=a[1],rr=a[2],a0=a[3],sw=Math.min(a[4]-a[3],2*Math.PI),n=Math.max(8,Math.ceil(Math.abs(sw)/(2*Math.PI)*28));for(let i=0;i<=n;i++){const t=a0+sw*i/n;P+=X(cx+rr*Math.cos(t))+' '+Y(cy+rr*Math.sin(t))+((i===0&&!has)?' m\n':' l\n')}has=true;break}
+        case 'fill':c+=col(s.fs)+' rg\n'+P+'f\n';break;
+        case 'stroke':c+=col(s.ss)+' RG '+f3(s.lw*K)+' w '+(s.lc==='round'?1:s.lc==='square'?2:0)+' J\n'+P+'S\n';break;
+        case 'clip':c+=P+'W n\n';break;
+        case 'fillRect':c+=col(s.fs)+' rg '+X(a[0])+' '+Y(a[1]+a[3])+' '+f3(a[2]*K)+' '+f3(a[3]*K)+' re f\n';break;
+        case 'strokeRect':c+=col(s.ss)+' RG '+f3(s.lw*K)+' w 0 J '+X(a[0])+' '+Y(a[1]+a[3])+' '+f3(a[2]*K)+' '+f3(a[3]*K)+' re S\n';break;
+        case 'fillText':{const t=String(a[0]);if(!t)break;const m=/([\d.]+)px/.exec(s.f),bold=/\bbold\b|\b[6-9]00\b/.test(s.f),sz=m?parseFloat(m[1]):3;let x0=a[1];if(s.ta==='center')x0-=o.tw/2;else if(s.ta==='right'||s.ta==='end')x0-=o.tw;
+          c+='BT /'+(bold?'F2':'F1')+' '+f3(sz*K)+' Tf '+col(s.fs)+' rg 1 0 0 1 '+X(x0)+' '+Y(a[2])+' Tm <'+hexc(t)+'> Tj ET\n';break}
+        case 'drawImage':{try{const im=a[0];let id=imap.get(im);if(id===undefined){const w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height,k=Math.min(1,2400/Math.max(w0,h0)),cw=Math.max(1,Math.round(w0*k)),ch=Math.max(1,Math.round(h0*k)),tc=document.createElement('canvas');tc.width=cw;tc.height=ch;const t=tc.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,cw,ch);t.drawImage(im,0,0,cw,ch);const u=atob(tc.toDataURL('image/jpeg',.95).split(',')[1]),b=new Uint8Array(u.length);for(let i=0;i<u.length;i++)b[i]=u.charCodeAt(i);imgs.push({b,w:cw,h:ch});id=imgs.length-1;imap.set(im,id)}
+          c+='q '+f3(a[3]*K)+' 0 0 '+f3(a[4]*K)+' '+X(a[1])+' '+Y(a[2]+a[4])+' cm /Im'+id+' Do Q\n'}catch(e){}break}
+      }}
+    return{c,imgs}});
+  const parts=[],offs=[];let len=0;const add=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+  const obj=(id,f)=>{offs[id]=len;add(id+' 0 obj\n');f();add('\nendobj\n')};
+  let nid=5;const ids=built.map(b=>{const p=nid;nid+=2+b.imgs.length;return p});
+  add('%PDF-1.4\n');
+  obj(1,()=>add('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>add('<</Type/Pages/Count '+built.length+'/Kids['+ids.map(i=>i+' 0 R').join(' ')+']>>'));
+  obj(3,()=>add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'));
+  obj(4,()=>add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'));
+  built.forEach((b,i)=>{const p=ids[i],cb=enc.encode(b.c);
+    obj(p,()=>add('<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>'+(b.imgs.length?'/XObject<<'+b.imgs.map((_,j)=>'/Im'+j+' '+(p+2+j)+' 0 R').join(' ')+'>>':'')+'>>/Contents '+(p+1)+' 0 R>>'));
+    obj(p+1,()=>{add('<</Length '+cb.length+'>>\nstream\n');add(cb);add('\nendstream')});
+    b.imgs.forEach((q,j)=>obj(p+2+j,()=>{add('<</Type/XObject/Subtype/Image/Width '+q.w+'/Height '+q.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+q.b.length+'>>\nstream\n');add(q.b);add('\nendstream')}))});
+  const xr=len;add('xref\n0 '+nid+'\n0000000000 65535 f \n');for(let i=1;i<nid;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<</Size '+nid+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'})}
+
 function pdfBlob(pg){
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const add=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
@@ -1686,10 +1737,10 @@ async function printProject(pm){
   const btn=$('#print');btn.disabled=true;msg('Création du PDF…');
   try{
     const pg=[],cvs=[],plan=!cur.man&&list.some(q=>q.axis&&q.fx&&q.fx.length),mode=pm||'all',doPlan=plan&&mode!=='ponts',doPonts=!(plan&&mode==='plan'),off=(doPlan&&doPonts)?1:0,tot=(doPlan?1:0)+(doPonts?list.length:0);
-    const push=cv=>{const u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height});cvs.push(cv)};
+    const push=cv=>{const u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height,v:cv._v});cvs.push(cv)};
     if(doPlan)push(await drawPlan(list,tot));
-    for(let i=0;doPonts&&i<list.length;i++){const cv=await drawPage(list[i],i+1+off,tot),u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height});cvs.push(cv)}
-    const blob=pdfBlob(pg),nm=((cur.name||'projet').replace(/[^\wÀ-ſ-]+/g,'_'))+'_charges-moteurs.pdf';
+    for(let i=0;doPonts&&i<list.length;i++){const cv=await drawPage(list[i],i+1+off,tot),u=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(u.length);for(let k=0;k<u.length;k++)b[k]=u.charCodeAt(k);pg.push({b,w:cv.width,h:cv.height,v:cv._v});cvs.push(cv)}
+    let blob;try{blob=pg.every(q=>q.v)?pdfBlobV(pg):pdfBlob(pg)}catch(eV){blob=pdfBlob(pg)}const nm=((cur.name||'projet').replace(/[^\wÀ-ſ-]+/g,'_'))+'_charges-moteurs.pdf';
     vBlob=blob;vName=nm;$('#vtitle').textContent=nm+' \u2014 clique sur \u00ab T\u00e9l\u00e9charger \u00bb pour l\u2019enregistrer';
     const body=$('#vbody');body.innerHTML='';cvs.forEach(cv=>{cv.style.cssText='display:block;margin:8px auto;background:#fff;width:min(100%,1200px);height:auto;box-shadow:0 1px 6px #0006';body.appendChild(cv)});
     $('#viewer').hidden=false;document.body.style.overflow='hidden';msg('')}
