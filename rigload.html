@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rig Load</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261222-1546"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="IMG_3783.png"><link rel="icon" type="image/png" href="IMG_3784.png"><meta name="rl-version" content="20261222-1656"><meta name="theme-color" content="#13171b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rig Load"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#1b2127;--mut:#59646e;--line:#d3d9de;--ok:#1d7a4b;--warn:#a85f00;--bad:#b3261e;--acc:#d7261e;--red:#d7261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mut:#9aa6b0;--line:#34404a;--ok:#5fd09a;--warn:#f0a64a;--bad:#ff8f86;--acc:#ff4d43;--red:#ff4d43}}
@@ -160,7 +160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="gate">
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 22 déc. 15h46 (grill rigide sur ses 9 moteurs, 2 ponts latéraux, moteurs sur plans tournés, moteurs hors emprise rattachés au pont le plus proche, marge basse réduite, nom + poids empilés, PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 14px">Édité par Julien TROCHU · propulsé par Claude · version du 22 déc. 16h56</p>
 <p style="margin:0 0 18px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <div class="box">
   <p id="g_status" class="mut" style="margin:0 0 10px">Vérification de ta connexion…</p>
@@ -174,7 +174,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc,#4da3ff);width:18p
 <main id="home" hidden>
 <p style="margin:0 0 8px"><a class="btn2" href="index.html" style="padding:6px 12px;font-size:.9rem;display:inline-block;text-decoration:none">⌂ Accueil</a></p>
 <div class="brand"><span class="lgs"></span><h1><span>RIG</span> <b>LOAD</b></h1></div>
-<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 22 déc. 15h46 (grill rigide sur ses 9 moteurs, 2 ponts latéraux, moteurs sur plans tournés, moteurs hors emprise rattachés au pont le plus proche, marge basse réduite, nom + poids empilés, PDF vectoriel + « Enregistrer sous » sur PC, plan allégé, un seul tableau + tableaux X/Y, points S1–S4 sur le plan + plan lumière / rig distingués + étiquettes moteurs + logo client)</p>
+<p class="mut" style="margin:0 0 10px">Édité par Julien TROCHU · propulsé par Claude · version du 22 déc. 16h56</p>
 <p style="margin:0 0 16px;font-size:1.02rem">Apporte ton plan de feu en <b>PDF</b>, ton export <b>CSV</b> et n’oublie pas la page <b>Rigging</b> : RigLoad calcule la descente de charge de chaque moteur, pont par pont.</p>
 <p style="text-align:right;margin:0 0 6px" hidden><button id="logout" type="button" class="btn2">Se déconnecter</button></p>
 <p class="mut" id="sync"></p><p class="mut" id="acct" hidden>Tes projets sont enregistrés dans ce navigateur, sur cet appareil : personne d’autre ne les voit. Pense à les sauvegarder avec « Exporter mes projets » pour ne rien perdre ou les retrouver sur un autre appareil.</p>
@@ -305,7 +305,9 @@ function parseCSV(t){
 function parseReport(t){
   const L=[],S=[],re=/([LS]\d+)\s+(-?\d+(?:\.\d+)?)\s*m\s+(-?\d+(?:\.\d+)?)\s*m\s+(-?\d+(?:\.\d+)?)\s*m\s+(\S+)\s+([^\n\r]*?)\s+(-?\d+(?:\.\d+)?)\s*kg/g;let m;
   while((m=re.exec(t))){const o={n:m[1],x:+m[2],y:+m[3],kg:+m[7],pos:m[6].trim()};if(o.pos==='?')o.auto=1;(m[1][0]==='L'?L:S).push(o)}
-  return L.length||S.length?{L,S}:null;
+  const Z=[],rz=/^SON\s+(\S+)\s+(\d+)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s*$/gm;let mz;while((mz=rz.exec(t)))Z.push({model:mz[1].replace(/_/g,' '),n:+mz[2],x:+mz[3],y:+mz[4]});
+  const G=[],rg=/^GRL\s+(\S+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$/gm;let mg;while((mg=rg.exec(t)))G.push({t:mg[1],x0:+mg[2],y0:+mg[3],x1:+mg[4],y1:+mg[5]});
+  return L.length||S.length?{L,S,Z,G}:null;
 }
 let LASTR=false;
 function motSum(){if(!LASTR||!rep)return '';const P=Object.values(ponts).filter(p=>p.names&&p.names.some(Boolean)),bad=rep.L.filter(o=>o.auto&&o.pos==='?').map(o=>o.n);
@@ -365,19 +367,90 @@ async function pdfPlot(doc){
     const B2=scan(H,W,W,1,0.18*W,0.95*W),BV=scan(W,H,1,W,0.06*W,0.95*H);
     if(B2.length>=2)pages.push({k,labels,bands:B2,bandsV:BV})}
   return pages.length?JSON.stringify(pages):null}
+// analyse raster du grill : renvoie [{t,x0,y0,x1,y1}] en mètres (repère du CSV)
+async function grillScan(pg,pr,GM){
+  const fit=(u,v,w)=>{const n=u.length,sx=u.reduce((a,b)=>a+b,0),sy=v.reduce((a,b)=>a+b,0),sw=w.reduce((a,b)=>a+b,0),sxx=u.reduce((a,b)=>a+b*b,0),sxy=u.reduce((a,b,k)=>a+b*v[k],0),syy=v.reduce((a,b)=>a+b*b,0),sxw=u.reduce((a,b,k)=>a+b*w[k],0),syw=v.reduce((a,b,k)=>a+b*w[k],0);
+    return solveLin([[n,sx,sy],[sx,sxx,sxy],[sy,sxy,syy]],[sw,sxw,syw])};
+  const fx=fit(pr.map(c=>c[0]),pr.map(c=>c[1]),pr.map(c=>c[2])),fy=fit(pr.map(c=>c[0]),pr.map(c=>c[1]),pr.map(c=>c[3]));
+  if(!fx||!fy)return null;
+  const mxs=GM.map(o=>o.x),mys=GM.map(o=>o.y),minx=Math.min(...mxs),maxx=Math.max(...mxs),miny=Math.min(...mys),maxy=Math.max(...mys);
+  const X0=minx-1.5,X1=maxx+1.5,Y0=miny-1.5,Y1=maxy+1.5,res=0.05,nx=Math.round((X1-X0)/res),ny=Math.round((Y1-Y0)/res);
+  const qpt=(X,Y)=>[fx[0]+fx[1]*X+fx[2]*Y,fy[0]+fy[1]*X+fy[2]*Y],v1=pg.getViewport({scale:1});
+  let F=null,dbg='';
+  for(const S of (window.GSC||[1.5,1])){
+    try{const cw=Math.ceil(v1.width*S),ch=Math.ceil(v1.height*S);
+      const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,cw,ch);
+      await pg.render({canvasContext:cx,viewport:pg.getViewport({scale:S})}).promise;
+      const d=cx.getImageData(0,0,cw,ch).data,G=new Uint8Array(nx*ny);let ng=0,nn=0;
+      for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=qpt(X0+i*res,Y1-j*res),px=Math.round(q[0]*S),py=Math.round(q[1]*S);
+        if(px>=0&&py>=0&&px<cw&&py<ch){const o=(py*cw+px)*4,r=d[o],g=d[o+1],b=d[o+2];if(r<250||g<250||b<250)nn++;if(Math.abs(r-g)<24&&Math.abs(g-b)<24&&r>=60&&r<236){G[j*nx+i]=1;ng++}}}
+      dbg+=(dbg?' ; ':'')+'S='+S+' ('+cw+'×'+ch+') gris '+Math.round(ng/(nx*ny)*100)+' % non blanc '+Math.round(nn/(nx*ny)*100)+' %';
+      if(ng/(nx*ny)>=0.01){F=G;break}}catch(e){dbg+=(dbg?' ; ':'')+'S='+S+' erreur '+String((e&&e.message)||e).slice(0,60)}}
+  window.GDBG='rendu '+dbg;if(!F)return null;
+  const runs=(get,nA,gap,minR)=>{const o=[];let s=-1,pv=-1;for(let a=0;a<nA;a++)if(get(a)){if(s<0)s=a;else if(a-pv>gap){if(pv-s+1>=minR)o.push([s,pv]);s=a}pv=a}if(s>=0&&pv-s+1>=minR)o.push([s,pv]);return o};
+  const bands=(get,nB,nA,minR,gap,tol)=>{const out=[];let act=[];
+    for(let b=0;b<nB;b++){const R=runs(a=>get(b,a),nA,gap,minR),nw=[];
+      for(const [a0,a1] of R){let m=act.find(bd=>bd.b1===b-1&&Math.abs(bd.a0-a0)<=tol&&Math.abs(bd.a1-a1)<=tol);
+        if(m){m.b1=b;m.A0.push(a0);m.A1.push(a1)}else m={b0:b,b1:b,a0,a1,A0:[a0],A1:[a1]};nw.push(m)}
+      act.forEach(bd=>{if(!nw.includes(bd))out.push(bd)});act=nw}
+    return out.concat(act)};
+  const med=a=>{a=a.slice().sort((p,q)=>p-q);return a[a.length>>1]};
+  // H : lignes (j) ; V : colonnes (i)
+  const Hb=bands((j,i)=>F[j*nx+i],ny,nx,Math.round(2/res),Math.round(.5/res),6).map(b=>({c0:Y1-b.b1*res,c1:Y1-b.b0*res,a0:X0+med(b.A0)*res,a1:X0+med(b.A1)*res}));
+  const Vb=bands((i,j)=>F[j*nx+i],nx,ny,Math.round(1.5/res),Math.round(.5/res),6).map(b=>({c0:X0+b.b0*res,c1:X0+b.b1*res,a0:Y1-med(b.A1)*res,a1:Y1-med(b.A0)*res}));
+  // fusion des bandes voisines (même plage) = une seule poutre
+  const merge=B=>{B.sort((p,q)=>p.c0-q.c0);const o=[];for(const b of B){const m=o.find(u=>b.c0-u.c1<=0.12&&Math.min(u.a1,b.a1)-Math.max(u.a0,b.a0)>0.5*Math.min(u.a1-u.a0,b.a1-b.a0));
+      if(m){m.c1=Math.max(m.c1,b.c1);m.a0=Math.min(m.a0,b.a0);m.a1=Math.max(m.a1,b.a1)}else o.push(Object.assign({},b))}return o};
+  const V=merge(Vb),H=merge(Hb),thk=b=>b.c1-b.c0+res,ctr=b=>(b.c0+b.c1)/2;
+  const cl=a=>{const r=[];a.slice().sort((p,q)=>p-q).forEach(v=>{if(!r.some(u=>Math.abs(u-v)<=0.3))r.push(v)});return r},cxs=cl(mxs),cys=cl(mys);
+  const near=(a,v)=>a.reduce((b,u)=>Math.abs(u-v)<Math.abs(b-v)?u:b,a[0]);
+  const dX=V.filter(b=>thk(b)>=0.5&&b.a1-b.a0>3).map(b=>ctr(b)-near(cxs,ctr(b))).filter(v=>Math.abs(v)<1.2),sX=dX.length?med(dX):0;
+  const dY=[];cys.forEach(y=>{const c=H.filter(b=>b.a1-b.a0>8&&thk(b)>=0.15&&ctr(b)>=y-0.3&&ctr(b)<=y+1.2).sort((p,q)=>thk(q)-thk(p))[0];if(c)dY.push(ctr(c)-y)});const sY=dY.length?med(dY):0;
+  const segs=[],ex=0.3,gx0=minx-ex,gx1=maxx+ex,gy0=miny-ex,gy1=maxy+ex;
+  cys.forEach(y=>segs.push({t:'T500',x0:gx0,y0:y,x1:gx1,y1:y}));cxs.forEach(x=>segs.push({t:'T500',x0:x,y0:gy0,x1:x,y1:gy1}));
+  V.forEach(b=>{const x=ctr(b)-sX,t=thk(b);if(t>=0.5||b.a1-b.a0<1.5||x<gx0||x>gx1)return;if(cxs.some(u=>Math.abs(u-x)<0.6))return;
+    const y0=Math.max(gy0,b.a0-sY),y1=Math.min(gy1,b.a1-sY);if(y1-y0<1.5)return;segs.push({t:t>=0.33?'H40V':'H30D',x0:x,y0,x1:x,y1})});
+  H.forEach(b=>{const y=ctr(b)-sY,t=thk(b);if(t>0.2||b.a1-b.a0<3||y<gy0||y>gy1)return;if(cys.some(u=>Math.abs(u-y)<0.8))return;
+    const x0=Math.max(gx0,b.a0-sX),x1=Math.min(gx1,b.a1-sX);if(x1-x0<3)return;if(segs.some(q=>q.t==='TUBE'&&Math.abs(q.y0-y)<0.12))return;segs.push({t:'TUBE',x0:Math.min(...cxs),y0:y,x1:Math.max(...cxs),y1:y})});
+  window.GDBG+=' · poutres détectées V '+V.length+' / H '+H.length;
+  const R0=segs.map(s=>({t:s.t,x0:Math.round(s.x0*100)/100,y0:Math.round(s.y0*100)/100,x1:Math.round(s.x1*100)/100,y1:Math.round(s.y1*100)/100}));R0.sc=Math.max(Math.hypot(fx[1],fy[1]),Math.hypot(fx[2],fy[2]));R0.dbg=window.GDBG;return R0}
 async function pdfMotors(doc){
-  const seen={},out=[],XYR=/X:\s*(-?\d+(?:\.\d+)?)\s*m\s*,?\s*Y:\s*(-?\d+(?:\.\d+)?)\s*m/;
+  let grl=null;const grlC=[],seen={},out=[],zs=[],XYR=/X:\s*(-?\d+(?:\.\d+)?)\s*m\s*,?\s*Y:\s*(-?\d+(?:\.\d+)?)\s*m/;
+  const MN=[];try{Object.values(SPK).forEach(a=>a.forEach(e=>MN.push(e[0])))}catch(e){}
+  const SNDRE=MN.length?new RegExp('^(\\d{1,2})\\s*[x×]?\\s*('+MN.sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|')+')$','i'):null;
   for(let i=1;i<=doc.numPages;i++){
-    const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),lab=[],xy=[],its=tc.items.filter(it=>it&&typeof it.str==='string'&&it.transform);
-    const rot=it=>Math.abs(it.transform[1])>0.1*Math.abs(it.transform[0]||1)+0.01;
+    const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent(),lab=[],xy=[],snd=[],its=tc.items.filter(it=>it&&typeof it.str==='string'&&it.transform);
     for(let k=0;k<its.length;k++){const it=its[k],t=it.str.trim();if(!t)continue;
       const q=vp.convertToViewportPoint(it.transform[4],it.transform[5]);
+      const ms=SNDRE&&SNDRE.exec(t);if(ms){const h=Math.hypot(it.transform[0],it.transform[1])||1,w=(it.width||0)/2,qc=vp.convertToViewportPoint(it.transform[4]+w*it.transform[0]/h,it.transform[5]+w*it.transform[1]/h);snd.push({n:+ms[1],model:MN.find(m=>m.toLowerCase()===ms[2].toLowerCase())||ms[2],qx:qc[0],qy:qc[1]})}
       const ml=/(?:^|[\s,;])([LS]\d{1,3})(?=$|[\s,;])/.exec(t);if(ml)lab.push([ml[1],q[0],q[1]]);
       if(/X:/.test(t)){let z=t,j=k;while(!XYR.test(z)&&j<k+3&&j+1<its.length){j++;z+=' '+its[j].str}
         const m=XYR.exec(z);if(m)xy.push([+m[1],+m[2],q[0],q[1]])}}
+    const pr=[];
     for(const c of xy){let best=null;for(const l of lab){const dy=c[3]-l[2],dx=Math.abs(c[2]-l[1]);if(dy>-1&&dy<30&&dx<35&&(!best||dy+dx<best.s))best={l,s:dy+dx}}
-      if(best&&!seen[best.l[0]]){seen[best.l[0]]=1;out.push(best.l[0]+' '+c[0]+' m '+c[1]+' m 0 m 1000kg ? 0 kg')}}}
-  return out.length>=2?out.join('\n'):null}
+      if(best)pr.push(c);
+      if(best&&!seen[best.l[0]]){seen[best.l[0]]=1;out.push(best.l[0]+' '+c[0]+' m '+c[1]+' m 0 m 1000kg ? 0 kg')}}
+    if(pr.length<xy.length){const kn=out.map(l=>l.split(' ')).map(a=>[+a[1],+a[3]]);xy.forEach(c=>{if(!pr.includes(c)&&kn.some(k=>Math.abs(k[0]-c[0])<0.15&&Math.abs(k[1]-c[1])<0.15))pr.push(c)})}
+    (window.GPG=window.GPG||[]).push('p.'+i+': '+pr.length+' moteurs/'+xy.length+' coord.');if(pr.length>=6){try{const nr=(a,b)=>Math.abs(a-b)<=0.3,GM=pr.filter(c=>pr.filter(q=>nr(q[0],c[0])).length>=3&&pr.filter(q=>nr(q[1],c[1])).length>=3).map(c=>({x:c[0],y:c[1]})),cc=(a)=>{const r=[];a.forEach(v=>{if(!r.some(u=>nr(u,v)))r.push(v)});return r.length};
+      if(GM.length>=6&&cc(GM.map(o=>o.x))>=3&&cc(GM.map(o=>o.y))>=3){const sg=await grillScan(pg,pr,GM);if(sg&&sg.length){sg.pg=i;grlC.push(sg)}}}catch(eg){}}
+    if(snd.length&&pr.length>=3){   // étiquettes « 8 CS10 » : position réelle déduite des moteurs de la même page
+      const sp=a=>Math.max(...a)-Math.min(...a),qxs=pr.map(c=>c[2]),qys=pr.map(c=>c[3]),Xs=pr.map(c=>c[0]),Ys=pr.map(c=>c[1]);
+      const fit=(u,v,w)=>{const n=u.length,sx=u.reduce((a,b)=>a+b,0),sy=v.reduce((a,b)=>a+b,0),sw=w.reduce((a,b)=>a+b,0),sxx=u.reduce((a,b)=>a+b*b,0),sxy=u.reduce((a,b,k)=>a+b*v[k],0),syy=v.reduce((a,b)=>a+b*b,0),sxw=u.reduce((a,b,k)=>a+b*w[k],0),syw=v.reduce((a,b,k)=>a+b*w[k],0);
+        return solveLin([[n,sx,sy],[sx,sxx,sxy],[sy,sxy,syy]],[sw,sxw,syw])};
+      let f=null;const mx=Math.max(sp(qxs),sp(qys));
+      if(Math.min(sp(qxs),sp(qys))>0.08*mx){const a=fit(qxs,qys,Xs),b=fit(qxs,qys,Ys);if(a&&b)f=(qx,qy)=>[a[0]+a[1]*qx+a[2]*qy,b[0]+b[1]*qx+b[2]*qy]}
+      if(!f&&mx>0){const qs=sp(qxs)>=sp(qys)?qxs:qys,ix=sp(qxs)>=sp(qys)?0:1,vx=sp(Xs)>=sp(Ys),V=vx?Xs:Ys,o=vx?mean(Ys):mean(Xs),mq=mean(qs),mv=mean(V);let sxx=0,sxy=0;qs.forEach((q,k)=>{sxx+=(q-mq)**2;sxy+=(q-mq)*(V[k]-mv)});
+        if(sxx>0){const s=sxy/sxx;f=(qx,qy)=>{const v=mv+s*((ix?qy:qx)-mq);return vx?[v,o]:[o,v]}}}
+      if(f)snd.forEach(z=>{const c=f(z.qx,z.qy);if(c.every(isFinite)&&!zs.some(o=>o.model===z.model&&o.n===z.n&&Math.hypot(o.x-c[0],o.y-c[1])<4))zs.push({n:z.n,model:z.model,x:Math.round(c[0]*10)/10,y:Math.round(c[1]*10)/10})})}}
+  if(grlC.length){const nn=a=>a.filter(g=>g.t!=='T500').length,mx=Math.max(...grlC.map(nn));
+    const ok=grlC.filter(a=>nn(a)>=Math.max(1,0.5*mx));ok.sort((a,b)=>b.sc-a.sc);grl=ok[0]||grlC[0];
+    if(ok.length>1){const base=grl.slice(),hz=g=>Math.abs(g.y1-g.y0)<Math.abs(g.x1-g.x0),dup=(g,h)=>{if(hz(g)!==hz(h))return false;const c=hz(g)?'y0':'x0',a0=hz(g)?'x0':'y0',a1=hz(g)?'x1':'y1';if(Math.abs(g[c]-h[c])>0.3)return false;const ov=Math.min(Math.max(g[a0],g[a1]),Math.max(h[a0],h[a1]))-Math.max(Math.min(g[a0],g[a1]),Math.min(h[a0],h[a1])),L=Math.min(Math.abs(g[a1]-g[a0]),Math.abs(h[a1]-h[a0]));return ov>=0.5*Math.max(L,0.01)};
+      let add=0;ok.slice(1).forEach(a=>a.forEach(g=>{if(g.t==='T500')return;if(!base.some(h=>dup(g,h))){base.push(g);add++}}));
+      base.pg=grl.pg;base.sc=grl.sc;base.dbg=grl.dbg;base.fus=add;grl=base}
+    window.GDBG='plan fusionné sur '+ok.length+' page(s)'+(grl.fus!=null?' (+'+grl.fus+' éléments ajoutés)':'')+', base page '+grl.pg+' (meilleure définition parmi '+grlC.length+' page(s) avec le grill : '+grlC.map(a=>'p.'+a.pg+' '+Math.round(a.sc*10)/10+' pt/m, '+nn(a)+' segments').join(' ; ')+') · '+(window.GPG||[]).join(' ; ')+' · '+grl.dbg;window.GPG=null}
+  if(grl)grl.forEach(g=>out.push('GRL '+g.t+' '+g.x0+' '+g.y0+' '+g.x1+' '+g.y1));
+  zs.forEach(z=>out.push('SON '+z.model.replace(/ /g,'_')+' '+z.n+' '+z.x+' '+z.y));
+  return out.filter(l=>/^L\d/.test(l)).length>=2?out.join('\n'):null}
 // rattache chaque moteur / point du plan au pont dont il est le plus proche
 function resolveRep(){
   if(!rep)return;
@@ -409,6 +482,21 @@ function gridSplit(){
     Object.keys(sd).forEach(s=>{const nm='Pont latéral '+s;
       ponts[nm]={name:nm,base:nm,fx:sd[s].map(o=>({w:0,w0:0,layer:'Points moteurs',model:'Point moteur '+o.n,x:o.x,y:o.y,z:zz,floor:false,patch:'',dummy:1}))};
       sd[s].forEach(o=>{o.pos=nm})})})}
+// systèmes son lus sur le plan (« 8 CS10 ») : rattachés au pont dont l'emprise (projecteurs + moteurs) est la plus proche
+function soundAssign(){
+  if(!rep||!rep.Z)return;
+  const B=Object.values(ponts).filter(P=>!P.fx.every(f=>f.floor)).map(P=>{const pts=P.fx.filter(f=>!f.dummy).map(f=>[f.x,f.y]).concat(rep.L.filter(o=>o.pos===(P.base||P.name)).map(o=>[o.x,o.y]));
+    if(!pts.length)return null;const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);return{P,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}).filter(Boolean);
+  rep.Z.forEach(z=>{let best=null;B.forEach(b=>{const dx=z.x<b.x0?b.x0-z.x:z.x>b.x1?z.x-b.x1:0,dy=z.y<b.y0?b.y0-z.y:z.y>b.y1?z.y-b.y1:0,d=Math.hypot(dx,dy)+0.001*(b.x1-b.x0)*(b.y1-b.y0)/100;if(!best||d<best.d)best={b,d}});
+    z.pos=best&&best.d<8?(best.b.P.base||best.b.P.name):''})}
+function sysFromZ(Z,p){
+  const g={};Z.forEach(z=>{(g[z.model+'|'+z.n]=g[z.model+'|'+z.n]||[]).push(z)});const out=[];
+  Object.values(g).forEach(a=>{a.sort((u,v)=>u.x-v.x);const z=a[0];let br='',w=30,bw=.6,bh=.3;
+    for(const k of Object.keys(SPK)){const e=SPK[k].find(e=>e[0]===z.model);if(e){br=k;w=e[1];bw=e[2];bh=e[3];break}}
+    const mk=(extra)=>Object.assign({id:'y'+Date.now().toString(36)+Math.floor(Math.random()*1e5),brand:br,model:z.model,n:z.n,w,bw,bh},extra);
+    if(a.length===2)out.push(mk({xl:Math.round((a[0].x-p.origin)*100)/100,xr:Math.round((a[1].x-p.origin)*100)/100,yy:Math.round((a[0].y+a[1].y)/2*10)/10}));
+    else a.forEach(q=>out.push(mk({mono:true,xl:Math.round((q.x-p.origin)*100)/100,yy:q.y})))});
+  return out}
 function patchKey(v){const m=/^(\d+)\.(\d+)$/.exec((v||'').trim());return m?m[1]+'.'+(+m[2]):''}
 function plotGeo(plotStr,P){
   let pages;try{pages=JSON.parse(plotStr)}catch(e){return}
@@ -534,7 +622,7 @@ async function noteExtract(doc,t,names){
   try{const rr=await pdfRoof(doc);if(rr){const nt=normAi(rr,'note');if(Object.keys(nt).length)return{nt}}}catch(e){OCRERR=String((e&&e.message)||e).slice(0,100)}
   return x}
 async function readFiles(files,names){
-  let fb=null,fbm=null,txt=null,r=null,plot=null,pdfBad=false,pdfErr=false,mvr=false,nt=null,ai='',imgBad=false;const nm={},bufs={};
+  const cands=[];let fb=null,fbm=null,txt=null,r=null,plot=null,pdfBad=false,pdfErr=false,mvr=false,nt=null,ai='',imgBad=false;const nm={},bufs={};
   for(const f of files){
     if(/\.mvr$/i.test(f.name)){mvr=true;continue}
     if(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)){
@@ -545,11 +633,17 @@ async function readFiles(files,names){
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){
       try{const lib=await loadPdfjs(),doc=await lib.getDocument({data:buf}).promise;let t='';for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}
         PDBG='texte '+t.length+' car., '+doc.numPages+' p.';if(parseReport(t)){r=t;nm.rep=f.name;bufs.rep=raw}else{let mt=null;try{mt=await pdfMotors(doc)}catch(e0){PDBG+=' · erreur moteurs : '+String((e0&&e0.message)||e0).slice(0,120)}PDBG+=' · moteurs '+(mt?'oui':'non');let pl=null;try{pl=await pdfPlot(doc)}catch(e1){PDBG+=' · erreur plan : '+String((e1&&e1.message)||e1).slice(0,120)}PDBG+=' · plan '+(pl?'oui':'non');const isL=/light|lumi[eè]re|plot/i.test(f.name)&&!/(^|[^a-z])rig([^a-z]|$)/i.test(f.name);
-          if(mt&&!(isL&&pl)){r=mt;nm.rep=f.name;bufs.rep=raw}else if(mt){fbm={mt,name:f.name,raw}}
-          if(pl&&(!mt||isL)){plot=pl;nm.plot=f.name;bufs.plot=raw}
-          else if(pl&&mt){fb={pl,name:f.name,raw}}
-          else if(!mt){PD0=PDBG;const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na';PDBG='erreur lecture PDF : '+String((e&&e.message)||e).slice(0,140)}
+          if(mt||pl){cands.push({mt,pl,name:f.name,raw,isL,isR:/(^|[^a-z])rig([^a-z]|$)/i.test(f.name)})}
+          else{PD0=PDBG;const x=await noteExtract(doc,t,names);if(x.nt){nt=Object.assign(nt||{},x.nt)}else{ai=x.err||'none'}nm.note=f.name;bufs.note=raw}}}catch(e){nm.note=f.name;bufs.note=raw;ai='na';PDBG='erreur lecture PDF : '+String((e&&e.message)||e).slice(0,140)}
     }else{txt=decode(buf);parseCSV(txt);nm.csv=f.name}
+  }
+  if(cands.length){
+    const fixed=!!r,pm=cands.filter(c=>c.mt);let R=null;
+    if(!fixed&&pm.length)R=pm.filter(c=>c.isR).pop()||pm.filter(c=>!c.isL).pop()||pm.pop();
+    if(R){r=R.mt;nm.rep=R.name;bufs.rep=R.raw}
+    const pp=cands.filter(c=>c.pl);let P=pp.filter(c=>c.isL).pop()||pp.filter(c=>c!==R&&!c.isR).pop()||pp.filter(c=>c!==R).pop()||(R&&R.pl?R:null);
+    if(P){plot=P.pl;nm.plot=P.name;bufs.plot=P.raw}
+    if(r){const have=k=>new RegExp('^'+k+' ','m').test(r),ex=[];['SON','GRL'].forEach(k=>{if(!have(k)){const c=pm.find(c=>c.mt.split('\n').some(l=>l.startsWith(k+' ')));if(c)c.mt.split('\n').forEach(l=>{if(l.startsWith(k+' '))ex.push(l)})}});if(ex.length)r=r+'\n'+ex.join('\n')}
   }
   if(fbm&&!r){r=fbm.mt;nm.rep=fbm.name;bufs.rep=fbm.raw}if(fb&&!plot){plot=fb.pl;nm.plot=fb.name;bufs.plot=fb.raw}
   return{txt,r,plot,pdfBad,pdfErr,mvr,nm,bufs,nt,ai,imgBad}}
@@ -675,16 +769,17 @@ function rebuild(){
     const w=num(r[iW]);if(isNaN(w))continue;
     const pos=(r[iP]||'').trim(),f={w,w0:w,layer:iL<0?'':(r[iL]||'').trim(),model:iM<0?'':(r[iM]||'').trim(),x:num(r[iX]),y:num(r[iY]),z:iZ<0?NaN:num(r[iZ]),floor:iS>=0&&/floor|sol/i.test(r[iS]||''),patch:iPa<0?'':patchKey(r[iPa])};
     if(!pos){orphFx.push(f);continue}
-    (ponts[pos]=ponts[pos]||{name:pos,fx:[]}).fx.push(f);
+    let pos2=pos;if(/(^|[^a-z0-9])sol([^a-z0-9]|$)/i.test(f.layer||'')&&!/^sol$/i.test(pos)){pos2='Sol';f.floor=true}
+    (ponts[pos2]=ponts[pos2]||{name:pos2,fx:[]}).fx.push(f);
   }
   Object.keys(ponts).forEach(k=>{ponts[k].base=k});
   {const pl=ld('plot');if(pl){try{plotGeo(pl,ponts)}catch(e){}}}
   Object.values(ponts).forEach(p=>{if(p.geo&&p.geo.tw>0.15)p.ta=p.geo.tw>0.45?'T500':p.geo.tw>0.34?'H40V':'H30V'});
   {const gk={};Object.values(ponts).forEach(p=>{if(p.geo){const X=p.fx.map(f=>f.x),Y=p.fx.map(f=>f.y),hz=Math.max(...X)-Math.min(...X)>=Math.max(...Y)-Math.min(...Y),k=p.geo.o+'|'+p.geo.len+'|'+Math.round(mean(hz?Y:X)/2);(gk[k]=gk[k]||[]).push(p)}});Object.values(gk).forEach(a=>{if(a.length>1)a.forEach(p=>{delete p.geo})})}
-  resolveRep();gridSplit();
+  resolveRep();gridSplit();soundAssign();
   Object.values(ponts).forEach(init);
   Object.values(ponts).forEach(p=>{p.orig={len:p.len,motors:p.motors,cap:p.cap,mm:p.mm||'',ch:p.ch||18,names:(p.names||[]).slice()};p.hist=[]});
-  try{const pm=JSON.parse(ld('cfg')||'{}').pm||{};Object.values(ponts).forEach(p=>{const o=pm[p.name];if(o&&o.ys&&!p.man){p.my=o.ys;p.mo=o.mo||[]}if(o&&!p.man){p.leg=!!o.g;p.scr=(o.s&&o.s.length)?o.s:[];p.sys=syL(o.y)}if(o&&o.t&&TT[o.t])p.tt=o.t;if(o&&o.gp&&p.grid&&p.gp)Object.assign(p.gp,o.gp);if(o&&o.m&&!(o.m==='0, '+o.l&&o.c===1000&&!o.mm&&(o.h||18)===18&&!(o.n&&o.n.length))){p.motors=o.m;p.cap=o.c||p.cap;p.ch=o.h||18;p.mm=o.mm||'';if(o.l&&o.l!==p.len){p.origin-=(o.l-p.len)/2;p.len=o.l}if(o.n)p.names=o.n;if(o.r&&o.r.length)p.rc=o.r}})}catch(e){}
+  try{const pm=JSON.parse(ld('cfg')||'{}').pm||{};Object.values(ponts).forEach(p=>{const o=pm[p.name];if(o&&o.ys&&!p.man){p.my=o.ys;p.mo=o.mo||[]}if(o&&!p.man){p.leg=!!o.g;p.scr=(o.s&&o.s.length)?o.s:[];{const sv0=syL(o.y);if(sv0.length||!(p.sys&&p.sys.length))p.sys=sv0}}if(o&&o.t&&TT[o.t])p.tt=o.t;if(o&&o.gp&&p.grid&&p.gp)Object.assign(p.gp,o.gp);if(o&&o.m&&!(o.m==='0, '+o.l&&o.c===1000&&!o.mm&&(o.h||18)===18&&!(o.n&&o.n.length))){p.motors=o.m;p.cap=o.c||p.cap;p.ch=o.h||18;p.mm=o.mm||'';if(o.l&&o.l!==p.len){p.origin-=(o.l-p.len)/2;p.len=o.l}if(o.n)p.names=o.n;if(o.r&&o.r.length)p.rc=o.r}})}catch(e){}
   applyW();buildPals();layBox();lookupW();
   if(Object.keys(ponts).length)msg('');else msg('Aucun projecteur rattaché à un pont dans ce fichier.');
   render();
@@ -812,12 +907,15 @@ function init(p){
   p.on=!((z.length&&mean(z)<1)||p.fx.every(f=>f.floor));
   const pts=rep?rep.L.filter(o=>o.pos===(p.base||p.name)&&(p.base===p.name||(o[p.axis]>=p.amin-1.5&&o[p.axis]<=p.amax+1.5&&(()=>{const q=p.axis==='x'?'y':'x',v=p.fx.map(f=>f[q]);return o[q]>=Math.min(...v)-1.5&&o[q]<=Math.max(...v)+1.5})()))).map(o=>({c:o[p.axis],kg:o.kg,n:o.n,y:o.y})).sort((a,b)=>a.c-b.c||a.y-b.y):[];
   if(pts.length&&p.grid){const X=pts.map(q=>q.c),Y=pts.map(q=>q.y),Wd=Math.max(...X)-Math.min(...X),Dd=Math.max(...Y)-Math.min(...Y),cl=a=>{const r=[];a.forEach(v=>{if(!r.some(u=>Math.abs(u-v)<=0.3))r.push(v)});return r.length},n28=v=>Math.max(1,Math.round(v/2.8))*2.8;
-    p.gm=pts.map(q=>q.y);p.gp={x0:Math.min(...X)-0.4,x1:Math.max(...X)+0.4,y0:Math.min(...Y)-0.4,y1:Math.max(...Y)+0.4,t5:Math.round((cl(Y)*n28(Wd+0.8)+cl(X)*n28(Dd+0.8))*10)/10,lm:Math.round(8*Dd/2),lk:6.3}}
+    p.gm=pts.map(q=>q.y);p.gp={x0:Math.min(...X)-0.4,x1:Math.max(...X)+0.4,y0:Math.min(...Y)-0.4,y1:Math.max(...Y)+0.4,t5:Math.round((cl(Y)*n28(Wd+0.8)+cl(X)*n28(Dd+0.8))*10)/10,t4:0,t3:Math.round(8*Dd/2),tb:0,tk:1.2};
+    const GS=rep&&rep.G&&rep.G.length?rep.G:null;if(GS){p.gs=GS;const ln=t=>GS.filter(g=>g.t===t).reduce((a,g)=>a+Math.hypot(g.x1-g.x0,g.y1-g.y0),0),r1=v=>Math.round(v*10)/10;
+      p.gp.t5=r1(ln('T500'));p.gp.t4=r1(ln('H40V'));p.gp.t3=r1(ln('H30D'));p.gp.tb=r1(ln('TUBE'));p.gp.a={t5:p.gp.t5,t4:p.gp.t4,t3:p.gp.t3,tb:p.gp.tb}}}
   if(pts.length){
     const lo=pts[0].c,hi=pts[pts.length-1].c;
-    if(!p.geo){p.len=Math.max(Math.ceil((hi-lo+4)/2)*2,Math.round((p.amax-p.amin+0.4)/2)*2);p.origin=(lo+hi)/2-p.len/2}
+    if(!p.geo){if(p.fx.every(f=>f.dummy)){p.len=Math.max(2,Math.ceil((hi-lo+0.4)*2-1e-9)/2);p.origin=(lo+hi)/2-p.len/2}else{p.len=Math.max(Math.ceil((hi-lo+4)/2)*2,Math.round((p.amax-p.amin+0.4)/2)*2);p.origin=(lo+hi)/2-p.len/2}}
     p.motors=pts.map(q=>(q.c-p.origin).toFixed(2)).join(', ');p.rep=pts.map(q=>q.kg);p.names=pts.map(q=>q.n);p.rc=null;
   }
+  {const Z=rep&&rep.Z?rep.Z.filter(z=>z.pos===(p.base||p.name)):[];if(Z.length)p.sys=sysFromZ(Z,p)}
   const nk=Object.keys(NT).find(k=>k.toLowerCase()===String(p.base||p.name).toLowerCase());
   if(nk&&NT[nk].pts&&NT[nk].pts.length&&!pts.length){
     const nt=NT[nk],off=nt.ref==='center'?p.len/2:0;
@@ -832,14 +930,17 @@ function gridSvg(p,c,rows){
   const mx=c.m.map(v=>v+p.origin),my=p.gm,cx=cl(mx),cy=cl(my);
   let g='<svg viewBox="0 0 700 '+H+'" role="img" aria-label="Plan du grill '+esc(p.name)+'" style="width:100%;height:auto;display:block;margin:8px 0">';
   g+='<rect x="'+X(G.x0)+'" y="'+Y(G.y1)+'" width="'+(W*sc).toFixed(1)+'" height="'+(D*sc).toFixed(1)+'" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="6 3"/>';
+  if(p.gs){const ST={T500:[6,.7,'var(--ink)'],H40V:[4.2,.6,'var(--mut)'],H30D:[3.2,.6,'var(--mut)'],TUBE:[1,.7,'var(--mut)']};['TUBE','H30D','H40V','T500'].forEach(t=>p.gs.filter(q=>q.t===t).forEach(q=>{g+='<line x1="'+X(q.x0)+'" x2="'+X(q.x1)+'" y1="'+Y(q.y0)+'" y2="'+Y(q.y1)+'" stroke="'+ST[t][2]+'" stroke-width="'+ST[t][0]+'" opacity="'+ST[t][1]+'" stroke-linecap="butt"/>'}))}else{
   cy.forEach(v=>{g+='<line x1="'+X(G.x0)+'" x2="'+X(G.x1)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--mut)" stroke-width="5" opacity=".55"/>'});
   cx.forEach(v=>{g+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+Y(G.y0)+'" y2="'+Y(G.y1)+'" stroke="var(--mut)" stroke-width="5" opacity=".55"/>'});
+  }
   p.fx.forEach(f=>{g+='<circle cx="'+X(f.x)+'" cy="'+Y(f.y)+'" r="2.2" fill="var(--ink)" opacity=".55"/>'});
+  syL(p.sys).forEach(y=>{syPos(y,p.len).forEach(v=>{const yy=y.yy!=null?y.yy:(G.y0+G.y1)/2,w=Math.max(14,y.bw*sc),h=Math.max(14,y.bw*sc);g+='<rect x="'+(+X(v+p.origin)-w/2).toFixed(1)+'" y="'+(+Y(yy)-h/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="var(--accent,#2f8f5b)" opacity=".35" stroke="var(--ink)"/><text class="m" x="'+X(v+p.origin)+'" y="'+(+Y(yy)+h/2+10).toFixed(1)+'" text-anchor="middle" style="fill:var(--ink)">'+y.n+' '+esc(y.model)+' · '+fmt(y.n*y.w)+' kg</text>'})});
   rows.forEach((o,i)=>{const col='var(--'+o.s.cls+')',px=X(mx[i]),py=Y(my[i]),mid=Math.abs(+px-(x0+W*sc/2))<=20,lx=+px>(x0+W*sc/2+20)?'end':'start',dx=lx==='end'?-12:12,dy=mid?20:4;
     g+='<g><circle cx="'+px+'" cy="'+py+'" r="8" fill="'+col+'" opacity=".92"/><text class="b" x="'+(+px+dx)+'" y="'+(+py+dy-6)+'" text-anchor="'+lx+'" style="fill:var(--ink)">'+esc((p.names&&p.names[i])||('M'+(i+1)))+'</text><text class="m" x="'+(+px+dx)+'" y="'+(+py+dy+7)+'" text-anchor="'+lx+'" style="fill:var(--ink)">'+fmt(o.roof)+' kg · '+fmt(o.s.pct*100)+' %</text></g>'});
   g+='<text class="m" x="'+x0+'" y="'+(H-8)+'" style="fill:var(--mut)">Vue de dessus · grill '+fmt(W,1)+' × '+fmt(D,1)+' m · charge répartie sur '+rows.length+' moteurs (grill rigide)</text></svg>';
-  const inp=(k,l,v,st)=>'<label class="f" style="min-width:140px">'+l+'<input type="number" class="gin" data-k="'+k+'" value="'+v+'" step="'+st+'" min="0" inputmode="decimal"></label>';
-  g+='<div class="row" style="gap:8px;margin:4px 0 6px">'+inp('t5','Poutre 500 triangle (m, modules de 2,80 m)',G.t5,2.8)+inp('lm','Autres poutres (m)',G.lm,1)+inp('lk','Poids autres poutres (kg/m)',G.lk,.1)+'</div><p class="mut" style="margin:0 0 6px;font-size:.78rem">Poids du grill estimé d’après ton plan : à corriger. 500 triangle = '+fmt(TT.T500[1],1)+' kg/m.</p>';
+  const inp=(k,l,v,st)=>'<label class="f" style="min-width:130px">'+l+'<input type="number" class="gin" data-k="'+k+'" value="'+v+'" step="'+st+'" min="0" inputmode="decimal"></label>';
+  g+='<div class="row" style="gap:8px;margin:4px 0 6px;flex-wrap:wrap">'+inp('t5','500 triangulaire (m)',G.t5,2.8)+inp('t4','390 carré (m)',G.t4||0,1)+inp('t3','290 triangulaire (m)',G.t3||0,1)+inp('tb','Tubes 50 mm (m)',G.tb||0,1)+inp('tk','Tube 50 (kg/m)',G.tk||1.2,.1)+'</div><p class="mut" style="margin:0 0 6px;font-size:.78rem">Structure lue sur ton plan (épaisseur des poutres) : '+(window.GDBG?'['+window.GDBG+'] ':'')+(p.gs?'trait noir épais = 500 · gris moyens = 390 / 290 · gris fins = tubes 50 mm. ':'estimation. ')+'Poids : 500 '+fmt(TT.T500[1],1)+' · 390 carré '+fmt(TT.H40V[1],1)+' · 290 triangulaire '+fmt(TT.H30D[1],1)+' kg/m. À corriger si besoin.</p>';
   return g}
 function buildPals(){
   pals=[];
@@ -959,16 +1060,19 @@ function calc(p){
   if(p.grid&&p.gp&&p.gm&&p.gm.length===m.length&&m.length>=3){
     const G=p.gp,P=p.fx.map(f=>[f.w,f.x,f.y]),cl=a=>{const r=[];a.forEach(v=>{if(!r.some(u=>Math.abs(u-v)<=0.3))r.push(v)});return r},
       sup=m.map((v,i)=>[v+p.origin,p.gm[i]]),cyy=cl(sup.map(q=>q[1])),cxx=cl(sup.map(q=>q[0])),Wd=G.x1-G.x0,Dd=G.y1-G.y0;
-    const w5=(+G.t5||0)*TT.T500[1]+cab*(+G.t5||0),wl=(+G.lm||0)*(+G.lk||0)+cab*(+G.lm||0),rl=cyy.length*Wd,cl2=cxx.length*Dd,sh=rl+cl2>0?rl/(rl+cl2):.5;
-    const K=24;cyy.forEach(y=>{for(let k=0;k<K;k++)P.push([w5*sh/cyy.length/K,G.x0+(k+.5)*Wd/K,y])});
-    cxx.forEach(x=>{for(let k=0;k<K;k++)P.push([w5*(1-sh)/cxx.length/K,x,G.y0+(k+.5)*Dd/K])});
-    const NB=8;for(let b=0;b<NB;b++)for(let k=0;k<K;k++)P.push([wl/NB/K,G.x0+(b+.5)*Wd/NB,G.y0+(k+.5)*Dd/K]);
+    const KG={T500:TT.T500[1],H40V:TT.H40V[1],H30D:TT.H30D[1],TUBE:+G.tk||0},KL={T500:'t5',H40V:'t4',H30D:'t3',TUBE:'tb'},K=24;let w5=0,wl=0;
+    if(p.gs&&G.a){const A={};p.gs.forEach(g=>{A[g.t]=(A[g.t]||0)+Math.hypot(g.x1-g.x0,g.y1-g.y0)});
+      p.gs.forEach(g=>{const L0=Math.hypot(g.x1-g.x0,g.y1-g.y0),k=A[g.t]>0?(+G[KL[g.t]]||0)/A[g.t]:0,w=L0*k*(KG[g.t]+(g.t==='TUBE'?0:cab)),K2=Math.max(2,Math.round(L0/0.4));w5+=w;for(let q=0;q<K2;q++){const u=(q+.5)/K2;P.push([w/K2,g.x0+(g.x1-g.x0)*u,g.y0+(g.y1-g.y0)*u])}})}
+    else{const rl=cyy.length*Wd,cl2=cxx.length*Dd,sh=rl+cl2>0?rl/(rl+cl2):.5;w5=(+G.t5||0)*(KG.T500+cab)+(+G.t4||0)*(KG.H40V+cab);wl=(+G.t3||0)*(KG.H30D+cab)+(+G.tb||0)*KG.TUBE;
+      cyy.forEach(y=>{for(let k=0;k<K;k++)P.push([w5*sh/cyy.length/K,G.x0+(k+.5)*Wd/K,y])});cxx.forEach(x=>{for(let k=0;k<K;k++)P.push([w5*(1-sh)/cxx.length/K,x,G.y0+(k+.5)*Dd/K])});
+      const NB=8;for(let b=0;b<NB;b++)for(let k=0;k<K;k++)P.push([wl/NB/K,G.x0+(b+.5)*Wd/NB,G.y0+(k+.5)*Dd/K])}
+    let sysW=0;syL(p.sys).forEach(y=>{const sd=y.n*y.w;sysW+=(y.mono?1:2)*sd;syPos(y,p.len).forEach(v=>P.push([sd,v+p.origin,y.yy!=null?y.yy:(G.y0+G.y1)/2]))});
     const Wt=P.reduce((a,q)=>a+q[0],0),Mx=P.reduce((a,q)=>a+q[0]*q[1],0),My=P.reduce((a,q)=>a+q[0]*q[2],0);
     const plate=act=>{const n=act.length,S=act.map(i=>sup[i]),sx=S.reduce((a,q)=>a+q[0],0),sy=S.reduce((a,q)=>a+q[1],0),sxx=S.reduce((a,q)=>a+q[0]*q[0],0),sxy=S.reduce((a,q)=>a+q[0]*q[1],0),syy=S.reduce((a,q)=>a+q[1]*q[1],0);
       const s=solveLin([[n,sx,sy],[sx,sxx,sxy],[sy,sxy,syy]],[Wt,Mx,My]);return s?S.map(q=>s[0]+s[1]*q[0]+s[2]*q[1]):act.map(()=>Wt/n)};
     let act=sup.map((_,i)=>i),Rg=new Array(sup.length).fill(0);
     for(let it=0;it<sup.length;it++){const r=plate(act);let k=-1,mn=-1e-6;r.forEach((v,j)=>{if(v<mn){mn=v;k=j}});if(k<0){act.forEach((i,j)=>Rg[i]=r[j]);break}act.splice(k,1);if(act.length<3){act.forEach(i=>Rg[i]=Wt/act.length);break}}
-    return{W:Wt,xc:Mx/Wt-p.origin,m,R:Rg,out:0,pw:0,pp:[],slack:sup.length-act.length,fixW:p.fx.reduce((a,f)=>a+f.w,0),wd:w5+wl,scrW:0,sysW:0,def:null};
+    return{W:Wt,xc:Mx/Wt-p.origin,m,R:Rg,out:0,pw:0,pp:[],slack:sup.length-act.length,fixW:p.fx.reduce((a,f)=>a+f.w,0),wd:w5+wl,scrW:0,sysW,def:null};
   }
   const n=m.length,xm=mean(m),D=m.reduce((a,v)=>a+(v-xm)**2,0);
   const bu=beamRU(m,loads),R=bu?bu.R:m.map(x=>W/n+(D>1e-9?W*(xc-xm)*(x-xm)/D:0)),slack=bu?bu.slack:0;
@@ -1036,7 +1140,7 @@ function result(p){
       for(let b=0;b<y.n;b++){const by=y0+b*bhp,r=Math.min(bwp,bhp)*0.28;k+='<rect x="'+(cx-bwp/2).toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bwp.toFixed(1)+'" height="'+bhp.toFixed(1)+'" fill="var(--ink)" fill-opacity=".12" stroke="var(--ink)" stroke-width="1"/>'+(r>=2?'<circle cx="'+(cx-bwp*0.2).toFixed(1)+'" cy="'+(by+bhp/2).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-opacity=".6"/><circle cx="'+(cx+bwp*0.2).toFixed(1)+'" cy="'+(by+bhp/2).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-opacity=".6"/>':'')}
       const ty2=y0+hh+11;
       const gq=g.length;g+='<g class="yg" data-ys="'+si+'" data-yi="'+yi+'" style="'+(p.tot?'pointer-events:none':'cursor:ew-resize;touch-action:none')+'">'+k+'<rect x="'+(cx-bwp/2).toFixed(1)+'" y="'+y0.toFixed(1)+'" width="'+bwp.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="none" stroke="var(--ink)" stroke-width="2"/><text class="m" x="'+cx.toFixed(1)+'" y="'+ty2.toFixed(1)+'" text-anchor="middle" style="pointer-events:none;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px">'+fmt(y.n*y.w)+' kg</text></g>';{const dq=dyP(sx);if(dq)g=g.slice(0,gq)+'<g transform="translate(0 '+dq.toFixed(1)+')">'+g.slice(gq)+'</g>'}})})
-  p.fx.forEach((f,fi)=>{const v=f[p.axis]-p.origin,o=v<-0.01||v>L+0.01,i=fxInfo(f),w=Math.max(9,i.w*1.3/100*sc),h=Math.max(11,i.h*1.3/100*sc),x=(+X(v)-w/2).toFixed(1),hi=!isNaN(f.z)&&f.z-p.zmin>0.25,y=hi?ty-h:tb+2;
+  p.fx.forEach((f,fi)=>{if(f.dummy)return;const v=f[p.axis]-p.origin,o=v<-0.01||v>L+0.01,i=fxInfo(f),w=Math.max(9,i.w*1.3/100*sc),h=Math.max(11,i.h*1.3/100*sc),x=(+X(v)-w/2).toFixed(1),hi=!isNaN(f.z)&&f.z-p.zmin>0.25,y=hi?ty-h:tb+2;
     const gq=g.length,dq=dyP(v);g+=(p.man?'<g class="fm" data-fi="'+fi+'" style="cursor:ew-resize;touch-action:none"><rect x="'+(+x+w/2-14).toFixed(1)+'" y="'+Math.min(y,ty)+'" width="28" height="'+(Math.max(y+h,tb)-Math.min(y,ty)+4).toFixed(1)+'" fill="transparent"/>':'')+'<image class="sy" href="'+(isDark()?SYW:SY)[i.t]+'" x="'+x+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" preserveAspectRatio="xMidYMin meet"/>'+(o?'<rect class="ou" x="'+x+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"/>':'')+(p.man?'</g>':'');if(dq)g=g.slice(0,gq)+'<g transform="translate(0 '+dq.toFixed(1)+')">'+g.slice(gq)+'</g>'});
   c.pp.forEach(q=>{const x=+X(q.s),sz=Math.max(12,Math.min(26,0.35*sc));
     g+='<image class="sy" href="'+(isDark()?SYW:SY).pal+'" x="'+(x-sz/2).toFixed(1)+'" y="'+(ty-sz)+'" width="'+sz.toFixed(1)+'" height="'+sz.toFixed(1)+'" preserveAspectRatio="xMidYMax meet"/><text class="m" x="'+x+'" y="'+(ty-sz-3)+'" text-anchor="middle">'+q.n+' '+fmt(q.w)+' kg</text>'});
@@ -1453,7 +1557,7 @@ function pageHtml(p,n,N){
   const busy=rows.reduce((a,o)=>o.s.pct>a.s.pct?o:a,rows[0]),susp=c.W+rows.length*(mw+rig),roofBad=rf>0&&rows.some(o=>o.ry>rf),roofMax=Math.max(...rows.map(o=>o.ry));
   const vc=roofBad?'bad':busy.s.cls,vt=roofBad?'Toit dépassé':busy.s.txt;
   const tmp=document.createElement('div');tmp.innerHTML=result(p);tmp.querySelectorAll('.rsw,.stats,p,.alert').forEach(x=>x.remove());
-  const grp={};p.fx.forEach(f=>{const k=(f.layer||f.model||'Projecteur'),key=k+'|'+f.w;(grp[key]=grp[key]||{n:k,w:f.w,q:0}).q++});
+  const grp={};p.fx.forEach(f=>{if(f.dummy)return;const k=(f.layer||f.model||'Projecteur'),key=k+'|'+f.w;(grp[key]=grp[key]||{n:k,w:f.w,q:0}).q++});
   const G=Object.values(grp).sort((a,b)=>a.n.localeCompare(b.n,'fr',{numeric:true}));
   const sg=v=>(RM==='c'&&+v>0?'+':'')+dispPos(p,v).replace('-','−');
   const sgn=x=>{const r=Math.round(x*100)/100;return(RM==='c'&&r>0?'+':'')+(r===0?'0':String(r).replace('.',',').replace('-','−'))};
@@ -1462,7 +1566,7 @@ function pageHtml(p,n,N){
   const pt2=G.map(g=>'<tr><td>'+esc(g.n)+'</td><td class="n">'+g.q+'</td><td class="n">'+fmt(g.w,1)+' kg</td><td class="n">'+fmt(g.q*g.w,1)+' kg</td></tr>').join('');
   return '<section class="pp"><div class="hd"><span>'+(p.tot?'Descente de charge au sol · vue de face':'Charges moteurs · vue de face')+'</span><span>Pont '+esc(p.name)+(p.tot?'':' · '+fmt(p.len,1)+' m · '+rows.length+' × '+fmt(p.cap)+' kg')+'</span></div>'
    +'<div class="bd"><div class="l"><div class="sv">'+tmp.innerHTML+'</div>'
-   +'<div><h3>Projecteurs sur le pont ('+(p.fx.length+SCR.reduce((a,g)=>a+g.q,0))+')</h3><table><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">Poids unit.</th><th class="n">Total</th></tr></thead><tbody>'+pt2+scr2+'<tr><td><b>Total projecteurs</b></td><td class="n"><b>'+(p.fx.length+SCR.reduce((a,g)=>a+g.q,0))+'</b></td><td></td><td class="n"><b>'+fmt(c.fixW+SCR.reduce((a,g)=>a+g.q*g.w,0),1)+' kg</b></td></tr></tbody></table></div></div>'
+   +'<div><h3>Projecteurs sur le pont ('+(p.fx.filter(f=>!f.dummy).length+SCR.reduce((a,g)=>a+g.q,0))+')</h3><table><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">Poids unit.</th><th class="n">Total</th></tr></thead><tbody>'+pt2+scr2+'<tr><td><b>Total projecteurs</b></td><td class="n"><b>'+(p.fx.filter(f=>!f.dummy).length+SCR.reduce((a,g)=>a+g.q,0))+'</b></td><td></td><td class="n"><b>'+fmt(c.fixW+SCR.reduce((a,g)=>a+g.q*g.w,0),1)+' kg</b></td></tr></tbody></table></div></div>'
    +'<div class="r"><div><h3>Synthèse</h3><div class="kv">'+(p.tot?'':'<span>Poids suspendu (pont + charge)</span><b>'+fmt(c.W+rows.length*rig)+' kg</b>')+'<span>'+(p.tot?'Total au sol (avec totems)':p.leg?'Total au sol (avec pieds)':'Total au toit (avec moteurs)')+'</span><b>'+fmt(susp)+' kg</b><span>'+(p.tot?'Totem le plus chargé':p.leg?'Pied le plus chargé':'Moteur le plus chargé')+'</span><b class="'+busy.s.cls+'">'+fmt(busy.s.pct*100)+' %</b><span>'+(p.leg?'Charge max au sol par point':'Charge max au toit par point')+'</span><b>'+fmt(roofMax)+' kg'+(rf>0?' / '+fmt(rf)+' admis':'')+'</b><span>Projecteurs</span><b>'+fmt(c.fixW)+' kg</b><span>Pont et câblage</span><b>'+fmt(c.wd)+' kg</b>'+(c.pw?'<span>Palonniers</span><b>'+fmt(c.pw)+' kg</b>':'')+''+(p.tot?'':'<span>Élingage par point</span><b>'+fmt(rig)+' kg</b>')+'<span>'+(p.tot?'Poids d’un totem (platine + H30V '+fmt(p.tot,1)+' m)':p.leg?'Poids d’un pied de levage':(p.mm==='d8p'?'Moteur D8+ + chaîne (':'Moteur + chaîne (')+fmt(p.ch||18)+' m)')+'</span><b>'+fmt(mw,1)+' kg</b><span>Coefficient de sécurité</span><b>'+fmt(+$('#coef').value||1,1)+'</b><span><b>Verdict</b></span><b class="'+vc+'">'+vt+'</b></div></div>'
    +'<div><h3>'+(p.tot?'Totems':p.leg?'Pieds':'Moteurs')+(p.tot?'':' (position '+rmName()+')')+'</h3><table><thead><tr><th>'+(p.tot?'Totem':p.leg?'Pied':'Moteur')+'</th><th class="n">Position</th><th class="n">'+(p.tot?'Appui':'Charge')+'</th><th class="n">% capacité</th><th class="n">'+(p.leg?'Au sol':'Au toit')+'</th></tr></thead><tbody>'+mt+'</tbody></table></div>'
    +'<div class="nt"><h3>Notes</h3>'+(p.tot?'Appui : poids du pont et de la charge porté par chaque totem. Au sol : appui + totem (platine '+fmt(TOTPL)+' kg + H30V). Répartition calculée avec le pont en poutre continue, tous les totems en même temps.':'Charge : poids porté par chaque moteur, élingage compris. Au toit : charge + moteur et chaîne. Répartition calculée avec le pont en poutre continue, tous les moteurs montés en même temps ; un défaut d’équilibrage reporte la charge d’un moteur sur l’autre.')+(c.slack?' <b class="bad">'+(p.tot?'Totem sans charge sur '+c.slack+' totem(s) : revoir leur position.':'Chaîne détendue sur '+c.slack+' moteur(s) : revoir leur position.')+'</b>':'')+(c.out?' <b class="bad">'+c.out+' projecteur(s) hors de la longueur du pont.</b>':'')+'</div></div></div>'
@@ -1608,14 +1712,14 @@ async function drawPage(p,n,N){
   const sw=168,vh=+((/viewBox="0 -16 700 (\d+)/.exec(sv)||[0,298])[1]),sh=Math.min(sw*vh/700,112),im=await svgImg(sv,sw*S*2,sh*S*2);
   Bx(7,19,172,sh+4);x.drawImage(im,9,21,sw,sh);
   // projecteurs
-  const grp={};p.fx.forEach(f=>{const k=(f.layer||f.model||'Projecteur'),key=k+'|'+f.w;(grp[key]=grp[key]||{n:k,w:f.w,q:0}).q++});
+  const grp={};p.fx.forEach(f=>{if(f.dummy)return;const k=(f.layer||f.model||'Projecteur'),key=k+'|'+f.w;(grp[key]=grp[key]||{n:k,w:f.w,q:0}).q++});
   const G=Object.values(grp).sort((a,b)=>a.n.localeCompare(b.n,'fr',{numeric:true}));
-  const SCR0=p.scr||[];let y=19+sh+4+7;H3('Projecteurs sur le pont ('+(p.fx.length+SCR0.reduce((a,q)=>a+q.cols*q.rows,0))+')',7,y,172);y+=5.2;
+  const SCR0=p.scr||[];let y=19+sh+4+7;H3('Projecteurs sur le pont ('+(p.fx.filter(f=>!f.dummy).length+SCR0.reduce((a,q)=>a+q.cols*q.rows,0))+')',7,y,172);y+=5.2;
   const SCR=(p.scr||[]).map(q=>({n:q.name+' · dalles '+fmt(q.dw*100)+'×'+fmt(q.dh*100)+' cm',q:q.cols*q.rows,w:q.dw*q.dh*q.kgm2}));const rh=Math.max(2.6,Math.min(4.2,(166-y)/(G.length+2+SCR.length)));const fs=Math.min(7.5,rh*2.1);
   T('DÉSIGNATION',8,y-1,{s:6.5,b:1,c:'#555'});T('QTÉ',120,y-1,{s:6.5,b:1,c:'#555',a:'right'});T('POIDS UNIT.',150,y-1,{s:6.5,b:1,c:'#555',a:'right'});T('TOTAL',178,y-1,{s:6.5,b:1,c:'#555',a:'right'});Ln(7,y,179,y,.2,'#999');
   G.forEach(g=>{y+=rh;T(g.n,8,y-rh*0.3,{s:fs,w:100});T(g.q,120,y-rh*0.3,{s:fs,a:'right'});T(fmt(g.w,1)+' kg',150,y-rh*0.3,{s:fs,a:'right'});T(fmt(g.q*g.w,1)+' kg',178,y-rh*0.3,{s:fs,a:'right'});Ln(7,y,179,y,.15,'#ccc')});
   SCR.forEach(g=>{y+=rh;T(g.n,8,y-rh*0.3,{s:fs,w:100});T(g.q,120,y-rh*0.3,{s:fs,a:'right'});T(fmt(g.w,1)+' kg',150,y-rh*0.3,{s:fs,a:'right'});T(fmt(g.q*g.w,1)+' kg',178,y-rh*0.3,{s:fs,a:'right'});Ln(7,y,179,y,.15,'#ccc')});
-  y+=rh;T('Total projecteurs',8,y-rh*0.3,{s:fs,b:1});T(p.fx.length+SCR.reduce((a,g)=>a+g.q,0),120,y-rh*0.3,{s:fs,b:1,a:'right'});T(fmt(c.fixW+SCR.reduce((a,g)=>a+g.q*g.w,0),1)+' kg',178,y-rh*0.3,{s:fs,b:1,a:'right'});Ln(7,y,179,y,.3,'#111');
+  y+=rh;T('Total projecteurs',8,y-rh*0.3,{s:fs,b:1});T(p.fx.filter(f=>!f.dummy).length+SCR.reduce((a,g)=>a+g.q,0),120,y-rh*0.3,{s:fs,b:1,a:'right'});T(fmt(c.fixW+SCR.reduce((a,g)=>a+g.q*g.w,0),1)+' kg',178,y-rh*0.3,{s:fs,b:1,a:'right'});Ln(7,y,179,y,.3,'#111');
   // colonne droite
   const RX=183,RW=107;let ry=22;H3('Synthèse',RX,ry,RW);ry+=5.2;
   const kv=[['Poids suspendu (pont + charge)',fmt(c.W+rows.length*rig)+' kg'],[p.tot?'Total au sol (avec totems)':p.leg?'Total au sol (avec pieds)':'Total au toit (avec moteurs)',fmt(susp)+' kg'],[p.tot?'Totem le plus chargé':p.leg?'Pied le plus chargé':'Moteur le plus chargé',fmt(busy.s.pct*100)+' %',busy.s.cls],[p.leg?'Charge max au sol par point':'Charge max au toit par point',fmt(roofMax)+' kg'+(rf>0?' / '+fmt(rf)+' admis':'')],['Projecteurs',fmt(c.fixW)+' kg'],['Type de pont',TT[typeOf(p)][0].replace(' · ',' ')+' · '+String(railOf(p)).replace('.',',')+' kg/m'],['Pont et câblage',fmt(c.wd)+' kg']];
@@ -1677,6 +1781,8 @@ async function drawPlan(list,N){
     for(let k=Math.ceil(xa-cxm);k<=xb-cxm;k++){const v=cxm+k,mj=k%5===0;Ln(PX(v),AY,PX(v),AY+AH,k===0?.25:mj?.12:.06,k===0?'#8c8c8c':mj?'#cdcdcd':'#ececec');Ln(PX(v),AY,PX(v),AY+(mj?2.4:1.2),.2,'#777');if(mj)T(sg(k),PX(v),AY+5.4,{s:5.6,c:'#555',a:'center',b:k===0})}
     for(let k=Math.ceil(ya-cym);k<=yb-cym;k++){const v=cym+k,mj=k%5===0;Ln(AX,PY(v),AX+AW,PY(v),k===0?.25:mj?.12:.06,k===0?'#8c8c8c':mj?'#cdcdcd':'#ececec');Ln(AX,PY(v),AX+(mj?2.4:1.2),PY(v),.2,'#777');if(mj&&PY(v)<AY+AH-9)T(sg(k),AX+3,PY(v)+.8,{s:5.6,c:'#555',b:k===0})}
     x.restore();T('Échelle X (m) depuis le centre',AX+AW-1.5,AY+9.4,{s:5.8,b:1,c:'#666',a:'right'});T('Échelle Y (m)',AX+3,AY+9.4,{s:5.8,b:1,c:'#666'});T('carreau = 1 m',AX+AW-1.5,AY+AH-2.2,{s:6,c:'#555',a:'right'})}
+  items.forEach(it=>{if(it.sub||!it.p.grid||!it.p.gs)return;x.lineCap='butt';const st={TUBE:[.18,'#9a9a9a'],H30D:[.45,'#7a7a7a'],H40V:[.7,'#5c5c5c'],T500:[1.1,'#333']};
+    ['TUBE','H30D','H40V','T500'].forEach(t=>it.p.gs.forEach(g=>{if(g.t!==t)return;Ln(PX(g.x0),PY(g.y0),PX(g.x1),PY(g.y1),st[t][0],st[t][1])}))});
   items.forEach(it=>{const A=it.p.axis==='x',sx=A?PX(it.a0):PX(it.cr),sy=A?PY(it.cr):PY(it.a0),ex=A?PX(it.a1):PX(it.cr),ey=A?PY(it.cr):PY(it.a1);
     x.lineCap='butt';Ln(sx,sy,ex,ey,1.4,'#8a8a8a');Ln(sx,sy,ex,ey,.5,'#fff');
     if(!it.sub)T(it.p.name,A?(sx+ex)/2:sx-2,A?sy-5.2:Math.max(sy,ey)+5,{s:7.5,b:1,a:A?'center':'center'})});
